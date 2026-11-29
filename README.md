@@ -94,11 +94,6 @@ adb reverse tcp:8082 tcp:8082   # mano-gateway
 cd apps/requester && flutter run
 ```
 
-Sign-in has no backend yet — the screen renders and reports "not configured"
-the moment it is pressed. Whatever provider comes next gets its own setup
-instructions in this section.
-
-### Environment (`config/*.json`, `.env`)
 
 API URLs and client keys are passed at build time. The shared, public values
 are committed: `config/dev.json` for the local stack, `config/prod.json` for
@@ -111,6 +106,3 @@ flutter run --dart-define-from-file=../../config/dev.json   # shared defaults
 cp .env.example .env          # uncomment what you override
 flutter run --dart-define-from-file=../../config/dev.json --dart-define-from-file=.env
 ```
-
-Without `MANO_GATEWAY` the app fails at startup. Values are compiled into the
-binary, so only client-side keys belong there, never server secrets.
