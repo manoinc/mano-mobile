@@ -33,3 +33,5 @@ workspace:
   - apps/requester
   - apps/provider
   - widgetbook
+dependencies:
+  firebase_messaging: ^17.1.0
