@@ -123,7 +123,9 @@ real accounts through `mano-auth` (see **Auth**).
   a request schedules a job and rebooking files a request. Live, the backend
   does that, so accepting refetches `myJobsProvider` and booking refetches
   `availableSlotsProvider`.
-- Nothing is pushed for requests, jobs or projects, so the reads refetch on
+- The app now obtains FCM/APNs tokens (see [Push notifications](push-notifications.md)),
+  but D12 now lives in `mano-profiles` and neither its RPCs nor the gateway
+  bridge have landed, so nothing is pushed yet; reads refetch on
   pull-to-refresh and when the app comes back into view
   (`refreshOnResumeProvider`, which invalidates `marketplaceReads`).
 - The catalog returns only `offerantId` for an offer, with no provider name,

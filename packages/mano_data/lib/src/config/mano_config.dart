@@ -9,6 +9,7 @@ final class ManoConfig {
     this.inviteLinkBase = 'https://manoapp.co/r/',
     this.sentryDsn,
     this.sentryEnvironment = 'development',
+    this.pushNotificationsEnabled = false,
   });
 
   /// Builds the config from the dart-defines (`config/*.json`, `.env`); see [manoEnvironment].
@@ -39,6 +40,7 @@ final class ManoConfig {
       inviteLinkBase: inviteBase ?? 'https://manoapp.co/r/',
       sentryDsn: value('SENTRY_DSN'),
       sentryEnvironment: value('SENTRY_ENVIRONMENT') ?? 'development',
+      pushNotificationsEnabled: value('PUSH_NOTIFICATIONS') == 'true',
     );
   }
 
@@ -65,6 +67,10 @@ final class ManoConfig {
 
   /// The Sentry environment errors are filed under.
   final String sentryEnvironment;
+
+  /// Whether this build initializes Firebase Messaging; off in tests and
+  /// builds without Firebase's native config files.
+  final bool pushNotificationsEnabled;
 
   /// The link a professional shares to invite a colleague.
   Uri inviteLink(String code) =>

@@ -6,6 +6,14 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// FlutterFire plugins declare the Firebase BoM and SDKs; this plugin reads google-services.json.
+// Firebase is only wired when the app has its google-services.json.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+} else {
+    logger.warn("google-services.json missing: push notifications are disabled in this build.")
+}
+
 // Upload key for Play; key.properties is gitignored, see docs/develop/release-android.md.
 val keystoreProperties = Properties().apply {
     val file = rootProject.file("key.properties")
