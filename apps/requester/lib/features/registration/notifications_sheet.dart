@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mano_session/mano_session.dart';
@@ -26,7 +28,16 @@ class NotificationsSheet extends ConsumerWidget {
           'servicios y la actividad de tu cuenta.',
       onClose: () => Navigator.of(context).pop(false),
       primaryLabel: 'Sí, notifícame',
-      onPrimary: busy ? null : () => Navigator.of(context).pop(true),
+      onPrimary: busy
+          ? null
+          : () {
+              unawaited(
+                ref
+                    .read(pushNotificationsProvider.notifier)
+                    .requestPermission(),
+              );
+              Navigator.of(context).pop(true);
+            },
       child: ManoToggleRow(
         label: 'Recibir ofertas de mantenimiento, recomendados y más.',
         value: wantsPromotions,

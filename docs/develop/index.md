@@ -52,5 +52,6 @@ flutter run --dart-define-from-file=../../config/dev.json --dart-define-from-fil
 ## Next
 
 - [Architecture](architecture.md): how the layers fit
+- [Push notifications](push-notifications.md): Firebase, APNs and the device token
 - [Adding a screen](adding-a-screen.md) and [Adding a component](adding-a-component.md)
 - [Testing](testing.md)

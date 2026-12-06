@@ -13,8 +13,10 @@ apps/*/pubspec.lock
 
 # Android
 **/android/.gradle/
+**/android/**/.gradle/
 **/android/captures/
 **/android/local.properties
+**/android/**/local.properties
 **/android/**/GeneratedPluginRegistrant.java
 
 # Signing material. Never commit these.

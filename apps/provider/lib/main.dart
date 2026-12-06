@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
@@ -48,6 +50,7 @@ class ProviderApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(pushNotificationsStartupProvider);
     return MaterialApp(
       title: 'Mano Profesionales',
       debugShowCheckedModeBanner: false,
@@ -118,8 +121,15 @@ class _RootState extends ConsumerState<_Root> {
     }
 
     final finish = ref.read(providerOnboardingProvider.notifier).finish;
+    void finishAndAskForNotifications() {
+      unawaited(
+        ref.read(pushNotificationsProvider.notifier).requestPermission(),
+      );
+      finish();
+    }
+
     final onboardingScreen = ProfessionalOnboardingScreen(
-      onFinished: finish,
+      onFinished: finishAndAskForNotifications,
       onVerifyIdentity: () {
         finish();
         ref.read(providerRouterProvider).push('/profile/identity');

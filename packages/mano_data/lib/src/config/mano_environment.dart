@@ -7,4 +7,5 @@ const Map<String, String> manoEnvironment = {
   'MANO_APPROVE_IDENTITY': String.fromEnvironment('MANO_APPROVE_IDENTITY'),
   'SENTRY_DSN': String.fromEnvironment('SENTRY_DSN'),
   'SENTRY_ENVIRONMENT': String.fromEnvironment('SENTRY_ENVIRONMENT'),
+  'PUSH_NOTIFICATIONS': String.fromEnvironment('PUSH_NOTIFICATIONS'),
 };

@@ -2,6 +2,8 @@
     xmlns:tools="http://schemas.android.com/tools">
     <!-- Required for the local gateway (adb reverse) and network images. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Android 13+ runtime permission for visible notifications. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Didit's identity check; its SDK also merges this in. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <!-- Didit's workflow has no Location step, so its SDK's location permissions go. -->

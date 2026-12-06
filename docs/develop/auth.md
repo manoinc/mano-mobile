@@ -202,7 +202,8 @@ is never committed.
 
 The Android clients only have to exist. `google_sign_in` 7 goes through
 Credential Manager with the web client as `serverClientId`, and Google matches
-the package and SHA-1 itself, so there is no `google-services.json`. Each iOS
+the package and SHA-1 itself, so Google sign-in needs no `google-services.json`.
+FCM does need one; see [Push notifications](push-notifications.md). Each iOS
 plist has `GIDClientID` and the reversed client ID as a URL scheme.
 
 The requester's Android id is `com.manoInc.mano`, fixed by its Play listing

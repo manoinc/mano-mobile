@@ -18,7 +18,7 @@
         ndkVersions = [ "28.2.13676358" ];
         cmakeVersions = [ "3.22.1" "latest" ];
         buildToolsVersions = [ "36.0.0" "37.0.0" ];
-        platformVersions = [ "35" "36" "37.0" "37.2" ];
+        platformVersions = [ "34" "35" "36" "37.0" "37.2" ];
       };
       androidSdk = androidComposition.androidsdk;
     in

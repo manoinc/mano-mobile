@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "611918003910",
+    "project_id": "mano-94f7c",
+    "storage_bucket": "mano-94f7c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:611918003910:android:46ab01c10a83da7a6fa1c7",
+        "android_client_info": {
+          "package_name": "com.manoInc.mano"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAO8jS9utSIamw853EGfXgixr2AU4tjCFE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

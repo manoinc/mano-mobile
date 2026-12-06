@@ -48,6 +48,7 @@ class RequesterApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(pushNotificationsStartupProvider);
     return MaterialApp(
       title: 'Mano',
       debugShowCheckedModeBanner: false,

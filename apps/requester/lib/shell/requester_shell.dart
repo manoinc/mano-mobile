@@ -45,6 +45,10 @@ class _RequesterShellState extends ConsumerState<RequesterShell> {
   @override
   Widget build(BuildContext context) {
     final router = ref.watch(requesterRouterProvider);
+    ref.listen(pushNotificationTapsProvider, (_, next) {
+      final link = next.value?.deepLink;
+      if (link != null && link.startsWith('/')) router.go(link);
+    });
     return Router<Object>.withConfig(config: router);
   }
 }
