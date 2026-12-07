@@ -70,9 +70,9 @@ same point as on iOS.
 
 ## Backend registration
 
-The client now has the token, but the gateway's D12 `registerDevice` is still
-a stub. D12 will live in `mano-profiles`; when its RPCs and the gateway bridge
-land, send:
+The client now has the token, and the gateway's D12 `registerDevice` bridge to
+`mano-profiles` is in place. The mobile app still has to call it after sign-in
+and on token refresh; send:
 
 - `platform`: `ANDROID` or `IOS`
 - `token`: FCM registration token on Android, APNs token on iOS
