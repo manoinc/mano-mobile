@@ -7,9 +7,8 @@
 flutter_launcher_icons:
   android: true
   ios: true
-  # App Store rejects an icon with alpha; flatten onto the same ground.
-  remove_alpha_ios: true
-  background_color_ios: "#FF4A1C"
+  # App Store rejects alpha; the generator flattens it to black, so iOS reads a pre-flattened copy.
+  image_path_ios: assets/icon/icon_ios.png
   min_sdk_android: 21
 
   # Pre-adaptive-icon devices: the mark, already centered with margin, on a
