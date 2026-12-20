@@ -57,7 +57,7 @@ final class PushNotificationsController
     final service = ref.read(pushNotificationsServiceProvider);
     _refreshes = service.tokenRefreshes.listen(
       (token) => state = state.copyWith(token: token),
-      onError: (_) {},
+      onError: (Object e) => debugPrint('Push token refresh failed: $e'),
     );
     // iOS does not expose APNs token refreshes; re-read it on resume.
     _lifecycle = AppLifecycleListener(
@@ -103,10 +103,15 @@ final pushForegroundMessagesProvider = StreamProvider<PushNotification>((ref) {
   return ref.watch(pushNotificationsServiceProvider).foregroundMessages;
 });
 
-/// The notification that opened the app, then taps while it is running.
-final pushNotificationTapsProvider = StreamProvider<PushNotification>((ref) {
+/// In-app deep links from the notification that opened the app, then from taps.
+final pushDeepLinksProvider = StreamProvider<String>((ref) {
   if (!ref.watch(manoConfigProvider).pushNotificationsEnabled) {
     return const Stream.empty();
   }
-  return ref.watch(pushNotificationsServiceProvider).notificationTaps;
+  return ref
+      .watch(pushNotificationsServiceProvider)
+      .notificationTaps
+      .map((tap) => tap.deepLink)
+      .where((l) => l != null && l.startsWith('/') && !l.startsWith('//'))
+      .cast<String>();
 });

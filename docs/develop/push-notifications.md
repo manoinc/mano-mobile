@@ -15,7 +15,8 @@ APNs device token, not an FCM token. See the iOS callback limitation below.
 - The requester's registration sheet asks permission after "Sí, notifícame";
   the provider asks when onboarding finishes.
 - On Android, a notification tap with a `deepLink` is routed through the
-  app's existing router.
+  app's existing router (`pushDeepLinksProvider`); only in-app paths such as
+  `/jobs/1` are followed, never `//host` or full URLs.
 
 ## iOS direct APNs and FlutterFire
 
@@ -44,16 +45,16 @@ Then place the generated files:
 - `apps/provider/ios/Runner/GoogleService-Info.plist`
 
 The Android files are only applied when present, so a checkout without them
-still builds; it warns and push stays off. For iOS, add each plist to the
-Runner target in Xcode (File → Add Files to "Runner"), not just to the folder.
+still builds; it warns and push stays off. On iOS each plist is already in the
+Runner target's resources; a new one must be added there too, not just to the folder.
 These files identify the Firebase project; they are not the APNs `.p8` or the
 FCM service-account JSON, which must stay out of the repo.
 
 ## iOS capability
 
-For both iOS apps, open the Runner target → Signing & Capabilities → add
-**Push Notifications**. Xcode adds the `aps-environment` entitlement from the
-provisioning profile. `UIBackgroundModes` already contains
+Both `Runner.entitlements` carry `aps-environment`; exporting for App Store
+Connect switches it to `production`. The App IDs need **Push Notifications**
+enabled in the Apple Developer portal. `UIBackgroundModes` already contains
 `remote-notification` for background messages.
 
 The backend sends iOS directly through APNs, so the APNs auth key goes to the

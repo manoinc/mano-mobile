@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mano_domain/mano_domain.dart';
 import 'package:mano_session/mano_session.dart';
 
 final class _FakePushNotifications implements PushNotifications {
@@ -36,8 +35,10 @@ final class _FakePushNotifications implements PushNotifications {
   @override
   Stream<PushNotification> get foregroundMessages => const Stream.empty();
 
+  final taps = StreamController<PushNotification>.broadcast();
+
   @override
-  Stream<PushNotification> get notificationTaps => const Stream.empty();
+  Stream<PushNotification> get notificationTaps => taps.stream;
 
   @override
   Future<void> deleteToken() async {}
@@ -108,5 +109,24 @@ void main() {
     await Future<void>.delayed(Duration.zero);
 
     expect(c.read(pushNotificationsProvider).token?.value, 'token-2');
+  });
+
+  test('push deep links keep only in-app routes', () async {
+    final push = _FakePushNotifications();
+    final c = _container(push, enabled: true);
+    addTearDown(c.dispose);
+    final links = <String>[];
+    c.listen(pushDeepLinksProvider, (_, next) {
+      if (next case AsyncData(:final value)) links.add(value);
+    });
+    await Future<void>.delayed(Duration.zero);
+
+    for (final link in ['/jobs/1', '//evil.com/x', 'https://evil.com', null]) {
+      push.taps.add(PushNotification(title: '', body: '', deepLink: link));
+    }
+    push.taps.addError(Exception('boom'));
+    await Future<void>.delayed(Duration.zero);
+
+    expect(links, ['/jobs/1']);
   });
 }
