@@ -11,9 +11,8 @@ class ProviderShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(providerRouterProvider);
-    ref.listen(pushNotificationTapsProvider, (_, next) {
-      final link = next.value?.deepLink;
-      if (link != null && link.startsWith('/')) router.go(link);
+    ref.listen(pushDeepLinksProvider, (_, next) {
+      if (next case AsyncData(:final value)) router.go(value);
     });
     return Router<Object>.withConfig(config: router);
   }

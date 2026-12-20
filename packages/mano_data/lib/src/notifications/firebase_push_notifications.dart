@@ -1,11 +1,12 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:mano_domain/mano_domain.dart';
+
+import 'push_payload.dart';
 
 /// [PushNotifications] on Firebase Messaging.
 ///
@@ -151,48 +152,12 @@ final class FirebasePushNotifications implements PushNotifications {
     AuthorizationStatus.deniedPermanently => PushPermission.denied,
   };
 
-  PushNotification _toNotification(RemoteMessage message) {
-    final data = <String, String>{};
-    for (final entry in message.data.entries) {
-      data[entry.key] = '${entry.value}';
-    }
-
-    final rawMano = message.data['mano'];
-    data.remove('mano');
-    final mano = _manoObject(rawMano);
-    if (mano != null) {
-      final nestedData = mano.remove('data');
-      if (nestedData is Map) {
-        for (final entry in nestedData.entries) {
-          data['${entry.key}'] = '${entry.value}';
-        }
-      }
-      for (final entry in mano.entries) {
-        data[entry.key] = '${entry.value}';
-      }
-    }
-
-    final notification = message.notification;
-    return PushNotification(
-      title: notification?.title ?? data.remove('title') ?? '',
-      body: notification?.body ?? data.remove('body') ?? '',
-      kind: data.remove('kind') ?? data.remove('type'),
-      deepLink: data.remove('deepLink'),
-      data: data,
-    );
-  }
-
-  Map<String, dynamic>? _manoObject(Object? raw) {
-    if (raw is Map) return raw.cast<String, dynamic>();
-    if (raw is! String || raw.isEmpty) return null;
-    try {
-      final decoded = jsonDecode(raw);
-      if (decoded is Map) return decoded.cast<String, dynamic>();
-    } on FormatException {
-      return null;
-    }
-    return null;
-  }
+  PushNotification _toNotification(RemoteMessage message) =>
+      pushNotificationFromData(
+        message.data,
+        title: message.notification?.title,
+        body: message.notification?.body,
+      );
 }
 
 final class _FirebaseUnavailable implements Exception {
