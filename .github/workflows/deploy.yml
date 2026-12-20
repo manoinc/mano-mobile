@@ -1,0 +1,140 @@
+name: Deploy
+
+# Ships both apps to testers only: Play closed testing and TestFlight. Never production.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', '**/*.md']
+  workflow_dispatch:
+    inputs:
+      platform:
+        type: choice
+        options: [all, android, ios]
+        default: all
+
+# One deploy at a time; an upload is never cancelled halfway.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: 3.47.2
+
+jobs:
+  ci:
+    uses: ./.github/workflows/flutter.yml
+
+  android:
+    needs: ci
+    if: github.ref == 'refs/heads/main' && inputs.platform != 'ios'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - app: requester
+            package: com.manoInc.mano
+            key: REQUESTER
+          - app: provider
+            package: com.manoInc.manoprofesional
+            key: PROVIDER
+    env:
+      KEYSTORE_B64: ${{ secrets[format('ANDROID_{0}_KEYSTORE_B64', matrix.key)] }}
+      STORE_PASSWORD: ${{ secrets[format('ANDROID_{0}_STORE_PASSWORD', matrix.key)] }}
+      KEY_PASSWORD: ${{ secrets[format('ANDROID_{0}_KEY_PASSWORD', matrix.key)] }}
+      PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+    steps:
+      - name: Check secrets
+        run: |
+          for s in KEYSTORE_B64 STORE_PASSWORD KEY_PASSWORD PLAY_JSON; do
+            [ -n "${!s}" ] || { echo "::error::Missing secret for $s (${{ matrix.key }})"; exit 1; }
+          done
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the build number is the commit count
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      # The runner has ~7 GB of RAM; the project's 8 GB Gradle heap got the provider build killed.
+      - run: |
+          mkdir -p ~/.gradle
+          printf '%s\n' \
+            'org.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=768m' \
+            'kotlin.daemon.jvmargs=-Xmx1536m' \
+            'org.gradle.workers.max=2' > ~/.gradle/gradle.properties
+      - name: Write upload key
+        working-directory: apps/${{ matrix.app }}/android
+        run: |
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          printf '%s\n' "storeFile=$RUNNER_TEMP/upload.jks" "storePassword=$STORE_PASSWORD" \
+            'keyAlias=upload' "keyPassword=$KEY_PASSWORD" > key.properties
+      - name: Build signed bundle
+        working-directory: apps/${{ matrix.app }}
+        run: |
+          flutter build appbundle --release --build-number="$(git rev-list --count HEAD)" \
+            --dart-define-from-file=../../config/prod.json
+      - uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        with:
+          serviceAccountJsonPlainText: ${{ env.PLAY_JSON }}
+          packageName: ${{ matrix.package }}
+          releaseFiles: apps/${{ matrix.app }}/build/app/outputs/bundle/release/app-release.aab
+          track: ${{ vars.PLAY_TRACK || 'alpha' }}
+          status: completed
+
+  ios:
+    needs: ci
+    if: github.ref == 'refs/heads/main' && inputs.platform != 'android'
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [requester, provider]
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - name: Check secrets
+        run: |
+          for s in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do
+            [ -n "${!s}" ] || { echo "::error::Missing secret $s"; exit 1; }
+          done
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      - name: Write API key
+        run: printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/asc.p8"
+      - name: Configure Flutter build
+        working-directory: apps/${{ matrix.app }}
+        run: |
+          flutter build ios --release --config-only --build-number="$(git rev-list --count HEAD)" \
+            --dart-define-from-file=../../config/prod.json
+      # Xcode cloud signing: the API key fetches certificates and profiles, so none are stored here.
+      - name: Archive
+        working-directory: apps/${{ matrix.app }}/ios
+        run: |
+          xcodebuild archive -workspace Runner.xcworkspace -scheme Runner -configuration Release \
+            -destination generic/platform=iOS -archivePath "$RUNNER_TEMP/Runner.xcarchive" \
+            -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/asc.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+      # destination=upload sends the build to App Store Connect, where it lands in TestFlight.
+      - name: Export and upload to TestFlight
+        run: |
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Runner.xcarchive" \
+            -exportOptionsPlist .github/ios/ExportOptions.plist -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/asc.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
