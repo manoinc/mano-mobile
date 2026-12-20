@@ -64,6 +64,7 @@ void main() {
       'MANO_APPROVE_IDENTITY': 'true',
       'SENTRY_DSN': 'https://key@o1.ingest.us.sentry.io/2',
       'SENTRY_ENVIRONMENT': 'production',
+      'PUSH_NOTIFICATIONS': 'true',
     };
 
     test('reads every service from the .env values', () {
@@ -76,6 +77,7 @@ void main() {
       expect(config.appRole, ManoRole.requester);
       expect(config.sentryDsn, 'https://key@o1.ingest.us.sentry.io/2');
       expect(config.sentryEnvironment, 'production');
+      expect(config.pushNotificationsEnabled, isTrue);
     });
 
     test('blank optional keys stay off', () {
@@ -92,6 +94,7 @@ void main() {
       expect(config.inviteLink('X').toString(), 'https://manoapp.co/r/X');
       expect(config.sentryDsn, isNull);
       expect(config.sentryEnvironment, 'development');
+      expect(config.pushNotificationsEnabled, isFalse);
     });
 
     test('a missing gateway fails loudly, naming the config files', () {

@@ -3,6 +3,8 @@
          images (ManoAvatar, listing photos). Android enforces this on a real
          device even though some emulators are lenient without it. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Android 13+ runtime permission for visible notifications. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <application
         android:label="Mano"
         android:name="${applicationName}"

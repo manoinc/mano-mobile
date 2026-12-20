@@ -62,6 +62,8 @@ not rebuilt yet. Pump once after typing; see `_type` in
 
 The App ID in Apple Developer (team `G7R62XL9ST`) must enable the same capabilities.
 
+Enable **Push Notifications** in both Xcode targets (it adds `aps-environment`), and add `GoogleService-Info.plist` to the Runner target; see [Push notifications](push-notifications.md).
+
 The icon and the launch screen are generated, not drawn by hand. After changing
 `assets/icon/` or `assets/brand/splash.png`:
 

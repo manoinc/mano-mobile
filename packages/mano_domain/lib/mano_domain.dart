@@ -43,6 +43,7 @@ export 'src/messaging/chat_repository.dart';
 export 'src/messaging/conversation.dart';
 export 'src/messaging/conversation_repository.dart';
 export 'src/messaging/message.dart';
+export 'src/notifications/push_notifications.dart';
 export 'src/onboarding/provider_onboarding.dart';
 export 'src/payments/job_payment.dart';
 export 'src/payments/job_payment_draft.dart';

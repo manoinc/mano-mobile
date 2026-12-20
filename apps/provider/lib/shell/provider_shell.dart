@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mano_session/mano_session.dart';
 
 import 'provider_router.dart';
 
@@ -8,6 +9,11 @@ class ProviderShell extends ConsumerWidget {
   const ProviderShell({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) =>
-      Router<Object>.withConfig(config: ref.watch(providerRouterProvider));
+  Widget build(BuildContext context, WidgetRef ref) {
+    final router = ref.watch(providerRouterProvider);
+    ref.listen(pushDeepLinksProvider, (_, next) {
+      if (next case AsyncData(:final value)) router.go(value);
+    });
+    return Router<Object>.withConfig(config: router);
+  }
 }
