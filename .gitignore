@@ -43,3 +43,11 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+
+# Fastlane run output
+fastlane/report.xml
+fastlane/README.md
+fastlane/Preview.html
+fastlane/test_output/
+.bundle/
+vendor/bundle/

@@ -31,25 +31,25 @@ jobs:
     needs: ci
     if: github.ref == 'refs/heads/main' && inputs.platform != 'ios'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # keyless Google auth for the Play upload
     strategy:
       fail-fast: false
       matrix:
         include:
           - app: requester
-            package: com.manoInc.mano
             key: REQUESTER
           - app: provider
-            package: com.manoInc.manoprofesional
             key: PROVIDER
     env:
       KEYSTORE_B64: ${{ secrets[format('ANDROID_{0}_KEYSTORE_B64', matrix.key)] }}
       STORE_PASSWORD: ${{ secrets[format('ANDROID_{0}_STORE_PASSWORD', matrix.key)] }}
       KEY_PASSWORD: ${{ secrets[format('ANDROID_{0}_KEY_PASSWORD', matrix.key)] }}
-      PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
     steps:
       - name: Check secrets
         run: |
-          for s in KEYSTORE_B64 STORE_PASSWORD KEY_PASSWORD PLAY_JSON; do
+          for s in KEYSTORE_B64 STORE_PASSWORD KEY_PASSWORD; do
             [ -n "${!s}" ] || { echo "::error::Missing secret for $s (${{ matrix.key }})"; exit 1; }
           done
       - uses: actions/checkout@v4
@@ -82,13 +82,21 @@ jobs:
         run: |
           flutter build appbundle --release --build-number="$(git rev-list --count HEAD)" \
             --dart-define-from-file=../../config/prod.json
-      - uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+      # No JSON key: GitHub's OIDC token becomes short-lived Google credentials.
+      - uses: google-github-actions/auth@v3
         with:
-          serviceAccountJsonPlainText: ${{ env.PLAY_JSON }}
-          packageName: ${{ matrix.package }}
-          releaseFiles: apps/${{ matrix.app }}/build/app/outputs/bundle/release/app-release.aab
-          track: ${{ vars.PLAY_TRACK || 'alpha' }}
-          status: completed
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_PLAY_SERVICE_ACCOUNT }}
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+      - name: Upload to Play testing
+        env:
+          PLAY_TRACK: ${{ vars.PLAY_TRACK || 'alpha' }}
+        run: |
+          bundle exec fastlane android deploy app:${{ matrix.app }} \
+            aab:"$PWD/apps/${{ matrix.app }}/build/app/outputs/bundle/release/app-release.aab"
 
   ios:
     needs: ci
@@ -131,10 +139,15 @@ jobs:
             -destination generic/platform=iOS -archivePath "$RUNNER_TEMP/Runner.xcarchive" \
             -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/asc.p8" \
             -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
-      # destination=upload sends the build to App Store Connect, where it lands in TestFlight.
-      - name: Export and upload to TestFlight
+      - name: Export IPA
         run: |
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Runner.xcarchive" \
             -exportOptionsPlist .github/ios/ExportOptions.plist -exportPath "$RUNNER_TEMP/export" \
             -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/asc.p8" \
             -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+      - name: Upload to TestFlight
+        run: bundle exec fastlane ios deploy app:${{ matrix.app }} ipa:"$(ls "$RUNNER_TEMP"/export/*.ipa)"
