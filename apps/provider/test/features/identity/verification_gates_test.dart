@@ -18,6 +18,7 @@ Future<ProviderContainer> _unverified(
   String path, {
   List<Override> overrides = const [],
   IdentityCheckStatus? status,
+  bool projects = false,
 }) async {
   tester.view
     ..physicalSize = const Size(1600, 2400)
@@ -31,6 +32,7 @@ Future<ProviderContainer> _unverified(
       status ?? const IdentityCheckNotStarted(),
     ),
     overrides: overrides,
+    config: projects ? projectsOnConfig : testConfig,
   );
   await c.read(sessionProvider.future);
   await tester.pumpAndSettle();
@@ -67,7 +69,7 @@ void main() {
   });
 
   testWidgets('quoting a project asks to verify first', (tester) async {
-    await _unverified(tester, '/home/project/project-5');
+    await _unverified(tester, '/home/project/project-5', projects: true);
 
     await _tap(tester, find.text('Cotizar gratis'));
 
@@ -89,6 +91,7 @@ void main() {
     await _unverified(
       tester,
       '/home/project/project-z',
+      projects: true,
       overrides: [
         leadRepositoryProvider.overrideWithValue(FakeLeads(quotes: [chosen])),
       ],

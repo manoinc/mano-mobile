@@ -18,7 +18,7 @@ Future<void> _tap(WidgetTester tester, Finder finder) async {
 
 void main() {
   testWidgets('a provider quotes on an open project', (tester) async {
-    await pumpRouterAt(
+    await pumpProjectsRouterAt(
       tester,
       '/home',
       session: signedIn(),

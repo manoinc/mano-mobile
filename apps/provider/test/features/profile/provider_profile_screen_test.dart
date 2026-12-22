@@ -36,6 +36,7 @@ Future<ProviderContainer> _pump(
   IdentityVerificationPort? identity,
   List<String>? shared,
   AppearanceStore? appearance,
+  bool projects = false,
 }) async {
   appearance ??= InMemoryAppearanceStore();
   final overrides = [
@@ -58,6 +59,7 @@ Future<ProviderContainer> _pump(
     path,
     overrides: overrides,
     session: session,
+    config: projects ? projectsOnConfig : testConfig,
     identity: identity ?? FakeIdentityVerification(),
   );
   return container;
@@ -260,7 +262,7 @@ void main() {
   });
 
   testWidgets('the card offers coins per verified colleague', (tester) async {
-    await _pump(tester);
+    await _pump(tester, projects: true);
     await _centre(tester, find.byType(ManoReferralCard));
     expect(
       find.text('Gana 10 Mano coins por cada colega verificado'),
@@ -274,6 +276,7 @@ void main() {
   ) async {
     await _pump(
       tester,
+      projects: true,
       profile: LiveShapedProfile(
         program: const ReferralProgram(
           code: 'RP-1a2b3c4d',
@@ -303,8 +306,51 @@ void main() {
     expect(shared.single, endsWith('https://manoapp.co/r/ANDRES-M4N0'));
   });
 
+  testWidgets('with projects off the referral promises no coins', (
+    tester,
+  ) async {
+    // Billing still reports 10 coins per colleague in this program.
+    await _pump(tester);
+    await _centre(tester, find.byType(ManoReferralCard));
+    expect(find.textContaining('coins'), findsNothing);
+    expect(find.text('Comparte tu código\nANDRES-M4N0'), findsOneWidget);
+
+    await tester.tap(find.byType(ManoReferralCard));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Comparte tu código con colegas que quieran trabajar en Mano.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('coins'), findsNothing);
+    expect(find.text('Ver mi Billetera'), findsNothing);
+  });
+
+  testWidgets('with projects on a zero reward promises no coins', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      projects: true,
+      profile: LiveShapedProfile(
+        program: const ReferralProgram(
+          code: 'RP-1a2b3c4d',
+          coinsPerColleague: 0,
+        ),
+      ),
+    );
+    await _centre(tester, find.byType(ManoReferralCard));
+    expect(find.textContaining('coins'), findsNothing);
+
+    await tester.tap(find.byType(ManoReferralCard));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('coins'), findsNothing);
+    expect(find.textContaining('Comparte tu código con colegas'), findsOne);
+  });
+
   testWidgets('the referral sheet links to Billetera', (tester) async {
-    final c = await _pump(tester);
+    final c = await _pump(tester, projects: true);
     await _centre(tester, find.byType(ManoReferralCard));
     await tester.tap(find.byType(ManoReferralCard));
     await tester.pumpAndSettle();

@@ -1,7 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mano_session/mano_session.dart' show EarningsPeriod;
+import 'package:mano_session/mano_session.dart'
+    show EarningsPeriod, projectsEnabledProvider;
 
 import '../features/agenda/agenda_job_screen.dart';
 import '../features/agenda/agenda_screen.dart';
@@ -29,7 +30,8 @@ final providerRouterProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     navigatorKey: rootKey,
     initialLocation: '/home',
-    redirect: (context, state) => _legacy(state.uri.path),
+    redirect: (context, state) =>
+        legacyRedirect(ref.read(projectsEnabledProvider), state.uri.path),
     routes: [
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
@@ -174,8 +176,9 @@ final providerRouterProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-// Links from before the tabs moved still land.
-String? _legacy(String path) => switch (path) {
+/// Where an old link, or a project link with projects off, goes; null leaves it be.
+String? legacyRedirect(bool projectsEnabled, String path) => switch (path) {
+  _ when !projectsEnabled && path.startsWith('/home/project/') => '/home',
   '/requests' => '/home',
   '/agenda/availability' ||
   '/services/availability' => '/agenda?tab=availability',

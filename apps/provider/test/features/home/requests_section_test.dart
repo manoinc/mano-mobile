@@ -66,11 +66,13 @@ final class _RefusingRequests implements ServiceRequestRepository {
 Future<void> _pump(
   WidgetTester tester, {
   List<Override> overrides = const [],
+  bool projects = false,
 }) => pumpRouterAt(
   tester,
   '/home',
   session: FakeSessionRepository(onRestore: () async => Ok(fakeSession())),
   overrides: overrides,
+  config: projects ? projectsOnConfig : testConfig,
 );
 
 Finder _card(String id) => find.byKey(Key('request-card-$id'));
@@ -107,7 +109,8 @@ Future<void> _openTab(WidgetTester tester, String label) async {
 
 void main() {
   testWidgets('lists pending requests with accept and reject', (tester) async {
-    await _pump(tester);
+    // Solicitudes is a segment label only while projects are on.
+    await _pump(tester, projects: true);
 
     expect(find.text('Solicitudes'), findsWidgets);
     expect(_card('request-1'), findsOneWidget);

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mano_session/mano_session.dart';
 import 'package:mano_ui/mano_ui.dart';
 
 import '../projects/my_quotes_section.dart';
@@ -7,19 +9,21 @@ import 'requests_section.dart';
 
 enum _Segment { requests, projects, quotes }
 
-/// Inicio's daily work: Solicitudes · Proyectos · Mis cotizaciones.
-class HomeSegments extends StatefulWidget {
+/// Inicio's work: Solicitudes, plus Proyectos and Mis cotizaciones if on.
+class HomeSegments extends ConsumerStatefulWidget {
   const HomeSegments({super.key});
 
   @override
-  State<HomeSegments> createState() => _HomeSegmentsState();
+  ConsumerState<HomeSegments> createState() => _HomeSegmentsState();
 }
 
-class _HomeSegmentsState extends State<HomeSegments> {
+class _HomeSegmentsState extends ConsumerState<HomeSegments> {
   _Segment _segment = _Segment.requests;
 
   @override
   Widget build(BuildContext context) {
+    // Without projects Inicio is the requests alone.
+    if (!ref.watch(projectsEnabledProvider)) return const RequestsSection();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

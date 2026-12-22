@@ -60,14 +60,14 @@ class ProviderProfileScreen extends ConsumerWidget {
 }
 
 /// The invitation; the coin and the offer only where a reward program runs.
-class _ReferralCard extends StatelessWidget {
+class _ReferralCard extends ConsumerWidget {
   const _ReferralCard({required this.program});
 
   final ReferralProgram program;
 
   @override
-  Widget build(BuildContext context) {
-    final coins = program.coinsPerColleague;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final coins = referralCoins(ref.watch(projectsEnabledProvider), program);
     return ManoReferralCard(
       title: 'Invita a un colega',
       subtitle: coins == null

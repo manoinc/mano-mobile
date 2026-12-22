@@ -28,6 +28,21 @@ void main() {
     expect(find.byType(ProviderHomeScreen), findsOneWidget);
   });
 
+  testWidgets('with projects off a project link lands on Inicio', (
+    tester,
+  ) async {
+    final c = await pumpRouterAt(tester, '/home/project/p1');
+    expect(routerPath(c), '/home');
+    expect(find.byType(ProviderHomeScreen), findsOneWidget);
+  });
+
+  testWidgets('with projects on a project link opens the project', (
+    tester,
+  ) async {
+    final c = await pumpProjectsRouterAt(tester, '/home/project/p1');
+    expect(routerPath(c), '/home/project/p1');
+  });
+
   testWidgets('each tab shows its module', (tester) async {
     await pumpRouterAt(tester, '/agenda');
     final tabs = {

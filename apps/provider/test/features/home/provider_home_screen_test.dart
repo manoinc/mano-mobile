@@ -24,6 +24,7 @@ Future<ProviderContainer> _pump(
   WidgetTester tester, {
   Session? session,
   List<Override> overrides = const [],
+  bool projects = false,
 }) => pumpRouterAt(
   tester,
   '/home',
@@ -31,9 +32,21 @@ Future<ProviderContainer> _pump(
     onRestore: () async => Ok(session ?? fakeSession()),
   ),
   overrides: overrides,
+  config: projects ? projectsOnConfig : testConfig,
 );
 
 void main() {
+  testWidgets('with projects off Inicio shows only the requests', (
+    tester,
+  ) async {
+    await _pump(tester);
+
+    expect(find.text('Solicitudes'), findsNothing);
+    expect(find.text('Proyectos'), findsNothing);
+    expect(find.text('Mis cotizaciones'), findsNothing);
+    expect(find.byType(ManoRequestCard), findsWidgets);
+  });
+
   testWidgets('greets a user who has a name', (tester) async {
     await _pump(tester, session: _sessionFor(username: 'Andrés'));
     expect(find.text('Hola, Andrés'), findsOneWidget);
@@ -76,7 +89,7 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = 1.3;
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    await _pump(tester);
+    await _pump(tester, projects: true);
 
     final segments = find.byType(ManoProjectFilterTabs).first;
     final quotes = find.descendant(
@@ -128,7 +141,7 @@ void main() {
   testWidgets('hides the next-job card when nothing is scheduled', (
     tester,
   ) async {
-    await _pump(tester, overrides: emptyAgenda());
+    await _pump(tester, overrides: emptyAgenda(), projects: true);
     expect(find.text('Próximo trabajo'), findsNothing);
     expect(find.text('Solicitudes'), findsWidgets);
   });

@@ -27,7 +27,11 @@ Future<void> _quote(WidgetTester tester, List<String> keys) async {
 
 void main() {
   testWidgets('shows the project and offers to quote for free', (tester) async {
-    await pumpRouterAt(tester, '/home/project/project-5', session: signedIn());
+    await pumpProjectsRouterAt(
+      tester,
+      '/home/project/project-5',
+      session: signedIn(),
+    );
 
     expect(find.byType(LeadDetailScreen), findsOneWidget);
     expect(find.text('Limpieza final de obra'), findsOneWidget);
@@ -36,17 +40,29 @@ void main() {
   });
 
   testWidgets('the client photos show when there are any', (tester) async {
-    await pumpRouterAt(tester, '/home/project/project-5', session: signedIn());
+    await pumpProjectsRouterAt(
+      tester,
+      '/home/project/project-5',
+      session: signedIn(),
+    );
     expect(find.byType(ManoPhotoGallery), findsOneWidget);
 
-    await pumpRouterAt(tester, '/home/project/project-6', session: signedIn());
+    await pumpProjectsRouterAt(
+      tester,
+      '/home/project/project-6',
+      session: signedIn(),
+    );
     expect(find.byType(ManoPhotoGallery), findsNothing);
   });
 
   testWidgets('sending a quote turns the action into "Ya cotizaste"', (
     tester,
   ) async {
-    await pumpRouterAt(tester, '/home/project/project-5', session: signedIn());
+    await pumpProjectsRouterAt(
+      tester,
+      '/home/project/project-5',
+      session: signedIn(),
+    );
 
     await _quote(tester, ['4', '2', '000', '0']);
     expect(find.text(r'$420.000'), findsOneWidget);
@@ -59,7 +75,11 @@ void main() {
   });
 
   testWidgets('Enviar waits for an amount', (tester) async {
-    await pumpRouterAt(tester, '/home/project/project-5', session: signedIn());
+    await pumpProjectsRouterAt(
+      tester,
+      '/home/project/project-5',
+      session: signedIn(),
+    );
     await _tap(tester, find.text('Cotizar gratis'));
 
     final send = tester.widget<FilledButton>(
@@ -74,14 +94,18 @@ void main() {
   testWidgets('an already quoted project never offers the button', (
     tester,
   ) async {
-    await pumpRouterAt(tester, '/home/project/project-1', session: signedIn());
+    await pumpProjectsRouterAt(
+      tester,
+      '/home/project/project-1',
+      session: signedIn(),
+    );
 
     expect(find.text(r'Ya cotizaste · $1.650.000'), findsOneWidget);
     expect(find.text('Cotizar gratis'), findsNothing);
   });
 
   testWidgets('a second quote is refused as already quoted', (tester) async {
-    await pumpRouterAt(
+    await pumpProjectsRouterAt(
       tester,
       '/home/project/project-9',
       session: signedIn(),
@@ -102,7 +126,7 @@ void main() {
   });
 
   testWidgets('a project that closed meanwhile says so', (tester) async {
-    await pumpRouterAt(
+    await pumpProjectsRouterAt(
       tester,
       '/home/project/project-9',
       session: signedIn(),
@@ -126,7 +150,7 @@ void main() {
   });
 
   testWidgets('a guest is asked to sign in before quoting', (tester) async {
-    await pumpRouterAt(tester, '/home/project/project-5');
+    await pumpProjectsRouterAt(tester, '/home/project/project-5');
 
     await _tap(tester, find.text('Cotizar gratis'));
 
@@ -134,7 +158,7 @@ void main() {
   });
 
   testWidgets('a project no longer on the board says so', (tester) async {
-    await pumpRouterAt(
+    await pumpProjectsRouterAt(
       tester,
       '/home/project/project-3',
       session: signedIn(),
@@ -148,7 +172,7 @@ void main() {
   });
 
   testWidgets('a failed load offers a retry', (tester) async {
-    await pumpRouterAt(
+    await pumpProjectsRouterAt(
       tester,
       '/home/project/project-5',
       session: signedIn(),
@@ -174,7 +198,7 @@ void main() {
 
     Future<FakeLinks> pumpWith(WidgetTester tester, Quote quote) async {
       final links = FakeLinks();
-      await pumpRouterAt(
+      await pumpProjectsRouterAt(
         tester,
         '/home/project/project-z',
         session: signedIn(),

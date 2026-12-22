@@ -16,7 +16,7 @@ Future<ProviderContainer> _pump(
   String location, {
   List<Override> overrides = const [],
   SessionRepository? session,
-}) => pumpRouterAt(
+}) => pumpProjectsRouterAt(
   tester,
   location,
   session: session,

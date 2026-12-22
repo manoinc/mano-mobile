@@ -50,6 +50,12 @@ String referralCountText(int invited, int verified) =>
     '$invited ${invited == 1 ? 'colega invitado' : 'colegas invitados'} · '
     '$verified ${verified == 1 ? 'verificado' : 'verificados'}';
 
+/// The coins promised per colleague; null when coins are off or the reward is 0.
+int? referralCoins(bool projectsEnabled, ReferralProgram program) {
+  final coins = program.coinsPerColleague;
+  return projectsEnabled && coins != null && coins > 0 ? coins : null;
+}
+
 String referralOfferText(int coins) =>
     'Gana $coins Mano coins por cada colega verificado';
 
