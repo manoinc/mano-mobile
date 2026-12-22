@@ -35,7 +35,7 @@ Create/register these apps in the Firebase project:
 | App | Android package | iOS bundle id |
 |---|---|---|
 | Requester | `com.manoInc.mano` | `com.manoInc.mano` |
-| Provider | `com.manoInc.manoprofesional` | `com.manoInc.manoprofesional` |
+| Provider | `com.manoInc.manoprofesional` | `com.manoapp.manoprofesional` |
 
 Then place the generated files:
 
