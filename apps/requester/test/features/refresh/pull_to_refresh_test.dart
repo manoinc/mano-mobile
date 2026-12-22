@@ -16,8 +16,8 @@ final class _Fetches {
   }
 
   // The real reads, counted.
-  List<Override> get overrides => [
-    projectsEnabledProvider.overrideWithValue(true),
+  List<Override> overrides({required bool projects}) => [
+    projectsEnabledProvider.overrideWithValue(projects),
     myServiceRequestsProvider.overrideWith(
       (ref) => count(
         'requests',
@@ -34,13 +34,16 @@ final class _Fetches {
   ];
 }
 
-Future<_Fetches> _pumpActividad(WidgetTester tester) async {
+Future<_Fetches> _pumpActividad(
+  WidgetTester tester, {
+  bool projects = true,
+}) async {
   final fetches = _Fetches();
   await pumpRouterAt(
     tester,
     '/projects',
     session: FakeSessionRepository(onRestore: () async => Ok(fakeSession())),
-    overrides: fetches.overrides,
+    overrides: fetches.overrides(projects: projects),
   );
   return fetches;
 }
@@ -66,5 +69,18 @@ void main() {
     for (final read in ['requests', 'jobs', 'projects']) {
       expect(fetches.counts[read], before[read]! + 1, reason: read);
     }
+  });
+
+  testWidgets('pulling Actividad with projects off never reads projects', (
+    tester,
+  ) async {
+    final fetches = await _pumpActividad(tester, projects: false);
+    final before = Map.of(fetches.counts);
+
+    await _pull(tester);
+
+    expect(fetches.counts['projects'] ?? 0, 0);
+    expect(fetches.counts['requests'], before['requests']! + 1);
+    expect(fetches.counts['jobs'], before['jobs']! + 1);
   });
 }

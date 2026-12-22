@@ -87,7 +87,8 @@ class HomeTabScreen extends ConsumerWidget {
             ),
             const SizedBox(height: ManoSpacing.md),
             ManoSearchPill(onTap: () => _openSearch(context)),
-            PublishProjectRow(onTap: () => startPublishing(context, ref)),
+            if (ref.watch(projectsEnabledProvider))
+              PublishProjectRow(onTap: () => startPublishing(context, ref)),
             const SizedBox(height: ManoSpacing.md),
             Row(
               children: [

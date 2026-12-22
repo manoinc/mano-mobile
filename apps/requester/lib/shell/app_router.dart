@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mano_session/mano_session.dart';
 
 import '../features/activity/job_detail_screen.dart';
 import '../features/checkout/job_checkout_screen.dart';
@@ -27,6 +28,14 @@ import '../screens/profile_tab_screen.dart';
 import '../screens/projects_tab_screen.dart';
 import 'nav_shell.dart';
 
+/// Where a path goes when the projects switch is off; null leaves it be.
+String? projectsRedirect(bool projectsEnabled, String path) {
+  if (projectsEnabled) return null;
+  if (path == '/publish') return '/home';
+  if (path.startsWith('/projects/project/')) return '/projects';
+  return null;
+}
+
 /// The nav shell's tabs and each module's routes (docs/modules/index.md).
 ///
 /// Who sees this router at all is [ManoRoot]'s decision. Built once, not per
@@ -36,13 +45,17 @@ final requesterRouterProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     navigatorKey: rootKey,
     initialLocation: '/home',
+    redirect: (context, state) =>
+        projectsRedirect(ref.read(projectsEnabledProvider), state.uri.path),
     routes: [
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) => Consumer(
           builder: (context, ref, _) => NavShell(
             navigationShell: navigationShell,
-            onPublish: (category) =>
-                startPublishing(context, ref, category: category),
+            onPublish: ref.watch(projectsEnabledProvider)
+                ? (category) =>
+                      startPublishing(context, ref, category: category)
+                : null,
           ),
         ),
         branches: [

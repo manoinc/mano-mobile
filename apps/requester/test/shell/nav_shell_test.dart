@@ -9,12 +9,14 @@ import 'package:mano_ui/mano_ui.dart';
 /// exercise go_router's branch switching rather than a stand-in for it. The
 /// branch pages are local placeholders, not the app's tab screens, so this
 /// file does not change when those screens grow real content.
-GoRouter _router() => GoRouter(
+GoRouter _router({required bool publishing}) => GoRouter(
   initialLocation: '/a',
   routes: [
     StatefulShellRoute.indexedStack(
-      builder: (context, state, navigationShell) =>
-          NavShell(navigationShell: navigationShell),
+      builder: (context, state, navigationShell) => NavShell(
+        navigationShell: navigationShell,
+        onPublish: publishing ? (_) {} : null,
+      ),
       branches: [
         for (final path in ['/a', '/b', '/c', '/d'])
           StatefulShellBranch(
@@ -30,8 +32,8 @@ GoRouter _router() => GoRouter(
   ],
 );
 
-Future<GoRouter> _pump(WidgetTester tester) async {
-  final router = _router();
+Future<GoRouter> _pump(WidgetTester tester, {bool publishing = true}) async {
+  final router = _router(publishing: publishing);
   addTearDown(router.dispose);
   await tester.pumpWidget(
     MaterialApp.router(theme: ManoTheme.light(), routerConfig: router),
@@ -93,5 +95,16 @@ void main() {
 
     expect(find.byType(CreateActionSheet), findsNothing);
     expect(_currentIndex(tester), 0);
+  });
+
+  testWidgets('without a way to publish the bar has four tabs and no CREATE', (
+    tester,
+  ) async {
+    await _pump(tester, publishing: false);
+
+    expect(find.byIcon(Icons.add), findsNothing);
+    for (final label in ['Inicio', 'Actividad', 'Bandeja', 'Perfil']) {
+      expect(find.text(label), findsOneWidget);
+    }
   });
 }

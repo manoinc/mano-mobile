@@ -28,7 +28,7 @@ void main() {
   testWidgets('shows the project and its quotes, cheapest first', (
     tester,
   ) async {
-    await pumpRouterAt(tester, '/projects/project/project-1');
+    await pumpProjectsRouterAt(tester, '/projects/project/project-1');
 
     expect(find.byType(ProjectDetailScreen), findsOneWidget);
     expect(find.text('Pintar apartamento de 70 m²'), findsOneWidget);
@@ -38,7 +38,7 @@ void main() {
   });
 
   testWidgets('the project photos show and open full screen', (tester) async {
-    await pumpRouterAt(tester, '/projects/project/project-1');
+    await pumpProjectsRouterAt(tester, '/projects/project/project-1');
 
     expect(find.byType(ManoPhotoGallery), findsOneWidget);
     await _tap(tester, find.bySemanticsLabel('Ver foto 1'));
@@ -46,7 +46,7 @@ void main() {
   });
 
   testWidgets('the sort toggles to the newest first', (tester) async {
-    await pumpRouterAt(tester, '/projects/project/project-1');
+    await pumpProjectsRouterAt(tester, '/projects/project/project-1');
 
     await _tap(tester, find.text('Menor precio'));
 
@@ -57,7 +57,7 @@ void main() {
   testWidgets('choosing a quote confirms, then pins it as Elegida', (
     tester,
   ) async {
-    await pumpRouterAt(
+    await pumpProjectsRouterAt(
       tester,
       '/projects/project/project-1',
       session: signedIn(),
@@ -82,7 +82,7 @@ void main() {
   });
 
   testWidgets('a discarded quote folds away under Descartadas', (tester) async {
-    await pumpRouterAt(
+    await pumpProjectsRouterAt(
       tester,
       '/projects/project/project-1',
       session: signedIn(),
@@ -102,7 +102,7 @@ void main() {
   });
 
   testWidgets('a guest is asked to sign in before choosing', (tester) async {
-    await pumpRouterAt(tester, '/projects/project/project-1');
+    await pumpProjectsRouterAt(tester, '/projects/project/project-1');
 
     await _tap(
       tester,
@@ -118,7 +118,7 @@ void main() {
   testWidgets('cancelling from the menu asks first, then marks it Cancelado', (
     tester,
   ) async {
-    await pumpRouterAt(
+    await pumpProjectsRouterAt(
       tester,
       '/projects/project/project-2',
       session: signedIn(),
@@ -136,20 +136,20 @@ void main() {
   testWidgets('a cancelled project offers no menu and no actions', (
     tester,
   ) async {
-    await pumpRouterAt(tester, '/projects/project/project-4');
+    await pumpProjectsRouterAt(tester, '/projects/project/project-4');
 
     expect(find.byTooltip('Más opciones'), findsNothing);
     expect(find.text('Aún no hay cotizaciones.'), findsOneWidget);
   });
 
   testWidgets('an unknown project says so', (tester) async {
-    await pumpRouterAt(tester, '/projects/project/nope');
+    await pumpProjectsRouterAt(tester, '/projects/project/nope');
 
     expect(find.text('No encontramos este proyecto.'), findsOneWidget);
   });
 
   testWidgets('a failed load offers a retry', (tester) async {
-    await pumpRouterAt(
+    await pumpProjectsRouterAt(
       tester,
       '/projects/project/project-1',
       overrides: [
@@ -169,7 +169,7 @@ void main() {
       ..padding = const FakeViewPadding(bottom: 48)
       ..viewPadding = const FakeViewPadding(bottom: 48);
     addTearDown(tester.view.reset);
-    await pumpRouterAt(tester, '/projects/project/project-1');
+    await pumpProjectsRouterAt(tester, '/projects/project/project-1');
 
     await tester.drag(find.byType(ListView).first, const Offset(0, -5000));
     await tester.pumpAndSettle();
@@ -183,7 +183,7 @@ void main() {
   testWidgets('each quote shows its professional rating, or Nuevo', (
     tester,
   ) async {
-    await pumpRouterAt(tester, '/projects/project/project-1');
+    await pumpProjectsRouterAt(tester, '/projects/project/project-1');
 
     expect(_quote(tester, 'quote-1').ratingLabel, '4,8 · 4');
     expect(_quote(tester, 'quote-1').rated, isTrue);
@@ -194,7 +194,10 @@ void main() {
   });
 
   testWidgets('tapping a professional opens their profile', (tester) async {
-    final container = await pumpRouterAt(tester, '/projects/project/project-1');
+    final container = await pumpProjectsRouterAt(
+      tester,
+      '/projects/project/project-1',
+    );
 
     await _tap(tester, find.text('Andrés Castro'));
 

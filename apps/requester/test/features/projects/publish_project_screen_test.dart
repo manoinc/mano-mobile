@@ -43,7 +43,7 @@ Future<void> _describe(WidgetTester tester) async {
 
 void main() {
   testWidgets('the router builds the flow at /publish', (tester) async {
-    await pumpRouterAt(tester, '/publish', session: signedIn());
+    await pumpProjectsRouterAt(tester, '/publish', session: signedIn());
     expect(find.byType(PublishProjectScreen), findsOneWidget);
     expect(find.text('¿Qué necesitas?'), findsOneWidget);
   });
@@ -51,7 +51,7 @@ void main() {
   testWidgets(
     'Continuar waits for a category, then for title and description',
     (tester) async {
-      await pumpRouterAt(tester, '/publish', session: signedIn());
+      await pumpProjectsRouterAt(tester, '/publish', session: signedIn());
       expect(_continueEnabled(tester), isFalse);
 
       await _tap(tester, 'Pintura');
@@ -66,7 +66,7 @@ void main() {
   );
 
   testWidgets('a preselected category starts at the details', (tester) async {
-    await pumpRouterAt(
+    await pumpProjectsRouterAt(
       tester,
       '/publish?category=plumbing',
       session: signedIn(),
@@ -79,7 +79,7 @@ void main() {
   });
 
   testWidgets('the keypad sets the budget, Omitir clears it', (tester) async {
-    await pumpRouterAt(
+    await pumpProjectsRouterAt(
       tester,
       '/publish?category=painting',
       session: signedIn(),
@@ -108,7 +108,7 @@ void main() {
   testWidgets('publishing confirms, then opens the new project', (
     tester,
   ) async {
-    final container = await pumpRouterAt(
+    final container = await pumpProjectsRouterAt(
       tester,
       '/publish?category=painting',
       session: signedIn(),
@@ -131,7 +131,7 @@ void main() {
   testWidgets('a refused publish says so and stays on the review', (
     tester,
   ) async {
-    await pumpRouterAt(
+    await pumpProjectsRouterAt(
       tester,
       '/publish?category=painting',
       session: signedIn(),
@@ -149,7 +149,7 @@ void main() {
 
   group('photos', () {
     Future<void> toPhotos(WidgetTester tester) async {
-      await pumpRouterAt(
+      await pumpProjectsRouterAt(
         tester,
         '/publish?category=painting',
         session: signedIn(),

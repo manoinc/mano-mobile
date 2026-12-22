@@ -23,6 +23,7 @@ class ActivityList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final activity = ref.watch(activityProvider(bucket));
+    final projects = ref.watch(projectsEnabledProvider);
     final now = DateTime.now();
     return Stack(
       children: [
@@ -31,15 +32,17 @@ class ActivityList extends ConsumerWidget {
             onRefresh: () => Future.wait([
               ref.refresh(myServiceRequestsProvider.future),
               ref.refresh(myJobsProvider.future),
-              ref.refresh(myProjectsProvider.future),
+              if (projects) ref.refresh(myProjectsProvider.future),
             ]),
             child: switch (activity) {
               _ when activity.hasError => ActivityLoadError(
                 message: 'No pudimos cargar tu actividad.',
-                onRetry: () => ref
-                  ..invalidate(myServiceRequestsProvider)
-                  ..invalidate(myJobsProvider)
-                  ..invalidate(myProjectsProvider),
+                onRetry: () {
+                  ref
+                    ..invalidate(myServiceRequestsProvider)
+                    ..invalidate(myJobsProvider);
+                  if (projects) ref.invalidate(myProjectsProvider);
+                },
               ),
               _ when !activity.hasValue => const ManoSkeletonList(),
               _ when activity.requireValue.isEmpty => ManoEmptyState(
@@ -60,16 +63,17 @@ class ActivityList extends ConsumerWidget {
             },
           ),
         ),
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: ManoSpacing.md,
-          child: Center(
-            child: PublishProjectPill(
-              onTap: () => startPublishing(context, ref),
+        if (projects)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: ManoSpacing.md,
+            child: Center(
+              child: PublishProjectPill(
+                onTap: () => startPublishing(context, ref),
+              ),
             ),
           ),
-        ),
       ],
     );
   }

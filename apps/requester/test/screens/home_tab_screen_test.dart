@@ -47,6 +47,7 @@ Future<void> _host(WidgetTester tester) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        projectsEnabledProvider.overrideWithValue(false),
         catalogRepositoryProvider.overrideWithValue(_FakeCatalogRepository()),
         sessionRepositoryProvider.overrideWithValue(
           FakeSessionRepository(onRestore: () async => Ok(fakeSession())),
@@ -142,6 +143,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          projectsEnabledProvider.overrideWithValue(false),
           catalogRepositoryProvider.overrideWithValue(_FakeCatalogRepository()),
         ],
         child: MaterialApp(
@@ -161,6 +163,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          projectsEnabledProvider.overrideWithValue(false),
           catalogRepositoryProvider.overrideWithValue(_FakeCatalogRepository()),
           sessionRepositoryProvider.overrideWithValue(
             FakeSessionRepository(

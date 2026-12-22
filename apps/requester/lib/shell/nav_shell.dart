@@ -13,7 +13,7 @@ class NavShell extends StatelessWidget {
 
   final StatefulNavigationShell navigationShell;
 
-  /// Publishing a project, with the category tapped in the sheet, if any.
+  /// Publishing a project, with the category tapped in the sheet, if any; null hides CREATE.
   final ValueChanged<String?>? onPublish;
 
   static const _items = [
@@ -31,15 +31,17 @@ class NavShell extends StatelessWidget {
         items: _items,
         currentIndex: navigationShell.currentIndex,
         onTap: navigationShell.goBranch,
-        onActionTap: () => showManoSheet<void>(
-          context: context,
-          builder: (sheet) => CreateActionSheet(
-            onPublish: (category) {
-              Navigator.pop(sheet);
-              onPublish?.call(category);
-            },
-          ),
-        ),
+        onActionTap: onPublish == null
+            ? null
+            : () => showManoSheet<void>(
+                context: context,
+                builder: (sheet) => CreateActionSheet(
+                  onPublish: (category) {
+                    Navigator.pop(sheet);
+                    onPublish!(category);
+                  },
+                ),
+              ),
       ),
     );
   }

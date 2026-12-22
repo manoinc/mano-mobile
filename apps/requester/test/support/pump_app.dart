@@ -26,11 +26,12 @@ Future<ProviderContainer> pumpRouterAt(
   String location, {
   List<Override> overrides = const [],
   SessionRepository? session,
+  ManoConfig config = testConfig,
 }) async {
   final container = ProviderContainer.test(
     overrides: [
       offlineMarketplaceProvider.overrideWithValue(true),
-      manoConfigProvider.overrideWithValue(testConfig),
+      manoConfigProvider.overrideWithValue(config),
       sessionRepositoryProvider.overrideWithValue(
         session ?? FakeSessionRepository(),
       ),
@@ -52,6 +53,20 @@ Future<ProviderContainer> pumpRouterAt(
   await tester.pumpAndSettle();
   return container;
 }
+
+/// [pumpRouterAt] with the projects switch on.
+Future<ProviderContainer> pumpProjectsRouterAt(
+  WidgetTester tester,
+  String location, {
+  List<Override> overrides = const [],
+  SessionRepository? session,
+}) => pumpRouterAt(
+  tester,
+  location,
+  overrides: overrides,
+  session: session,
+  config: projectsOnConfig,
+);
 
 /// Where the router currently is, pushed routes included.
 String routerPath(ProviderContainer container) =>

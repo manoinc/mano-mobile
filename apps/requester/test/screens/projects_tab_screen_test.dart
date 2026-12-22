@@ -175,7 +175,14 @@ void main() {
   });
 
   testWidgets('every filter has an empty state', (tester) async {
-    await pumpRouterAt(tester, '/projects', overrides: emptyActivity());
+    await pumpRouterAt(
+      tester,
+      '/projects',
+      overrides: [
+        projectsEnabledProvider.overrideWithValue(true),
+        ...emptyActivity(),
+      ],
+    );
 
     const messages = {
       'Pendientes': 'No tienes nada pendiente.',

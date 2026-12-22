@@ -11,7 +11,7 @@ final _pill = find.byKey(const Key('publish-project-pill'));
 
 void main() {
   testWidgets('a guest is asked to sign in before publishing', (tester) async {
-    await pumpRouterAt(tester, '/projects');
+    await pumpProjectsRouterAt(tester, '/projects');
 
     await tester.tap(_pill);
     await tester.pumpAndSettle();
@@ -22,7 +22,7 @@ void main() {
   testWidgets('with an account, the pill opens the publish flow', (
     tester,
   ) async {
-    final container = await pumpRouterAt(
+    final container = await pumpProjectsRouterAt(
       tester,
       '/projects',
       session: signedIn(),
@@ -35,7 +35,7 @@ void main() {
   });
 
   testWidgets('every filter keeps the pill', (tester) async {
-    await pumpRouterAt(tester, '/projects');
+    await pumpProjectsRouterAt(tester, '/projects');
 
     for (final filter in ['En curso', 'Historial', 'Pendientes']) {
       await tester.tap(find.text(filter));
@@ -66,12 +66,16 @@ void main() {
     testWidgets('with activity, Publicar proyecto is a quiet pill', (
       tester,
     ) async {
-      await pumpRouterAt(tester, '/projects');
+      await pumpProjectsRouterAt(tester, '/projects');
       await expectQuietPill(tester);
     });
 
     testWidgets('an empty filter uses the same quiet pill', (tester) async {
-      await pumpRouterAt(tester, '/projects', overrides: emptyActivity());
+      await pumpProjectsRouterAt(
+        tester,
+        '/projects',
+        overrides: emptyActivity(),
+      );
       expect(find.byType(ManoEmptyState), findsOneWidget);
       await expectQuietPill(tester);
     });
