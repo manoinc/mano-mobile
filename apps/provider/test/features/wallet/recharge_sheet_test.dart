@@ -20,7 +20,7 @@ Future<ProviderContainer> _openRecharge(
   tester.view.physicalSize = const Size(1080, 4800);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
-  final c = await pumpRouterAt(
+  final c = await pumpProjectsRouterAt(
     tester,
     '/wallet',
     overrides: billingOverrides(wallet, links ?? FakeLinks()),

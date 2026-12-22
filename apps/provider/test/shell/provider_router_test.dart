@@ -5,6 +5,7 @@ import 'package:mano_provider/features/agenda/agenda_screen.dart';
 import 'package:mano_provider/features/availability/availability_view.dart';
 import 'package:mano_provider/features/chat/chat_screen.dart';
 import 'package:mano_provider/features/chat/provider_inbox_screen.dart';
+import 'package:mano_provider/features/wallet/earnings_wallet_screen.dart';
 import 'package:mano_provider/features/wallet/wallet_screen.dart';
 import 'package:mano_provider/features/home/provider_home_screen.dart';
 import 'package:mano_provider/features/profile/provider_profile_screen.dart';
@@ -44,7 +45,7 @@ void main() {
   });
 
   testWidgets('each tab shows its module', (tester) async {
-    await pumpRouterAt(tester, '/agenda');
+    await pumpProjectsRouterAt(tester, '/agenda');
     final tabs = {
       'Bandeja': ProviderInboxScreen,
       'Billetera': WalletScreen,
@@ -62,6 +63,30 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(type), findsWidgets, reason: label);
     }
+  });
+
+  testWidgets('with projects off Billetera shows Ganancias, not coins', (
+    tester,
+  ) async {
+    await pumpRouterAt(tester, '/agenda');
+    await tester.tap(
+      find.descendant(
+        of: find.byType(ManoBottomNavBar),
+        matching: find.text('Billetera'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(EarningsWalletScreen), findsOneWidget);
+    expect(find.text('Ganancias'), findsOneWidget);
+    expect(find.text('Recargar'), findsNothing);
+  });
+
+  testWidgets('with projects on Billetera shows the coin wallet', (
+    tester,
+  ) async {
+    await pumpProjectsRouterAt(tester, '/wallet');
+    expect(find.byType(WalletScreen), findsOneWidget);
+    expect(find.text('Recargar'), findsOneWidget);
   });
 
   testWidgets('agenda job detail by id', (tester) async {

@@ -20,7 +20,8 @@ class _EarningsSectionState extends ConsumerState<EarningsSection> {
   @override
   Widget build(BuildContext context) {
     final period = periodAt(_selected);
-    final summary = ref.watch(earningsProvider(period)).value;
+    final earnings = ref.watch(earningsProvider(period));
+    final summary = earnings.value;
     final text = Theme.of(context).textTheme;
 
     return Column(
@@ -34,7 +35,16 @@ class _EarningsSectionState extends ConsumerState<EarningsSection> {
           onSelected: (i) => setState(() => _selected = i),
         ),
         const SizedBox(height: ManoSpacing.md),
-        if (summary != null) ...[
+        if (summary == null && earnings.hasError)
+          ManoEmptyState(
+            icon: Icons.cloud_off_rounded,
+            message: 'No pudimos cargar tus ganancias.',
+            ctaLabel: 'Reintentar',
+            onCta: () => ref.invalidate(earningsProvider(period)),
+          )
+        else if (summary == null)
+          const ManoSkeletonList()
+        else ...[
           Text(
             ManoFormat.cop(summary.totalCop),
             key: const Key('earnings-total'),

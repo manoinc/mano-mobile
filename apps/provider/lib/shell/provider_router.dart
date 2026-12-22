@@ -20,6 +20,7 @@ import '../features/services/my_services_screen.dart';
 import '../features/services/offer_editor_screen.dart';
 import '../features/support/support_screen.dart';
 import '../features/support/support_thread_screen.dart';
+import '../features/wallet/earnings_wallet_screen.dart';
 import '../features/wallet/wallet_screen.dart';
 import 'provider_nav_shell.dart';
 
@@ -93,7 +94,9 @@ final providerRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/wallet',
-                builder: (context, state) => const WalletScreen(),
+                builder: (context, state) => ref.watch(projectsEnabledProvider)
+                    ? const WalletScreen()
+                    : const EarningsWalletScreen(),
               ),
             ],
           ),

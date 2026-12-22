@@ -6,7 +6,7 @@ import '../../support/fake_billing.dart';
 import '../../support/fake_session_repository.dart';
 import '../../support/pump_app.dart';
 
-Future<void> _pump(WidgetTester tester) => pumpRouterAt(
+Future<void> _pump(WidgetTester tester) => pumpProjectsRouterAt(
   tester,
   '/wallet',
   session: FakeSessionRepository(onRestore: () async => Ok(fakeSession())),
@@ -43,7 +43,7 @@ void main() {
   testWidgets('Cómo funciona shows billing\'s price per category', (
     tester,
   ) async {
-    await pumpRouterAt(
+    await pumpProjectsRouterAt(
       tester,
       '/wallet',
       session: FakeSessionRepository(onRestore: () async => Ok(fakeSession())),

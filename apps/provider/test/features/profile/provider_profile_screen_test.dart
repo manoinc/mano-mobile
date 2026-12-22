@@ -206,6 +206,12 @@ void main() {
     expect(find.text('4,8 · 12 reseñas'), findsOneWidget);
   });
 
+  testWidgets('the profile still shows Ganancias', (tester) async {
+    await _pump(tester);
+    expect(find.text('Ganancias'), findsOneWidget);
+    expect(find.byKey(const Key('earnings-total')), findsOneWidget);
+  });
+
   testWidgets('the earnings section opens the breakdown', (tester) async {
     await _pump(tester);
     await tester.tap(find.text('Ver desglose'));
