@@ -87,6 +87,7 @@ export 'src/projects/amount_entry.dart';
 export 'src/projects/lead_actions.dart';
 export 'src/projects/project_actions.dart';
 export 'src/projects/project_providers.dart';
+export 'src/projects/projects_enabled_provider.dart';
 export 'src/projects/provider_categories.dart';
 export 'src/projects/quote_arrangement.dart';
 export 'src/referrals/invite_providers.dart';

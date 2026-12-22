@@ -10,6 +10,7 @@ final class ManoConfig {
     this.sentryDsn,
     this.sentryEnvironment = 'development',
     this.pushNotificationsEnabled = false,
+    this.projectsEnabled = false,
   });
 
   /// Builds the config from the dart-defines (`config/*.json`, `.env`); see [manoEnvironment].
@@ -41,6 +42,7 @@ final class ManoConfig {
       sentryDsn: value('SENTRY_DSN'),
       sentryEnvironment: value('SENTRY_ENVIRONMENT') ?? 'development',
       pushNotificationsEnabled: value('PUSH_NOTIFICATIONS') == 'true',
+      projectsEnabled: value('MANO_PROJECTS') == 'true',
     );
   }
 
@@ -71,6 +73,9 @@ final class ManoConfig {
   /// Whether this build initializes Firebase Messaging; off in tests and
   /// builds without Firebase's native config files.
   final bool pushNotificationsEnabled;
+
+  /// Whether this build offers large projects and the coins that pay for their leads.
+  final bool projectsEnabled;
 
   /// The link a professional shares to invite a colleague.
   Uri inviteLink(String code) =>

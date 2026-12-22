@@ -60,7 +60,11 @@ void main() {
     tester,
   ) async {
     await _tall(tester);
-    await pumpRouterAt(tester, '/projects');
+    await pumpRouterAt(
+      tester,
+      '/projects',
+      overrides: [projectsEnabledProvider.overrideWithValue(true)],
+    );
 
     expect(_card('activity-request-request-1'), findsOneWidget);
     expect(find.text('Pendiente'), findsWidgets);
@@ -76,7 +80,11 @@ void main() {
 
   testWidgets('each filter lists its own items, newest first', (tester) async {
     await _tall(tester);
-    await pumpRouterAt(tester, '/projects');
+    await pumpRouterAt(
+      tester,
+      '/projects',
+      overrides: [projectsEnabledProvider.overrideWithValue(true)],
+    );
 
     // The mocks stamp each request as it is seeded, so the last is newest.
     expect(_order(tester), [
@@ -137,7 +145,11 @@ void main() {
 
   testWidgets('a project card says where it stands', (tester) async {
     await _tall(tester);
-    await pumpRouterAt(tester, '/projects');
+    await pumpRouterAt(
+      tester,
+      '/projects',
+      overrides: [projectsEnabledProvider.overrideWithValue(true)],
+    );
 
     final quoted = tester.widget<ManoProjectSummaryCard>(
       _card('project-card-project-1'),
@@ -191,6 +203,7 @@ void main() {
       tester,
       '/projects',
       overrides: [
+        projectsEnabledProvider.overrideWithValue(true),
         projectRepositoryProvider.overrideWithValue(FakeProjects(fails: true)),
       ],
     );
@@ -210,7 +223,11 @@ void main() {
   });
 
   testWidgets('tapping a project card opens the project', (tester) async {
-    final c = await pumpRouterAt(tester, '/projects');
+    final c = await pumpRouterAt(
+      tester,
+      '/projects',
+      overrides: [projectsEnabledProvider.overrideWithValue(true)],
+    );
     await tester.scrollUntilVisible(
       _card('project-card-project-1'),
       300,

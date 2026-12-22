@@ -3,6 +3,7 @@ import 'package:mano_domain/mano_domain.dart';
 
 import '../marketplace_providers.dart';
 import '../projects/project_providers.dart';
+import '../projects/projects_enabled_provider.dart';
 
 // Shared by both apps: the requester's Actividad tab and the provider's agenda and requests.
 
@@ -12,10 +13,14 @@ final activityProvider =
       ref,
       bucket,
     ) async {
+      // Off, projects are never read: the backend no longer serves them.
+      final projectsOn = ref.watch(projectsEnabledProvider);
       final (requests, jobs, projects) = await (
         ref.watch(myServiceRequestsProvider.future),
         ref.watch(myJobsProvider.future),
-        ref.watch(myProjectsProvider.future),
+        projectsOn
+            ? ref.watch(myProjectsProvider.future)
+            : Future.value(const <Project>[]),
       ).wait;
       return activityIn(
         bucket,

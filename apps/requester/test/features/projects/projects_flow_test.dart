@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mano_requester/features/activity/activity_list.dart';
+import 'package:mano_session/mano_session.dart';
 
 import '../../support/pump_app.dart';
 import 'projects_fakes.dart';
@@ -18,7 +19,12 @@ void main() {
   testWidgets('a requester publishes a project, then chooses a quote', (
     tester,
   ) async {
-    final c = await pumpRouterAt(tester, '/home', session: signedIn());
+    final c = await pumpRouterAt(
+      tester,
+      '/home',
+      session: signedIn(),
+      overrides: [projectsEnabledProvider.overrideWithValue(true)],
+    );
 
     await _tap(tester, find.byIcon(Icons.add));
     await _tap(tester, find.text('Pintura').last);

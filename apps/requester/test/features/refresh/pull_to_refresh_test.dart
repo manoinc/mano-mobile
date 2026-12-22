@@ -17,6 +17,7 @@ final class _Fetches {
 
   // The real reads, counted.
   List<Override> get overrides => [
+    projectsEnabledProvider.overrideWithValue(true),
     myServiceRequestsProvider.overrideWith(
       (ref) => count(
         'requests',

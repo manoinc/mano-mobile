@@ -13,6 +13,13 @@ const testConfig = ManoConfig(
   appRole: ManoRole.requester,
 );
 
+/// [testConfig] with large projects and coins on.
+const projectsOnConfig = ManoConfig(
+  gatewayGraphQlUrl: 'http://localhost:8082/graphql',
+  appRole: ManoRole.requester,
+  projectsEnabled: true,
+);
+
 /// Pumps the real router at [location]; [session] defaults to signed out.
 Future<ProviderContainer> pumpRouterAt(
   WidgetTester tester,
