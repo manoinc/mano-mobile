@@ -55,7 +55,7 @@ not rebuilt yet. Pump once after typing; see `_type` in
 
 | | requester | provider |
 |---|---|---|
-| Bundle id | `com.manoInc.mano` | `com.manoInc.manoprofesional` |
+| Bundle id | `com.manoInc.mano` | `com.manoapp.manoprofesional` |
 | Home-screen name | Mano | Mano Profesional |
 | Capabilities (`Runner.entitlements`) | Sign in with Apple | Sign in with Apple, Associated Domains (`applinks:manoapp.co`) |
 | Language | `es` | `es` |
