@@ -7,4 +7,4 @@ final ManoConfig requesterConfig = ManoConfig.fromEnv(
 );
 
 /// Shown in Configuración; test/version_test.dart keeps it equal to `version` in pubspec.yaml.
-const String requesterAppVersion = '1.0.0';
+const String requesterAppVersion = '1.0.1';
