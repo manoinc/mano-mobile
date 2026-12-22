@@ -1,10 +1,10 @@
 name: Flutter
 
+# main is tested by deploy.yml, which calls this workflow before shipping.
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
+  workflow_call:
 
 # A newer push to the same branch cancels the older run.
 concurrency:
@@ -59,7 +59,20 @@ jobs:
       - run: ${{ matrix.command }}
         working-directory: ${{ matrix.package }}
 
+  # Catches a broken Fastfile on the PR, not at deploy time.
+  fastlane:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+      - run: bundle exec fastlane lanes
+
   build-android:
+    # deploy.yml builds the signed bundle itself.
+    if: github.event_name == 'pull_request'
     needs: [analyze, test]
     runs-on: ubuntu-latest
     strategy:
@@ -84,25 +97,6 @@ jobs:
             'org.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=768m' \
             'kotlin.daemon.jvmargs=-Xmx1536m' \
             'org.gradle.workers.max=2' > ~/.gradle/gradle.properties
-      # CI has no key.properties, so this bundle is debug-signed; the Play upload is built locally.
+      # No key.properties here, so this bundle is debug-signed; deploy.yml builds the signed one.
       - run: flutter build appbundle --release --dart-define-from-file=../../config/prod.json
-        working-directory: apps/${{ matrix.app }}
-
-  build-ios:
-    # macOS minutes cost 10x on a private repo, so only main builds iOS.
-    if: github.event_name == 'push'
-    needs: [analyze, test]
-    runs-on: macos-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        app: [requester, provider]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-          cache: true
-      - run: flutter pub get
-      - run: flutter build ios --release --no-codesign --dart-define-from-file=../../config/prod.json
         working-directory: apps/${{ matrix.app }}

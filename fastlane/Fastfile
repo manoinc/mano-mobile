@@ -1,0 +1,97 @@
+# Store uploads only; deploy.yml and promote.yml build the binaries.
+# Lanes take app:requester or app:provider. Docs: docs/develop/deployment.md.
+
+APPS = {
+  "requester" => "com.manoInc.mano",
+  "provider" => "com.manoInc.manoprofesional",
+}.freeze
+
+def app_id(options)
+  APPS.fetch(options[:app].to_s) { UI.user_error!("app must be one of #{APPS.keys.join(', ')}") }
+end
+
+def store_dir(options, store)
+  File.expand_path("metadata/#{options[:app]}/#{store}", __dir__)
+end
+
+# Listings ship only once their folder exists, so a missing listing never blanks the store.
+def listing?(path)
+  Dir.exist?(path) && !Dir.empty?(path)
+end
+
+platform :android do
+  desc "Upload a signed AAB to the testing track"
+  lane :deploy do |options|
+    upload_to_play_store(
+      package_name: app_id(options),
+      track: ENV.fetch("PLAY_TRACK", "alpha"),
+      aab: options.fetch(:aab),
+      release_status: "completed",
+      skip_upload_metadata: true,
+      skip_upload_changelogs: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true,
+    )
+  end
+
+  desc "Promote the testing track's release to production, with the store listing"
+  lane :promote do |options|
+    listing = store_dir(options, "android")
+    rollout = options.fetch(:rollout, "1").to_s
+    upload_to_play_store(
+      package_name: app_id(options),
+      track: ENV.fetch("PLAY_TRACK", "alpha"),
+      track_promote_to: "production",
+      track_promote_release_status: rollout == "1" ? "completed" : "inProgress",
+      rollout: rollout,
+      skip_upload_aab: true,
+      skip_upload_apk: true,
+      metadata_path: listing,
+      skip_upload_metadata: !listing?(listing),
+      skip_upload_changelogs: !listing?(listing),
+      skip_upload_images: !listing?(listing),
+      skip_upload_screenshots: !listing?(listing),
+      sync_image_upload: true,
+    )
+  end
+end
+
+platform :ios do
+  before_all do
+    app_store_connect_api_key(
+      key_id: ENV.fetch("ASC_KEY_ID"),
+      issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+      key_content: ENV.fetch("ASC_KEY_P8"),
+    )
+  end
+
+  desc "Upload an IPA to TestFlight"
+  lane :deploy do |options|
+    upload_to_testflight(
+      app_identifier: app_id(options),
+      ipa: options.fetch(:ipa),
+      changelog: last_git_commit[:message],
+      skip_waiting_for_build_processing: true,
+    )
+  end
+
+  desc "Submit the latest TestFlight build for App Store review, with the store listing"
+  lane :promote do |options|
+    listing = store_dir(options, "ios")
+    upload_to_app_store(
+      app_identifier: app_id(options),
+      app_version: options.fetch(:version),
+      skip_binary_upload: true,
+      metadata_path: "#{listing}/metadata",
+      screenshots_path: "#{listing}/screenshots",
+      skip_metadata: !listing?("#{listing}/metadata"),
+      skip_screenshots: !listing?("#{listing}/screenshots"),
+      overwrite_screenshots: true,
+      submit_for_review: true,
+      automatic_release: true,
+      force: true,
+      run_precheck_before_submit: false,
+      submission_information: { add_id_info_uses_idfa: false },
+    )
+  end
+end

@@ -78,4 +78,3 @@ App Store rejects an icon with transparency.
 
 - Permission strings for camera and photos, needed when onboarding gets a real
   document picker.
-- Release signing and App Store Connect.
