@@ -22,8 +22,8 @@ For a phone to reach it, run the gateway with `BIND_ADDR=0.0.0.0:8082` and set
 | `JobRepository` | `myJobs`, `job`, `bookSlot`, `startJob`, `finishJob(actualHours)`, `cancelJob`, `rebook` | **live** (D5; `bookSlot` also needs D4) | `GatewayJobRepository` (offline: `MockJobRepository`) |
 | `AvailabilityRepository` | `workerAvailability`, `myAvailabilityRules`, `upsertAvailabilityRule`, `removeAvailabilityRule`, `myCalendarBlocks`, `blockCalendar`, `unblockCalendar`, `myCalendarFeed`, `regenerateCalendarFeed`, `revokeCalendarFeed` + `.ics` route | **live** (D4 scheduler over gRPC) | `GatewayAvailabilityRepository` |
 | `ConversationRepository`, `ChatRepository` | `myConversations`, `openConversation(reference: {withWorkerId \| jobId})`, `conversation`, `sendMessage`, `markConversationRead`, `messageAdded` | **live** (D7 chat over gRPC) | `GatewayConversationRepository`, `GatewayChatRepository` |
-| `ProjectRepository` (requester) | `myProjects` with `quotes(page)`, `publishProject`, `cancelProject`, `selectQuote`, `discardQuote` | **live** (D9 mano-projects over gRPC); client role | `GatewayProjectRepository` |
-| `LeadRepository` (provider) | `openProjects(category)`, `submitQuote`, `myQuotes`, `purchaseProjectLead(quoteId)` | **live** (D9, and D6 for the lead); worker role. Quotes are free; the selected worker buys the lead in coins, priced by category | `GatewayLeadRepository` |
+| `ProjectRepository` (requester) | `myProjects` with `quotes(page)`, `publishProject`, `cancelProject`, `selectQuote`, `discardQuote` | **live** (D9 mano-projects over gRPC); client role. Not called with `MANO_PROJECTS` off (the default) | `GatewayProjectRepository` |
+| `LeadRepository` (provider) | `openProjects(category)`, `submitQuote`, `myQuotes`, `purchaseProjectLead(quoteId)` | **live** (D9, and D6 for the lead); worker role. Quotes are free; the selected worker buys the lead in coins, priced by category. Not called with `MANO_PROJECTS` off | `GatewayLeadRepository` |
 | `MediaUploader` | `requestChatMediaUpload`, `requestAvatarUpload`, `finalizeMediaUpload` + a PUT to Garage | **live** (mano-media, embedded); work-image and review-media uploads are stubs | `GatewayMediaUploader` (project and portfolio photos: `MockMediaUploader`). See [Media](media.md) |
 | `ChatRepository` media | `Message.media`, `sendMessage(mediaIds)` | **live** | `GatewayChatRepository` |
 | `ReviewRepository` | `reviewWorker`, `reviewClient`, `job { worker { averageRating ratingsCount reviews(page) } }` | **live** (D8 mano-reviews over gRPC) | `GatewayReviewRepository`. See [Reviews](reviews.md) |
@@ -31,7 +31,7 @@ For a phone to reach it, run the gateway with `BIND_ADDR=0.0.0.0:8082` and set
 | `ProviderOnboardingRepository` | `updateWorkerProfile`, `submitVerificationRequest` | `updateWorkerProfile` **live** (D2 mano-profiles); D10 verification still a stub | `MockProviderOnboardingRepository` |
 | `ClientProfileRepository` | `viewer { clientProfile }`, `updateClientProfile(displayName, photoMediaId, phone, email)` | **live** (D2 mano-profiles over gRPC) | `GatewayClientProfileRepository` (offline: `MockClientProfileRepository`). See [Profiles](profiles.md) |
 | `AddressBook` | none | missing | `MockAddressBook` |
-| `WalletRepository` (provider) | `myCoinWallet`, `myCoinMovements`, `coinPacks`, `buyCoinPack`, `checkoutTerms`, `pseBanks`, `leadPrices` | **live** (D6 mano-billing over gRPC); Nequi and PSE. Accepting a service request is free | `GatewayWalletRepository` (offline: `MockWalletRepository`). See [Billing](billing.md) |
+| `WalletRepository` (provider) | `myCoinWallet`, `myCoinMovements`, `coinPacks`, `buyCoinPack`, `checkoutTerms`, `pseBanks`, `leadPrices` | **live** (D6 mano-billing over gRPC); Nequi and PSE. Accepting a service request is free. Not called with `MANO_PROJECTS` off: Billetera shows earnings instead | `GatewayWalletRepository` (offline: `MockWalletRepository`). See [Billing](billing.md) |
 | `PaymentMethods` | `myPaymentMethods`, `addPaymentMethod`, … | stub (no saved-method vault in billing) | `MockPaymentMethods` (display data only) |
 | `SupportDesk` (both apps) | `createSupportTicket(subject, description)` → `ticketNumber` | stub (D11) | `MockSupportDesk` |
 | `ProviderProfileRepository` | `viewer { workerProfile { … averageRating ratingsCount jobsCompleted completionRate referralCode } }` | **live** for name, contact, zone, verified, rating, jobs done, completion rate, code; no bio, skills, portfolio, response rate or referral reward | `GatewayProviderProfileRepository` composing an in-memory store for the rest (offline: `MockProviderProfileRepository`). See [Profiles](profiles.md) |
@@ -135,6 +135,12 @@ real accounts through `mano-auth` (see **Auth**).
   filter, so the app keeps a static category list (see **Categories**).
 
 ## Projects and quotes
+
+With `MANO_PROJECTS` off, which is the default, the app never calls
+`myProjects`, `openProjects`, `myQuotes`, `coinPacks`, `myCoinWallet`,
+`myCoinMovements`, `leadPrices`, `buyCoinPack` or `purchaseProjectLead`; the
+sections on projects, quotes, coins and leads below describe the build with it
+on. See [Billing](billing.md#the-projects-switch).
 
 - Roles are enforced by the projects service, not the app. Refusals arrive as
   `PermissionDenied: …`, `NotFound: …` (also a stranger probing a project) or

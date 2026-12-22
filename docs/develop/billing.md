@@ -3,26 +3,53 @@
 The provider app buys Mano coins and registers its payout account on the
 gateway's D6 fields, served by mano-billing over gRPC
 (`mano-gateway/docs/billing.md`). Offline mode and tests keep the in-memory
-mocks.
+mocks. Coins and leads are behind the `MANO_PROJECTS` switch and are off by
+default: see [The projects switch](#the-projects-switch).
 
 ## What is live and what is not
 
 | Feature | Gateway fields | Status | Mobile |
 |---|---|---|---|
-| Coin packs | `coinPacks` (cheapest first, `Money` in whole COP) | **live** | `GatewayWalletRepository.packs` |
-| Balance | `myCoinWallet { balance }` | **live** | `walletProvider` |
-| History | `myCoinMovements(page: {first: 50})`, newest first | **live**: purchases, lead spends and lead refunds | `walletHistoryProvider` |
-| Buying a pack | `buyCoinPack(packId, method, payerEmail, termsAccepted)` | **live**, Nequi and PSE | `coinPurchaseProvider` |
+| Coin packs | `coinPacks` (cheapest first, `Money` in whole COP) | **live**, behind `MANO_PROJECTS` | `GatewayWalletRepository.packs` |
+| Balance | `myCoinWallet { balance }` | **live**, behind `MANO_PROJECTS` | `walletProvider` |
+| History | `myCoinMovements(page: {first: 50})`, newest first | **live**, behind `MANO_PROJECTS`: purchases, lead spends and lead refunds | `walletHistoryProvider` |
+| Buying a pack | `buyCoinPack(packId, method, payerEmail, termsAccepted)` | **live**, Nequi and PSE, behind `MANO_PROJECTS` | `coinPurchaseProvider` |
 | Checkout terms | `checkoutTerms { label url }` | **live** | `checkoutTermsProvider` |
 | PSE banks | `pseBanks { code name }` | **live** | `pseBanksProvider` |
-| Lead prices | `leadPrices { defaultCoins prices { category coins } }` | **live** | `leadPricesProvider` |
+| Lead prices | `leadPrices { defaultCoins prices { category coins } }` | **live**, behind `MANO_PROJECTS` | `leadPricesProvider` |
 | Payout banks | `payoutBanks { code name }` | **live** | `payoutBanksProvider` |
 | Payout account | `registerPayoutAccount(input)` | **live**, write only | `GatewayPayoutAccounts` |
 | Card payments | `card { token, installments }` | live on the gateway, **not offered**: needs the payment provider's client tokenizer | none (YAGNI) |
-| Buying a project lead | `purchaseProjectLead(quoteId)` | **live** | `LeadActions.purchaseLead` (see below) |
+| Buying a project lead | `purchaseProjectLead(quoteId)` | **live**, behind `MANO_PROJECTS` | `LeadActions.purchaseLead` (see below) |
 | Saved payment methods | `myPaymentMethods` and friends | **stub** (no vault in billing) | `MockPaymentMethods` |
-| Earnings | `earningsSummary` | **stub** | `MockEarningsRepository` |
+| Earnings | `earningsSummary` | **stub** | `MockEarningsRepository`: Billetera and Perfil show its simulated figures until the backend serves real earnings |
 | `myPayouts`, `requestPayout` | | live on the gateway | not used yet |
+
+## The projects switch
+
+Mano no longer sells large projects or the coins that paid for their leads,
+and mano-billing refuses them. The apps keep that code and data but hide it
+behind one switch, the dart-define `MANO_PROJECTS`. Only the exact value
+`true` turns it on; absent, or any other value, is off.
+`ManoConfig.projectsEnabled` reads it and `projectsEnabledProvider`
+(`mano_session`) hands it to the apps. `config/dev.json` and
+`config/prod.json` do not declare it. To turn it on for a run:
+
+```bash
+cd apps/provider && flutter run --dart-define-from-file=../../config/dev.json --dart-define=MANO_PROJECTS=true
+```
+
+With it off the app never calls `myProjects`, `openProjects`, `myQuotes`,
+`coinPacks`, `myCoinWallet`, `myCoinMovements`, `leadPrices`, `buyCoinPack` or
+`purchaseProjectLead`, which is what lets mano-projects leave the
+infrastructure. Billetera is then the earnings page ([PROV-09](../modules/PROV-09-wallet.md#billetera-without-coins)),
+and the rest of this page (packs, the Recargar sheet, leads) describes the
+build with the switch on.
+
+Earnings still come from `MockEarningsRepository`, even against the live
+gateway, because the gateway's `earningsSummary` is a stub. Billetera and
+Perfil therefore show **simulated** figures. Do not publish the app version
+with the switch off until the backend serves real earnings.
 
 ## Prices
 

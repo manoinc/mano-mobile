@@ -1,5 +1,14 @@
 # PROV-07 Open Projects & Quotes (provider)
 
+> **Off by default (`MANO_PROJECTS`).** Mano no longer offers large projects,
+> so the code stays but a build shows it only when compiled with
+> `--dart-define=MANO_PROJECTS=true`. Off, Inicio is the requests section
+> alone, with no Solicitudes · Proyectos · Mis cotizaciones tabs;
+> pull-to-refresh reads requests and jobs, never `openProjects` or `myQuotes`;
+> and `/home/project/:id` redirects to `/home` (`legacyRedirect`). The
+> referral card and sheet promise coins only with the switch on. See
+> [the projects switch](../develop/billing.md#the-projects-switch).
+
 Professionals browse open projects and send one free quote each. The worker
 the client picks buys the lead in Mano coins to unlock the client's contact.
 Design and research: [Projects and quotes](../design/projects-and-quotes.md).

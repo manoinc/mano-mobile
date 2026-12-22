@@ -1,7 +1,15 @@
 # PROV-09 Billetera & Recargar (provider)
 
+> **Behind `MANO_PROJECTS`.** Mano no longer sells large projects or the
+> coins that paid for their leads, so a build shows the coin wallet only when
+> it is compiled with `--dart-define=MANO_PROJECTS=true`. Off, which is the
+> default, Billetera is the earnings page described in
+> [Billetera without coins](#billetera-without-coins), and nothing here
+> (balance, history, Recargar) is called. See
+> [the projects switch](../develop/billing.md#the-projects-switch).
+
 Providers pay for project leads with Mano coins; accepting a service request
-is free. Billetera shows the balance and its
+is free. With the switch on, Billetera shows the balance and its
 history; Recargar buys a pack by Nequi or PSE. Live on billing (D6), see
 [Billing](../develop/billing.md).
 
@@ -31,10 +39,32 @@ The platform fee is 5% of a job payment (`PLATFORM_FEE_BPS=500`), netted out of 
 
 | Route | Class | File | Entry |
 |---|---|---|---|
-| `/wallet` | `WalletScreen` | `features/wallet/wallet_screen.dart` | Billetera tab |
+| `/wallet` (switch on) | `WalletScreen` | `features/wallet/wallet_screen.dart` | Billetera tab |
+| `/wallet` (switch off) | `EarningsWalletScreen` | `features/wallet/earnings_wallet_screen.dart` | Billetera tab |
 | sheet | `showRechargeSheet` | `features/wallet/recharge_sheet.dart` | "Recargar" on Billetera, or the insufficient-coins sheet on Inicio |
 
-## Billetera
+## Billetera without coins
+
+The default build. `EarningsWalletScreen` is a list with these parts, top to
+bottom:
+
+| Part | Text | What it is |
+|---|---|---|
+| Title | "Billetera" | Plain headline |
+| `EarningsSection` | "Ganancias" | The same widget Perfil shows: period tabs, the total, bars and "Ver desglose" |
+| Payout account | "Cuenta para pagos" | `ManoOutlineButton` that pushes `/profile/payout` |
+
+`EarningsSection` has three states, in Perfil and in Billetera alike: a
+skeleton (`ManoSkeletonList`) under "Ganancias" while it loads; the figures;
+and, on a failed read, "No pudimos cargar tus ganancias." with "Reintentar",
+which invalidates the period's read. The screen never calls the coin wallet.
+
+The figures come from `MockEarningsRepository`, even against the live
+gateway, because the gateway's `earningsSummary` is a stub (see
+[Billing](../develop/billing.md#what-is-live-and-what-is-not)). They are
+simulated until the backend serves real earnings.
+
+## Billetera (coins, switch on)
 
 `ManoBalanceHero` with the live balance, "Recargar" (the one flame action) and
 "Cómo funciona". While a purchase is waiting or timed out, a `ManoNotice` says
@@ -85,5 +115,7 @@ wait.
 - `apps/provider/test/features/wallet/recharge_sheet_test.dart`,
   `wallet_screen_test.dart`, with `test/support/fake_billing.dart`
   (`ScriptedWallet`, `FakeLinks`, `billingOverrides`).
+- `apps/provider/test/features/wallet/earnings_wallet_screen_test.dart`: the
+  switch-off Billetera.
 - `apps/provider/integration_test/wallet_flow_test.dart`: Nequi until the
   coins land (offline mock), PSE until the bank page opens.

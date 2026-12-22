@@ -3,7 +3,7 @@
 Both apps use `go_router` with a `StatefulShellRoute`: four tabs keep their own
 history, and the centre **+** is an action, not a tab. Who reaches the router at
 all (signed in, guest or onboarding) is decided *before* it mounts, by each
-app's root. There are no redirects.
+app's root. The only redirects are the ones the projects switch needs, below.
 
 ## Requester (`apps/requester/lib/shell/app_router.dart`)
 
@@ -34,6 +34,11 @@ app's root. There are no redirects.
 Root: `ManoRoot` (`lib/root.dart`) shows the tour, sign-in, registration, or the
 shell for signed-in users and guests.
 
+The centre **+** and the routes `/publish` and `/projects/project/:id` exist
+only with `MANO_PROJECTS` on. With it off (the default) the bar has four tabs
+and no centre button, `/publish` redirects to `/home` and
+`/projects/project/:id` to `/projects` (`projectsRedirect`).
+
 ## Provider (`apps/provider/lib/shell/provider_router.dart`)
 
 ```
@@ -55,6 +60,11 @@ shell for signed-in users and guests.
 
 Root: `lib/main.dart` shows `ProfessionalOnboardingScreen` when signed out
 (PROV-01), then the shell.
+
+`/wallet` (the Billetera tab) builds `EarningsWalletScreen` with
+`MANO_PROJECTS` off and the coin `WalletScreen` with it on. With it off,
+`/home/project/:id` redirects to `/home` (`legacyRedirect`), which also maps
+the old `/requests` and `/services…` paths.
 
 `[root]` routes open on the root navigator and cover the bottom bar (booking,
 chat, the offer editor).

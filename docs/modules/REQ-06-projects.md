@@ -1,5 +1,14 @@
 # REQ-06 Projects & Quotes (requester)
 
+> **Off by default (`MANO_PROJECTS`).** Mano no longer offers large projects,
+> so the code stays but a build shows it only when compiled with
+> `--dart-define=MANO_PROJECTS=true`. Off, the bottom bar has four tabs and no
+> centre CREATE button, Inicio has no "Publicar proyecto" row, Actividad has
+> no "+ Publicar proyecto" pill and never reads `myProjects`, `/publish`
+> redirects to `/home` and `/projects/project/:id` to `/projects`
+> (`projectsRedirect`). See
+> [the projects switch](../develop/billing.md#the-projects-switch).
+
 The requester describes a job once and compares the quotes professionals send.
 Design and research: [Projects and quotes](../design/projects-and-quotes.md).
 

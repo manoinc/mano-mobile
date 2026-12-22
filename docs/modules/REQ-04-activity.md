@@ -13,8 +13,11 @@ for, what's booked, what's happening now, and what is over.
 ### Actividad tab
 
 "Tu actividad", then one `ManoProjectFilterTabs` row (Pendientes · En curso ·
-Historial) over one list. Each list mixes requests, jobs and
-[projects](REQ-06-projects.md), newest first. How items land in each bucket,
+Historial) over one list. Each list mixes requests and jobs, newest first,
+and [projects](REQ-06-projects.md) too when the build has `MANO_PROJECTS` on.
+With it off (the default) the list is requests and jobs only, the Projects
+column below does not apply, and `myProjects` is never read, not even on
+pull-to-refresh or "Reintentar". How items land in each bucket,
 and why there is no Servicios/Proyectos split:
 [Activity filtering architecture](../develop/activity.md).
 
@@ -48,12 +51,12 @@ Taps:
 
 The list's other states:
 
-- Each filter has its own `ManoEmptyState` message, with no CTA. The outlined
-  "+ Publicar proyecto" pill floats over every filter, and the shell's centre
-  "+" stays the one flame.
+- Each filter has its own `ManoEmptyState` message, with no CTA. With the
+  switch on, the outlined "+ Publicar proyecto" pill floats over every filter,
+  and the shell's centre "+" stays the one flame; off, neither is drawn.
 - Loading shows a spinner. Errors show "No pudimos cargar tu actividad." with
-  "Reintentar", which invalidates all three list reads. If any one of the three
-  fails, the whole list shows this error.
+  "Reintentar", which invalidates all three list reads (two with the switch
+  off). If any one of them fails, the whole list shows this error.
 
 ### Job detail
 
@@ -90,7 +93,7 @@ It's app-agnostic so PROV-04 and PROV-05 can reuse it.
 | Provider | Type | Reads |
 |---|---|---|
 | `jobProvider(id)` | `FutureProvider.family<Job?, String>` | `JobRepository.job(id)` |
-| `activityProvider(bucket)` | `FutureProvider.family<List<ActivityItem>, ActivityBucket>` | merges `myServiceRequestsProvider`, `myJobsProvider`, `myProjectsProvider` through `activityIn` |
+| `activityProvider(bucket)` | `FutureProvider.family<List<ActivityItem>, ActivityBucket>` | merges `myServiceRequestsProvider`, `myJobsProvider` and, only with `projectsEnabledProvider` on, `myProjectsProvider` through `activityIn` |
 | `jobsByStatusProvider(status)` | `FutureProvider.family<List<Job>, JobStatus>` | filters `myJobsProvider` (provider app) |
 | `requestsByStatusProvider(status)` | `FutureProvider.family<List<ServiceRequest>, ServiceRequestStatus>` | filters `myServiceRequestsProvider` (provider app) |
 | `activityActionsProvider` | `NotifierProvider<ActivityActions, void>` | mutations, below |
@@ -177,7 +180,7 @@ them, so these are deleted along with their tests:
   or once the mocks share a store.
 - `cancel(reason:)` is accepted but the mock drops the reason.
 - There's no live push. The list refetches on pull-to-refresh
-  (`ManoPullToRefresh`: requests, jobs and projects) and whenever the app
+  (`ManoPullToRefresh`: requests, jobs and, with the switch on, projects) and whenever the app
   comes back into view (`refreshOnResumeProvider`); otherwise a provider's
   action shows only after this app invalidates its reads.
 - The job detail's app bar has "Escribir" (`JobChatButton`, chat icon): it opens
