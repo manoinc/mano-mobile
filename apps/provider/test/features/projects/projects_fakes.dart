@@ -7,7 +7,7 @@ FakeSessionRepository signedIn() =>
     FakeSessionRepository(onRestore: () async => Ok(fakeSession()));
 
 /// A leads port with fixed lists, refusing every quote with [refusal].
-final class FakeLeads implements LeadRepository {
+class FakeLeads implements LeadRepository {
   FakeLeads({
     this.open = const [],
     this.quotes = const [],

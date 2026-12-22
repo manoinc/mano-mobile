@@ -5,6 +5,7 @@ import 'package:mano_ui/mano_ui.dart';
 
 import '../../support/fake_session_repository.dart';
 import '../../support/pump_app.dart';
+import '../projects/projects_fakes.dart';
 import '../services/services_fakes.dart';
 
 /// How often each read reached its repository.
@@ -44,11 +45,34 @@ final class _Fetches {
   ];
 }
 
-Future<_Fetches> _pumpAt(WidgetTester tester, String location) async {
+/// A leads repository that counts the project reads that reach it.
+final class _CountingLeads extends FakeLeads {
+  int openProjectsCalls = 0;
+  int myQuotesCalls = 0;
+
+  @override
+  Future<List<Project>> openProjects({String? category}) {
+    openProjectsCalls++;
+    return super.openProjects(category: category);
+  }
+
+  @override
+  Future<List<Quote>> myQuotes() {
+    myQuotesCalls++;
+    return super.myQuotes();
+  }
+}
+
+Future<_Fetches> _pumpAt(
+  WidgetTester tester,
+  String location, {
+  bool projects = false,
+}) async {
   final fetches = _Fetches();
   await pumpRouterAt(
     tester,
     location,
+    config: projects ? projectsOnConfig : testConfig,
     session: FakeSessionRepository(onRestore: () async => Ok(fakeSession())),
     overrides: [
       ...fetches.overrides,
@@ -72,7 +96,7 @@ void main() {
   testWidgets('pulling Inicio refetches requests, jobs and quotes', (
     tester,
   ) async {
-    final fetches = await _pumpAt(tester, '/home');
+    final fetches = await _pumpAt(tester, '/home', projects: true);
     final before = Map.of(fetches.counts);
 
     await _pull(tester);
@@ -80,6 +104,32 @@ void main() {
     expect(fetches.counts['requests'], before['requests']! + 1);
     expect(fetches.counts['jobs'], before['jobs']! + 1);
     expect(fetches.counts['quotes'], (before['quotes'] ?? 0) + 1);
+  });
+
+  testWidgets('with projects off pulling Inicio never reads projects', (
+    tester,
+  ) async {
+    final leads = _CountingLeads();
+    final counts = _Fetches();
+    await pumpRouterAt(
+      tester,
+      '/home',
+      session: FakeSessionRepository(onRestore: () async => Ok(fakeSession())),
+      overrides: [
+        counts.overrides[0],
+        counts.overrides[1],
+        leadRepositoryProvider.overrideWithValue(leads),
+        serviceCatalogProvider.overrideWithValue(FakeServiceCatalog()),
+      ],
+    );
+    final before = Map.of(counts.counts);
+
+    await _pull(tester);
+
+    expect(counts.counts['requests'], before['requests']! + 1);
+    expect(counts.counts['jobs'], before['jobs']! + 1);
+    expect(leads.openProjectsCalls, 0);
+    expect(leads.myQuotesCalls, 0);
   });
 
   testWidgets('pulling the Agenda refetches the jobs', (tester) async {

@@ -61,11 +61,13 @@ class ProviderHomeScreen extends ConsumerWidget {
 
   // Every segment's read, so whichever is showing comes back fresh.
   Future<void> _refresh(WidgetRef ref) async {
-    ref.invalidate(openProjectsProvider);
+    // With projects off nothing reads projects or quotes, so nothing refetches.
+    final projects = ref.read(projectsEnabledProvider);
+    if (projects) ref.invalidate(openProjectsProvider);
     await Future.wait([
       ref.refresh(myServiceRequestsProvider.future),
       ref.refresh(myJobsProvider.future),
-      ref.refresh(myQuotesProvider.future),
+      if (projects) ref.refresh(myQuotesProvider.future),
     ]);
   }
 }
