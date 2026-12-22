@@ -1,13 +1,15 @@
 # Store uploads only; deploy.yml and promote.yml build the binaries.
 # Lanes take app:requester or app:provider. Docs: docs/develop/deployment.md.
 
+# The provider's iOS App ID differs from its Android package; see docs/develop/ios.md.
 APPS = {
-  "requester" => "com.manoInc.mano",
-  "provider" => "com.manoInc.manoprofesional",
+  "requester" => { android: "com.manoInc.mano", ios: "com.manoInc.mano" },
+  "provider" => { android: "com.manoInc.manoprofesional", ios: "com.manoapp.manoprofesional" },
 }.freeze
 
-def app_id(options)
-  APPS.fetch(options[:app].to_s) { UI.user_error!("app must be one of #{APPS.keys.join(', ')}") }
+def app_id(options, store)
+  ids = APPS.fetch(options[:app].to_s) { UI.user_error!("app must be one of #{APPS.keys.join(', ')}") }
+  ids.fetch(store)
 end
 
 def store_dir(options, store)
@@ -23,7 +25,7 @@ platform :android do
   desc "Upload a signed AAB to the testing track"
   lane :deploy do |options|
     upload_to_play_store(
-      package_name: app_id(options),
+      package_name: app_id(options, :android),
       track: ENV.fetch("PLAY_TRACK", "alpha"),
       aab: options.fetch(:aab),
       release_status: "completed",
@@ -39,7 +41,7 @@ platform :android do
     listing = store_dir(options, "android")
     rollout = options.fetch(:rollout, "1").to_s
     upload_to_play_store(
-      package_name: app_id(options),
+      package_name: app_id(options, :android),
       track: ENV.fetch("PLAY_TRACK", "alpha"),
       track_promote_to: "production",
       track_promote_release_status: rollout == "1" ? "completed" : "inProgress",
@@ -68,7 +70,7 @@ platform :ios do
   desc "Upload an IPA to TestFlight"
   lane :deploy do |options|
     upload_to_testflight(
-      app_identifier: app_id(options),
+      app_identifier: app_id(options, :ios),
       ipa: options.fetch(:ipa),
       changelog: last_git_commit[:message],
       skip_waiting_for_build_processing: true,
@@ -79,7 +81,7 @@ platform :ios do
   lane :promote do |options|
     listing = store_dir(options, "ios")
     upload_to_app_store(
-      app_identifier: app_id(options),
+      app_identifier: app_id(options, :ios),
       app_version: options.fetch(:version),
       skip_binary_upload: true,
       metadata_path: "#{listing}/metadata",
