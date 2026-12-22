@@ -35,7 +35,7 @@ class _EarningsSectionState extends ConsumerState<EarningsSection> {
           onSelected: (i) => setState(() => _selected = i),
         ),
         const SizedBox(height: ManoSpacing.md),
-        if (summary == null && earnings.hasError)
+        if (summary == null && earnings.hasError && !earnings.isLoading)
           ManoEmptyState(
             icon: Icons.cloud_off_rounded,
             message: 'No pudimos cargar tus ganancias.',

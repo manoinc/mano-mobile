@@ -60,7 +60,7 @@ void main() {
       ProviderScope(
         overrides: [
           offlineMarketplaceProvider.overrideWithValue(true),
-          manoConfigProvider.overrideWithValue(testConfig),
+          manoConfigProvider.overrideWithValue(projectsOnConfig),
           sessionRepositoryProvider.overrideWithValue(
             FakeSessionRepository(onRestore: () async => Ok(fakeSession())),
           ),

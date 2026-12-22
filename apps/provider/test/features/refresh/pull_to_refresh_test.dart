@@ -18,16 +18,20 @@ final class _Fetches {
   }
 
   // The real reads, counted.
+  Override get requestsOverride => myServiceRequestsProvider.overrideWith(
+    (ref) => count(
+      'requests',
+      () => ref.watch(serviceRequestRepositoryProvider).mine(),
+    ),
+  );
+
+  Override get jobsOverride => myJobsProvider.overrideWith(
+    (ref) => count('jobs', () => ref.watch(jobRepositoryProvider).mine()),
+  );
+
   List<Override> get overrides => [
-    myServiceRequestsProvider.overrideWith(
-      (ref) => count(
-        'requests',
-        () => ref.watch(serviceRequestRepositoryProvider).mine(),
-      ),
-    ),
-    myJobsProvider.overrideWith(
-      (ref) => count('jobs', () => ref.watch(jobRepositoryProvider).mine()),
-    ),
+    requestsOverride,
+    jobsOverride,
     myQuotesProvider.overrideWith(
       (ref) =>
           count('quotes', () => ref.watch(leadRepositoryProvider).myQuotes()),
@@ -116,8 +120,8 @@ void main() {
       '/home',
       session: FakeSessionRepository(onRestore: () async => Ok(fakeSession())),
       overrides: [
-        counts.overrides[0],
-        counts.overrides[1],
+        counts.requestsOverride,
+        counts.jobsOverride,
         leadRepositoryProvider.overrideWithValue(leads),
         serviceCatalogProvider.overrideWithValue(FakeServiceCatalog()),
       ],

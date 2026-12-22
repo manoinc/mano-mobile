@@ -3,7 +3,8 @@
 Both apps use `go_router` with a `StatefulShellRoute`: four tabs keep their own
 history, and the centre **+** is an action, not a tab. Who reaches the router at
 all (signed in, guest or onboarding) is decided *before* it mounts, by each
-app's root. The only redirects are the ones the projects switch needs, below.
+app's root. The redirects that exist are the ones the projects switch needs and
+the provider's old-link mappings, both below.
 
 ## Requester (`apps/requester/lib/shell/app_router.dart`)
 
@@ -34,9 +35,9 @@ app's root. The only redirects are the ones the projects switch needs, below.
 Root: `ManoRoot` (`lib/root.dart`) shows the tour, sign-in, registration, or the
 shell for signed-in users and guests.
 
-The centre **+** and the routes `/publish` and `/projects/project/:id` exist
-only with `MANO_PROJECTS` on. With it off (the default) the bar has four tabs
-and no centre button, `/publish` redirects to `/home` and
+The centre **+** is drawn only with `MANO_PROJECTS` on. With it off (the
+default) the bar has four tabs and no centre button; the routes `/publish` and
+`/projects/project/:id` still exist but redirect, `/publish` to `/home` and
 `/projects/project/:id` to `/projects` (`projectsRedirect`).
 
 ## Provider (`apps/provider/lib/shell/provider_router.dart`)

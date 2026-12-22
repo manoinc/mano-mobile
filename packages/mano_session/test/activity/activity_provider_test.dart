@@ -49,6 +49,10 @@ void main() {
 
     expect(active.whereType<JobActivity>(), isNotEmpty);
     expect(active.whereType<ProjectActivity>(), isEmpty);
+    final pending = await c.read(
+      activityProvider(ActivityBucket.pending).future,
+    );
+    expect(pending.whereType<RequestActivity>(), isNotEmpty);
     expect(projects.calls, 0);
   });
 

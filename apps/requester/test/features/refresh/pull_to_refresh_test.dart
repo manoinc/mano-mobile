@@ -16,7 +16,10 @@ final class _Fetches {
   }
 
   // The real reads, counted.
-  List<Override> overrides({required bool projects}) => [
+  List<Override> overrides({
+    required bool projects,
+    bool failJobsOnce = false,
+  }) => [
     projectsEnabledProvider.overrideWithValue(projects),
     myServiceRequestsProvider.overrideWith(
       (ref) => count(
@@ -25,7 +28,12 @@ final class _Fetches {
       ),
     ),
     myJobsProvider.overrideWith(
-      (ref) => count('jobs', () => ref.watch(jobRepositoryProvider).mine()),
+      (ref) => count('jobs', () {
+        if (failJobsOnce && (counts['jobs'] ?? 0) == 1) {
+          throw StateError('jobs failed once');
+        }
+        return ref.watch(jobRepositoryProvider).mine();
+      }),
     ),
     myProjectsProvider.overrideWith(
       (ref) =>
@@ -37,13 +45,17 @@ final class _Fetches {
 Future<_Fetches> _pumpActividad(
   WidgetTester tester, {
   bool projects = true,
+  bool failJobsOnce = false,
 }) async {
   final fetches = _Fetches();
   await pumpRouterAt(
     tester,
     '/projects',
     session: FakeSessionRepository(onRestore: () async => Ok(fakeSession())),
-    overrides: fetches.overrides(projects: projects),
+    overrides: fetches.overrides(
+      projects: projects,
+      failJobsOnce: failJobsOnce,
+    ),
   );
   return fetches;
 }
@@ -78,6 +90,24 @@ void main() {
     final before = Map.of(fetches.counts);
 
     await _pull(tester);
+
+    expect(fetches.counts['projects'] ?? 0, 0);
+    expect(fetches.counts['requests'], before['requests']! + 1);
+    expect(fetches.counts['jobs'], before['jobs']! + 1);
+  });
+
+  testWidgets('retrying a failed Actividad with projects off never reads '
+      'projects', (tester) async {
+    final fetches = await _pumpActividad(
+      tester,
+      projects: false,
+      failJobsOnce: true,
+    );
+    expect(find.text('Reintentar'), findsOneWidget);
+    final before = Map.of(fetches.counts);
+
+    await tester.tap(find.text('Reintentar'));
+    await tester.pumpAndSettle();
 
     expect(fetches.counts['projects'] ?? 0, 0);
     expect(fetches.counts['requests'], before['requests']! + 1);

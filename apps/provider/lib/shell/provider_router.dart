@@ -94,7 +94,7 @@ final providerRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/wallet',
-                builder: (context, state) => ref.watch(projectsEnabledProvider)
+                builder: (context, state) => ref.read(projectsEnabledProvider)
                     ? const WalletScreen()
                     : const EarningsWalletScreen(),
               ),

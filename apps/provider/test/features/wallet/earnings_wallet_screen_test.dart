@@ -56,7 +56,7 @@ void main() {
     expect(find.text('Recargar'), findsNothing);
   });
 
-  testWidgets('Ver desglose and Cuenta para pagos lead on', (tester) async {
+  testWidgets('Ver desglose opens the breakdown', (tester) async {
     final c = await _pump(tester, _ScriptedEarnings([765000]));
     await tester.tap(find.text('Ver desglose'));
     await tester.pumpAndSettle();
@@ -92,6 +92,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('earnings-total')), findsOneWidget);
     expect(find.text('No pudimos cargar tus ganancias.'), findsNothing);
+  });
+
+  testWidgets('Reintentar shows the skeleton until the answer arrives', (
+    tester,
+  ) async {
+    final earnings = _ScriptedEarnings([765000])..failing = true;
+    await _pump(tester, earnings);
+    expect(find.text('No pudimos cargar tus ganancias.'), findsOneWidget);
+    earnings
+      ..failing = false
+      ..hold = Completer();
+
+    await tester.tap(find.text('Reintentar'));
+    await tester.pump();
+
+    expect(find.byType(ManoSkeletonList), findsOneWidget);
+    expect(find.text('No pudimos cargar tus ganancias.'), findsNothing);
+
+    earnings.hold!.complete(earnings._summary(EarningsPeriod.week));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('earnings-total')), findsOneWidget);
   });
 
   testWidgets('while loading it shows a skeleton and no total', (tester) async {
