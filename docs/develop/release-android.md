@@ -37,7 +37,7 @@ request an upload key reset in Play Console → Test and release → App integri
 
 Without `key.properties` the release build falls back to the debug keys, so
 `flutter run --release --dart-define-from-file=../../config/dev.json` keeps working on any machine;
-Gradle warns, as Play rejects a debug-signed bundle. CI builds that way.
+Gradle warns, as Play rejects a debug-signed bundle. PR builds in CI work that way.
 
 ## Build
 
@@ -47,9 +47,12 @@ flutter build appbundle --release --dart-define-from-file=../../config/prod.json
 # build/app/outputs/bundle/release/app-release.aab
 ```
 
-Bump `version:` in the app's `pubspec.yaml` before each upload; Play
-rejects a repeated version code (the number after `+`). A new version name also
-goes in `requesterAppVersion` or `providerAppVersion` (`lib/config.dart`); `test/version_test.dart` fails until it does.
+The version name is the part of `version:` before `+` in the app's `pubspec.yaml`.
+A new version name also goes in `requesterAppVersion` or `providerAppVersion`
+(`lib/config.dart`); `test/version_test.dart` fails until it does. The build
+number after `+` only matters locally: CI passes `--build-number` itself (see
+[Continuous delivery](deployment.md)). For a manual upload, pass
+`--build-number=$(git rev-list --count HEAD)` so it stays in step with CI.
 
 If the build ends with *"failed to strip debug symbols"*, the AAB is still
 written: Flutter's post-build check needs the Android SDK `cmdline-tools`.
