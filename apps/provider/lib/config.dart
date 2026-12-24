@@ -7,4 +7,4 @@ final ManoConfig providerConfig = ManoConfig.fromEnv(
 );
 
 /// Reported with every error; test/version_test.dart keeps it equal to `version` in pubspec.yaml.
-const String providerAppVersion = '0.1.0';
+const String providerAppVersion = '1.0.0';
