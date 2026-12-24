@@ -22,6 +22,21 @@ const Size kScreen = Size(400, 800);
 const Offset kLeg = Offset(359.5 - 200, 415);
 const Offset kGround = Offset(30, 400);
 
+/// Points inside the finished word, once it has centred itself.
+abstract final class OpeningPoints {
+  /// The left leg of the `m`.
+  static Offset get restingM => _inWord(50, 200);
+
+  /// The left stem of the `n`.
+  static Offset get restingN => _inWord(850, 60);
+
+  static Offset _inWord(double x, double y) =>
+      kScreen.center(Offset.zero) +
+      (Offset(x, y) - kManoWordmarkSize.center(Offset.zero)) *
+          (ManoLockup.openingHeightFor(kScreen.width) /
+              kManoWordmarkSize.height);
+}
+
 /// A colour no direction draws, so a pixel of it can only be the app.
 const Color kApp = Color(0xFF00C853);
 

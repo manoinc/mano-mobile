@@ -22,8 +22,10 @@ void main() {
     await tester.pumpWidget(host(ManoOpeningArco.new, ready: false));
     await tester.pumpAndSettle();
 
-    final n = _letterN;
-    expect(await pixels(tester, [_foot, n]), [ManoColors.flame, Colors.white]);
+    expect(await pixels(tester, [_foot, OpeningPoints.restingN]), [
+      ManoColors.flame,
+      Colors.white,
+    ]);
   });
 
   testWidgets('the arch climbs from the bottom, carrying the app', (
@@ -41,7 +43,7 @@ void main() {
     await tester.pumpWidget(host(ManoOpeningArco.new));
     await playOpen(tester, _arrive, const Duration(milliseconds: 545));
 
-    expect(await pixel(tester, _letterN), ManoColors.flame);
+    expect(await pixel(tester, OpeningPoints.restingN), ManoColors.flame);
     expect(await pixel(tester, _corner), isNot(ManoColors.flame));
   });
 
@@ -60,12 +62,4 @@ void main() {
     useScreen(tester);
     expect(await flameLeft('Profesionales'), lessThan(await flameLeft(null)));
   });
-}
-
-/// The left stem of the resting word's `n`.
-Offset get _letterN {
-  final scale =
-      ManoLockup.openingHeightFor(kScreen.width) / kManoWordmarkSize.height;
-  return kScreen.center(Offset.zero) +
-      Offset(850 - kManoWordmarkSize.width / 2, 60) * scale;
 }
