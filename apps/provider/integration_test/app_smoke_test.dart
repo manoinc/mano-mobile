@@ -27,7 +27,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(ProviderNavShell), findsOneWidget);
-    for (final tab in ['Agenda', 'Bandeja', 'Billetera', 'Perfil', 'Inicio']) {
+    for (final tab in ['Agenda', 'Bandeja', 'Perfil', 'Inicio']) {
       await tester.tap(find.text(tab));
       await tester.pumpAndSettle();
     }

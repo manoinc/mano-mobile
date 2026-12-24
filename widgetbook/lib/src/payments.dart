@@ -4,84 +4,14 @@ import 'package:widgetbook/widgetbook.dart';
 
 import 'sample.dart';
 
-const _leadPhotos = [
+const _requestPhotos = [
   'https://images.unsplash.com/photo-1607472586893-edb57bdc0e39?w=600&h=400&fit=crop',
   'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&h=400&fit=crop',
 ];
 
-WidgetbookCategory wallet() => WidgetbookCategory(
-  name: 'Wallet & leads',
+WidgetbookCategory payments() => WidgetbookCategory(
+  name: 'Payments & photos',
   children: [
-    component('ManoBalanceHero', {
-      'With actions': (context) => Padding(
-        padding: const EdgeInsets.all(ManoSpacing.md),
-        child: ManoBalanceHero(
-          amount: context.knobs.string(label: 'Amount', initialValue: '25'),
-          unit: 'Mano coins',
-          note: '≈ ${ManoFormat.cop(25000)}',
-          actions: Row(
-            children: [
-              Expanded(
-                child: ManoPrimaryButton(label: 'Recargar', onPressed: noop),
-              ),
-              const SizedBox(width: ManoSpacing.sm),
-              Expanded(
-                child: ManoOutlineButton(
-                  label: 'Cómo funciona',
-                  onPressed: noop,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    }),
-    component('ManoActivityTile', {
-      'Credit and spend': (context) => const Padding(
-        padding: EdgeInsets.all(ManoSpacing.md),
-        child: Column(
-          children: [
-            ManoActivityTile(
-              icon: Icons.add,
-              title: 'Recarga de 30 coins',
-              subtitle: '20 sep',
-              amountLabel: '+30',
-              positive: true,
-            ),
-            ManoActivityTile(
-              icon: Icons.bolt,
-              title: 'Contacto de proyecto',
-              subtitle: '8 oct',
-              amountLabel: '-3',
-              positive: false,
-            ),
-          ],
-        ),
-      ),
-    }),
-    component('ManoPackOption', {
-      'Selected and idle': (context) => Padding(
-        padding: const EdgeInsets.all(ManoSpacing.md),
-        child: Column(
-          children: [
-            ManoPackOption(
-              coinsLabel: '50 coins',
-              priceLabel: ManoFormat.cop(50000),
-              bonusLabel: '+5 gratis',
-              selected: true,
-              onTap: noop,
-            ),
-            const SizedBox(height: ManoSpacing.sm),
-            ManoPackOption(
-              coinsLabel: '20 coins',
-              priceLabel: ManoFormat.cop(20000),
-              selected: false,
-              onTap: noop,
-            ),
-          ],
-        ),
-      ),
-    }),
     component('ManoPaymentStatus', {
       'Awaiting Nequi': (context) => const Padding(
         padding: EdgeInsets.all(ManoSpacing.lg),
@@ -92,12 +22,12 @@ WidgetbookCategory wallet() => WidgetbookCategory(
           waitingLabel: 'Esperando a Nequi…',
         ),
       ),
-      'Coins landed': (context) => const Padding(
+      'Paid': (context) => const Padding(
         padding: EdgeInsets.all(ManoSpacing.lg),
         child: ManoPaymentStatus(
           icon: Icons.check_rounded,
-          title: '¡Listo! +28 coins',
-          message: 'Ya tienes 53 Mano coins.',
+          title: '¡Pago recibido!',
+          message: 'Le avisamos al profesional.',
           tone: ManoPaymentTone.done,
         ),
       ),
@@ -105,7 +35,7 @@ WidgetbookCategory wallet() => WidgetbookCategory(
         padding: EdgeInsets.all(ManoSpacing.lg),
         child: ManoPaymentStatus(
           icon: Icons.error_outline,
-          title: 'No pudimos cobrar la recarga',
+          title: 'No pudimos cobrar el pago',
           message: 'Tu banco rechazó el pago. No te cobramos nada.',
           tone: ManoPaymentTone.failed,
         ),
@@ -143,8 +73,16 @@ WidgetbookCategory wallet() => WidgetbookCategory(
           spacing: ManoSpacing.md,
           runSpacing: ManoSpacing.md,
           children: [
-            for (final brand in ['visa', 'mastercard', 'nequi', 'pse', 'bancolombia'])
-              ManoPaymentLogo(logo: Image(image: AssetImage('assets/payments/$brand.png'))),
+            for (final brand in [
+              'visa',
+              'mastercard',
+              'nequi',
+              'pse',
+              'bancolombia',
+            ])
+              ManoPaymentLogo(
+                logo: Image(image: AssetImage('assets/payments/$brand.png')),
+              ),
             const ManoPaymentLogo(),
           ],
         ),
@@ -156,7 +94,9 @@ WidgetbookCategory wallet() => WidgetbookCategory(
         child: Column(
           children: [
             ManoMethodOption(
-              leading: ManoPaymentLogo(logo: Image(image: AssetImage('assets/payments/nequi.png'))),
+              leading: ManoPaymentLogo(
+                logo: Image(image: AssetImage('assets/payments/nequi.png')),
+              ),
               title: 'Nequi',
               detail: 'Apruebas el pago en tu celular',
               selected: true,
@@ -164,7 +104,9 @@ WidgetbookCategory wallet() => WidgetbookCategory(
             ),
             SizedBox(height: ManoSpacing.sm),
             ManoMethodOption(
-              leading: ManoPaymentLogo(logo: Image(image: AssetImage('assets/payments/pse.png'))),
+              leading: ManoPaymentLogo(
+                logo: Image(image: AssetImage('assets/payments/pse.png')),
+              ),
               title: 'PSE',
               detail: 'Pagas desde tu banco',
               selected: false,
@@ -188,7 +130,11 @@ WidgetbookCategory wallet() => WidgetbookCategory(
         child: Column(
           children: [
             ManoMethodRow(
-              leading: ManoPaymentLogo(logo: Image(image: AssetImage('assets/payments/mastercard.png'))),
+              leading: ManoPaymentLogo(
+                logo: Image(
+                  image: AssetImage('assets/payments/mastercard.png'),
+                ),
+              ),
               title: 'Mastercard 8341',
               detail: 'Vence: 05/2033',
               tag: 'Predeterminado',
@@ -196,7 +142,9 @@ WidgetbookCategory wallet() => WidgetbookCategory(
               onAction: noop,
             ),
             ManoMethodRow(
-              leading: ManoPaymentLogo(logo: Image(image: AssetImage('assets/payments/nequi.png'))),
+              leading: ManoPaymentLogo(
+                logo: Image(image: AssetImage('assets/payments/nequi.png')),
+              ),
               title: 'Nequi',
               detail: '•••• 4567',
               actionLabel: 'Editar',
@@ -242,13 +190,13 @@ WidgetbookCategory wallet() => WidgetbookCategory(
       ),
     }),
     component('ManoPhotoGallery', {
-      'Lead photos': (context) => const Padding(
+      'Request photos': (context) => const Padding(
         padding: EdgeInsets.all(ManoSpacing.md),
-        child: ManoPhotoGallery(urls: _leadPhotos),
+        child: ManoPhotoGallery(urls: _requestPhotos),
       ),
       'Expandable': (context) => const Padding(
         padding: EdgeInsets.all(ManoSpacing.md),
-        child: ManoPhotoGallery(urls: _leadPhotos, expandable: true),
+        child: ManoPhotoGallery(urls: _requestPhotos, expandable: true),
       ),
     }),
     component('ManoPhoto', {

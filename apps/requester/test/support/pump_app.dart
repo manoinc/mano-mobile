@@ -13,25 +13,17 @@ const testConfig = ManoConfig(
   appRole: ManoRole.requester,
 );
 
-/// [testConfig] with large projects and coins on.
-const projectsOnConfig = ManoConfig(
-  gatewayGraphQlUrl: 'http://localhost:8082/graphql',
-  appRole: ManoRole.requester,
-  projectsEnabled: true,
-);
-
 /// Pumps the real router at [location]; [session] defaults to signed out.
 Future<ProviderContainer> pumpRouterAt(
   WidgetTester tester,
   String location, {
   List<Override> overrides = const [],
   SessionRepository? session,
-  ManoConfig config = testConfig,
 }) async {
   final container = ProviderContainer.test(
     overrides: [
       offlineMarketplaceProvider.overrideWithValue(true),
-      manoConfigProvider.overrideWithValue(config),
+      manoConfigProvider.overrideWithValue(testConfig),
       sessionRepositoryProvider.overrideWithValue(
         session ?? FakeSessionRepository(),
       ),
@@ -53,20 +45,6 @@ Future<ProviderContainer> pumpRouterAt(
   await tester.pumpAndSettle();
   return container;
 }
-
-/// [pumpRouterAt] with the projects switch on.
-Future<ProviderContainer> pumpProjectsRouterAt(
-  WidgetTester tester,
-  String location, {
-  List<Override> overrides = const [],
-  SessionRepository? session,
-}) => pumpRouterAt(
-  tester,
-  location,
-  overrides: overrides,
-  session: session,
-  config: projectsOnConfig,
-);
 
 /// Where the router currently is, pushed routes included.
 String routerPath(ProviderContainer container) =>

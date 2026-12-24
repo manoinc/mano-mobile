@@ -5,65 +5,25 @@ import 'package:mano_session/mano_session.dart';
 
 final _now = DateTime(2026, 10, 4, 12);
 
-ProviderContainer _container({
-  bool projectsFail = false,
-  bool projectsOn = true,
-  ProjectRepository? projects,
-}) => ProviderContainer.test(
+ProviderContainer _container({bool jobsFail = false}) => ProviderContainer.test(
   overrides: [
-    projectsEnabledProvider.overrideWithValue(projectsOn),
-    if (projects != null) projectRepositoryProvider.overrideWithValue(projects),
     offlineMarketplaceProvider.overrideWithValue(true),
     jobRepositoryProvider.overrideWithValue(MockJobRepository(now: () => _now)),
     serviceRequestRepositoryProvider.overrideWithValue(
       MockServiceRequestRepository(now: () => _now),
     ),
-    if (projectsFail)
-      myProjectsProvider.overrideWith(
-        (ref) async => throw StateError('offline'),
-      ),
+    if (jobsFail)
+      myJobsProvider.overrideWith((ref) async => throw StateError('offline')),
   ],
 );
 
 String _id(ActivityItem item) => switch (item) {
   RequestActivity(:final request) => request.id,
   JobActivity(:final job) => job.id,
-  ProjectActivity(:final project) => project.id,
 };
 
-final class _ThrowingProjects implements ProjectRepository {
-  int calls = 0;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) {
-    calls++;
-    throw StateError('projects must not be read');
-  }
-}
-
 void main() {
-  test('activity_ignores_projects_when_they_are_off', () async {
-    final projects = _ThrowingProjects();
-    final c = _container(projectsOn: false, projects: projects);
-    final active = await c.read(activityProvider(ActivityBucket.active).future);
-
-    expect(active.whereType<JobActivity>(), isNotEmpty);
-    expect(active.whereType<ProjectActivity>(), isEmpty);
-    final pending = await c.read(
-      activityProvider(ActivityBucket.pending).future,
-    );
-    expect(pending.whereType<RequestActivity>(), isNotEmpty);
-    expect(projects.calls, 0);
-  });
-
-  test('activity_includes_projects_when_they_are_on', () async {
-    final c = _container();
-    final active = await c.read(activityProvider(ActivityBucket.active).future);
-
-    expect(active.whereType<ProjectActivity>(), isNotEmpty);
-  });
-
-  test('each bucket merges requests, jobs and projects', () async {
+  test('each bucket lists its requests and jobs', () async {
     final c = _container();
     final pending = await c.read(
       activityProvider(ActivityBucket.pending).future,
@@ -74,9 +34,7 @@ void main() {
     );
 
     expect(pending.whereType<RequestActivity>(), isNotEmpty);
-    expect(pending.whereType<ProjectActivity>(), isNotEmpty);
     expect(active.whereType<JobActivity>(), isNotEmpty);
-    expect(active.whereType<ProjectActivity>(), isNotEmpty);
     expect(history.map(_id), containsAll(['job-5', 'job-6', 'request-4']));
     for (final (bucket, items) in [
       (ActivityBucket.pending, pending),
@@ -96,7 +54,7 @@ void main() {
   });
 
   test('a failing source fails the bucket', () async {
-    final c = _container(projectsFail: true);
+    final c = _container(jobsFail: true);
     await expectLater(
       c.read(activityProvider(ActivityBucket.pending).future),
       throwsA(anything),

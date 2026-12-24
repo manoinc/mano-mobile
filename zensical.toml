@@ -30,9 +30,6 @@ nav = [
     "product/provider.md",
     "product/lifecycle.md",
   ] },
-  { "Design" = [
-    "design/projects-and-quotes.md",
-  ] },
   { "Develop" = [
     "develop/index.md",
     "develop/architecture.md",
@@ -56,6 +53,7 @@ nav = [
     "develop/profiles.md",
     "develop/referrals.md",
     "develop/identity-verification.md",
+    "develop/archived-features.md",
     "develop/documentation.md",
   ] },
   { "Modules" = [
@@ -65,7 +63,6 @@ nav = [
     "modules/REQ-03-booking.md",
     "modules/REQ-04-activity.md",
     "modules/REQ-05-chat.md",
-    "modules/REQ-06-projects.md",
     "modules/REQ-07-provider-profile.md",
     "modules/REQ-08-perfil.md",
     "modules/PROV-01-onboarding.md",
@@ -74,11 +71,9 @@ nav = [
     "modules/PROV-04-requests.md",
     "modules/PROV-05-agenda.md",
     "modules/PROV-06-chat.md",
-    "modules/PROV-07-projects.md",
     "modules/MEDIA-01-chat-photos.md",
     "modules/REVIEWS-01-rating-flows.md",
     "modules/PROV-08-account.md",
-    "modules/PROV-09-wallet.md",
   ] },
 ]
 

@@ -5,9 +5,9 @@ import 'mano_avatar.dart';
 import 'mano_status_chip.dart';
 
 
-/// A single project, as shown in the Projects tab's list.
+/// A single request or job, as Actividad and Inicio list them.
 ///
-/// Takes only strings, a tone and a callback -- no `Project` entity, no date
+/// Takes only strings, a tone and a callback -- no domain entity, no date
 /// or currency formatting. `scheduledLabel` and `priceLabel` arrive
 /// pre-formatted because turning a `DateTime` into "Mar 12, 3:00 p.m." needs a
 /// locale, which is a screen-level concern.

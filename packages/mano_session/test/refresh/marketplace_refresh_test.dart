@@ -23,16 +23,12 @@ ProviderContainer _container(_Fetches fetches) {
       conversationsProvider.overrideWith(
         (ref) => fetches.count<Conversation>('conversations'),
       ),
-      openProjectsProvider.overrideWith(
-        (ref, category) => fetches.count<Project>('openProjects'),
-      ),
     ],
   );
   container
     ..listen(myServiceRequestsProvider, (_, _) {})
     ..listen(myJobsProvider, (_, _) {})
-    ..listen(conversationsProvider, (_, _) {})
-    ..listen(openProjectsProvider(null), (_, _) {});
+    ..listen(conversationsProvider, (_, _) {});
   return container;
 }
 
@@ -40,16 +36,10 @@ Future<void> _settle(ProviderContainer container) => Future.wait([
   container.read(myServiceRequestsProvider.future),
   container.read(myJobsProvider.future),
   container.read(conversationsProvider.future),
-  container.read(openProjectsProvider(null).future),
 ]);
 
-const _once = {'requests': 1, 'jobs': 1, 'conversations': 1, 'openProjects': 1};
-const _twice = {
-  'requests': 2,
-  'jobs': 2,
-  'conversations': 2,
-  'openProjects': 2,
-};
+const _once = {'requests': 1, 'jobs': 1, 'conversations': 1};
+const _twice = {'requests': 2, 'jobs': 2, 'conversations': 2};
 
 void main() {
   test('refreshMarketplaceReads refetches every live read', () async {

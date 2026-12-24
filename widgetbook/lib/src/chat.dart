@@ -233,7 +233,7 @@ Widget _supportThread({required bool open}) {
   final day = DateTime(2026, 11, 2, 9);
   return ManoSupportThread(
     entries: [
-      ManoChatEntry(id: '0', text: 'Me cobraron dos veces el mismo lead.', sentAt: day, mine: true),
+      ManoChatEntry(id: '0', text: 'Me cobraron dos veces el mismo servicio.', sentAt: day, mine: true),
       ManoChatEntry(id: '1', text: 'Gracias, ya lo estamos revisando.', sentAt: day.add(const Duration(hours: 2))),
     ],
     staffLabel: 'Soporte Mano',

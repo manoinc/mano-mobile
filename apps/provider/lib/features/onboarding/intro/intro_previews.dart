@@ -12,20 +12,24 @@ class RequestsPreview extends StatelessWidget {
   Widget build(BuildContext context) => const Column(
     spacing: ManoSpacing.md,
     children: [
-      ManoLeadCard(
+      ManoRequestCard(
+        clientName: 'Laura',
+        clientPhotoUrl: '',
         title: 'Instalación de TV en pared',
-        categoryLabel: 'Instalaciones',
-        ageLabel: 'hace 5 min',
-        budgetLabel: r'Presupuesto $85.000',
-        costLabel: 'Gratis',
+        message: 'Es de 55 pulgadas y ya tengo el soporte.',
+        scheduleLabel: 'Mañana, 9:00 a. m.',
+        amountLabel: r'$85.000',
+        rateLabel: 'precio fijo',
         onTap: _noop,
       ),
-      ManoLeadCard(
+      ManoRequestCard(
+        clientName: 'Camilo',
+        clientPhotoUrl: '',
         title: 'Arreglo de fuga en el baño',
-        categoryLabel: 'Plomería',
-        ageLabel: 'hace 20 min',
-        budgetLabel: 'Sin presupuesto',
-        costLabel: 'Gratis',
+        message: 'Gotea debajo del lavamanos.',
+        scheduleLabel: 'Hoy, 4:00 p. m.',
+        amountLabel: r'$45.000',
+        rateLabel: '/hora',
         onTap: _noop,
       ),
     ],

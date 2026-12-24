@@ -9,7 +9,7 @@ import 'provider_profile_skeleton.dart';
 import 'provider_reviews_preview.dart';
 import 'write_to_provider.dart';
 
-/// REQ-07: a provider as requesters see them, from offers, quotes and chat.
+/// REQ-07: a provider as requesters see them, from offers and chat.
 class ProviderProfileScreen extends ConsumerWidget {
   const ProviderProfileScreen({required this.providerId, super.key});
 

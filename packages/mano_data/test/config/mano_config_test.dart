@@ -97,19 +97,6 @@ void main() {
       expect(config.pushNotificationsEnabled, isFalse);
     });
 
-    test('projects are off unless MANO_PROJECTS is exactly true', () {
-      bool enabled(Map<String, String> extra) => ManoConfig.fromEnv({
-        'MANO_GATEWAY': 'http://gw/graphql',
-        ...extra,
-      }, appRole: ManoRole.requester).projectsEnabled;
-
-      expect(enabled(const {}), isFalse);
-      expect(enabled(const {'MANO_PROJECTS': 'true'}), isTrue);
-      for (final other in ['1', 'on', 'TRUE', '']) {
-        expect(enabled({'MANO_PROJECTS': other}), isFalse, reason: other);
-      }
-    });
-
     test('a missing gateway fails loudly, naming the config files', () {
       expect(
         () => ManoConfig.fromEnv(const {}, appRole: ManoRole.provider),

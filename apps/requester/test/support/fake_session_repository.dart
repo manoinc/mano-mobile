@@ -12,3 +12,7 @@ Session fakeSession() => Session(
   accessToken: 'access-1',
   expiresAt: DateTime.now().add(const Duration(minutes: 5)),
 );
+
+/// A session with an account behind it, for actions guests can't take.
+FakeSessionRepository signedIn() =>
+    FakeSessionRepository(onRestore: () async => Ok(fakeSession()));

@@ -26,56 +26,6 @@ ProviderContainer _offline() => ProviderContainer.test(
 );
 
 void main() {
-  group('accept', () {
-    test('accepts the request and spends no coins', () async {
-      final c = _offline();
-      final before = (await c.read(walletProvider.future)).balance;
-
-      final result = await c
-          .read(requestActionsProvider.notifier)
-          .accept('request-2');
-
-      expect(result.valueOrNull?.status, ServiceRequestStatus.accepted);
-      expect((await c.read(walletProvider.future)).balance, before);
-    });
-  });
-
-  group('wallet wiring', () {
-    test('offline runs on the mock, live on the gateway', () {
-      expect(
-        _offline().read(walletRepositoryProvider),
-        isA<MockWalletRepository>(),
-      );
-      final live = ProviderContainer.test(
-        overrides: [
-          manoConfigProvider.overrideWithValue(
-            const ManoConfig(
-              gatewayGraphQlUrl: 'http://gw',
-              appRole: 'provider',
-            ),
-          ),
-        ],
-      );
-      expect(
-        live.read(walletRepositoryProvider),
-        isA<GatewayWalletRepository>(),
-      );
-    });
-
-    test('lead prices are read from the port', () async {
-      expect(
-        await _offline().read(leadPricesProvider.future),
-        LeadPricing.launch,
-      );
-    });
-
-    test('checkout terms and PSE banks are read from the port', () async {
-      final c = _offline();
-      expect(await c.read(checkoutTermsProvider.future), isNotEmpty);
-      expect(await c.read(pseBanksProvider.future), isNotEmpty);
-    });
-  });
-
   group('RequestActions', () {
     test('accept moves the request to accepted and schedules a job', () async {
       final c = _offline();

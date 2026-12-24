@@ -1,5 +1,4 @@
 import '../jobs/job.dart';
-import '../projects/project.dart';
 import '../requests/service_request.dart';
 
 /// Actividad's filters: waiting on an answer, under way, over.
@@ -50,33 +49,15 @@ final class JobActivity extends ActivityItem {
   DateTime get sortedAt => job.start;
 }
 
-final class ProjectActivity extends ActivityItem {
-  const ProjectActivity(this.project);
-
-  final Project project;
-
-  @override
-  ActivityBucket get bucket => switch (project.status) {
-    ProjectStatus.open => ActivityBucket.pending,
-    ProjectStatus.awarded => ActivityBucket.active,
-    ProjectStatus.closed || ProjectStatus.cancelled => ActivityBucket.history,
-  };
-
-  @override
-  DateTime get sortedAt => project.createdAt;
-}
-
-/// The items in [bucket], newest first; ties keep requests, jobs, projects in source order.
+/// The items in [bucket], newest first; ties keep requests, then jobs, in source order.
 List<ActivityItem> activityIn(
   ActivityBucket bucket, {
   required List<ServiceRequest> requests,
   required List<Job> jobs,
-  required List<Project> projects,
 }) {
   final items = <ActivityItem>[
     for (final r in requests) RequestActivity(r),
     for (final j in jobs) JobActivity(j),
-    for (final p in projects) ProjectActivity(p),
   ].where((i) => i.bucket == bucket).indexed.toList();
   // List.sort is not stable, so the index breaks ties.
   items.sort((a, b) {

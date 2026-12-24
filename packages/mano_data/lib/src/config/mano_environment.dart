@@ -8,5 +8,4 @@ const Map<String, String> manoEnvironment = {
   'SENTRY_DSN': String.fromEnvironment('SENTRY_DSN'),
   'SENTRY_ENVIRONMENT': String.fromEnvironment('SENTRY_ENVIRONMENT'),
   'PUSH_NOTIFICATIONS': String.fromEnvironment('PUSH_NOTIFICATIONS'),
-  'MANO_PROJECTS': String.fromEnvironment('MANO_PROJECTS'),
 };

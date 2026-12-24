@@ -38,7 +38,7 @@ Future<void> _fill(WidgetTester tester) async {
   await tester.enterText(find.byKey(const Key('support-subject')), 'Cobro');
   await tester.enterText(
     find.byKey(const Key('support-description')),
-    'Me cobraron dos veces el mismo lead.',
+    'Me cobraron dos veces el mismo servicio.',
   );
   await tester.pumpAndSettle();
 }
@@ -80,7 +80,10 @@ void main() {
     expect(desk.drafts.single.subject, 'Cobro');
     expect(routerPath(c), '/profile/support/t1');
     expect(find.text('MANO-20261102-0001'), findsOneWidget);
-    expect(find.text('Me cobraron dos veces el mismo lead.'), findsOneWidget);
+    expect(
+      find.text('Me cobraron dos veces el mismo servicio.'),
+      findsOneWidget,
+    );
   });
 
   group('with tickets', () {
@@ -119,7 +122,10 @@ void main() {
       final desk = FakeSupportDesk(tickets: [fakeTicket()], threads: threads);
       await _pump(tester, desk, path: '/profile/support/t1');
 
-      expect(find.text('Me cobraron dos veces el mismo lead.'), findsOneWidget);
+      expect(
+        find.text('Me cobraron dos veces el mismo servicio.'),
+        findsOneWidget,
+      );
       expect(find.text('Soporte Mano'), findsOneWidget);
       expect(find.text('Ya lo revisamos.'), findsOneWidget);
 

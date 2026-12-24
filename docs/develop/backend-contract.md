@@ -22,19 +22,16 @@ For a phone to reach it, run the gateway with `BIND_ADDR=0.0.0.0:8082` and set
 | `JobRepository` | `myJobs`, `job`, `bookSlot`, `startJob`, `finishJob(actualHours)`, `cancelJob`, `rebook` | **live** (D5; `bookSlot` also needs D4) | `GatewayJobRepository` (offline: `MockJobRepository`) |
 | `AvailabilityRepository` | `workerAvailability`, `myAvailabilityRules`, `upsertAvailabilityRule`, `removeAvailabilityRule`, `myCalendarBlocks`, `blockCalendar`, `unblockCalendar`, `myCalendarFeed`, `regenerateCalendarFeed`, `revokeCalendarFeed` + `.ics` route | **live** (D4 scheduler over gRPC) | `GatewayAvailabilityRepository` |
 | `ConversationRepository`, `ChatRepository` | `myConversations`, `openConversation(reference: {withWorkerId \| jobId})`, `conversation`, `sendMessage`, `markConversationRead`, `messageAdded` | **live** (D7 chat over gRPC) | `GatewayConversationRepository`, `GatewayChatRepository` |
-| `ProjectRepository` (requester) | `myProjects` with `quotes(page)`, `publishProject`, `cancelProject`, `selectQuote`, `discardQuote` | **live** (D9 mano-projects over gRPC); client role. Not called with `MANO_PROJECTS` off (the default) | `GatewayProjectRepository` |
-| `LeadRepository` (provider) | `openProjects(category)`, `submitQuote`, `myQuotes`, `purchaseProjectLead(quoteId)` | **live** (D9, and D6 for the lead); worker role. Quotes are free; the selected worker buys the lead in coins, priced by category. Not called with `MANO_PROJECTS` off | `GatewayLeadRepository` |
-| `MediaUploader` | `requestChatMediaUpload`, `requestAvatarUpload`, `finalizeMediaUpload` + a PUT to Garage | **live** (mano-media, embedded); work-image and review-media uploads are stubs | `GatewayMediaUploader` (project and portfolio photos: `MockMediaUploader`). See [Media](media.md) |
+| `MediaUploader` | `requestChatMediaUpload`, `requestAvatarUpload`, `finalizeMediaUpload` + a PUT to Garage | **live** (mano-media, embedded); work-image and review-media uploads are stubs | `GatewayMediaUploader` (portfolio photos: `MockMediaUploader`). See [Media](media.md) |
 | `ChatRepository` media | `Message.media`, `sendMessage(mediaIds)` | **live** | `GatewayChatRepository` |
 | `ReviewRepository` | `reviewWorker`, `reviewClient`, `job { worker { averageRating ratingsCount reviews(page) } }` | **live** (D8 mano-reviews over gRPC) | `GatewayReviewRepository`. See [Reviews](reviews.md) |
 | `ProviderDirectory` | none: there is no `workerProfile(id)` | missing | `MockProviderDirectory` |
 | `ProviderOnboardingRepository` | `updateWorkerProfile`, `submitVerificationRequest` | `updateWorkerProfile` **live** (D2 mano-profiles); D10 verification still a stub | `MockProviderOnboardingRepository` |
 | `ClientProfileRepository` | `viewer { clientProfile }`, `updateClientProfile(displayName, photoMediaId, phone, email)` | **live** (D2 mano-profiles over gRPC) | `GatewayClientProfileRepository` (offline: `MockClientProfileRepository`). See [Profiles](profiles.md) |
 | `AddressBook` | none | missing | `MockAddressBook` |
-| `WalletRepository` (provider) | `myCoinWallet`, `myCoinMovements`, `coinPacks`, `buyCoinPack`, `checkoutTerms`, `pseBanks`, `leadPrices` | **live** (D6 mano-billing over gRPC); Nequi and PSE. Accepting a service request is free. Not called with `MANO_PROJECTS` off: Billetera shows earnings instead | `GatewayWalletRepository` (offline: `MockWalletRepository`). See [Billing](billing.md) |
 | `PaymentMethods` | `myPaymentMethods`, `addPaymentMethod`, … | stub (no saved-method vault in billing) | `MockPaymentMethods` (display data only) |
 | `SupportDesk` (both apps) | `createSupportTicket(subject, description)` → `ticketNumber` | stub (D11) | `MockSupportDesk` |
-| `ProviderProfileRepository` | `viewer { workerProfile { … averageRating ratingsCount jobsCompleted completionRate referralCode } }` | **live** for name, contact, zone, verified, rating, jobs done, completion rate, code; no bio, skills, portfolio, response rate or referral reward | `GatewayProviderProfileRepository` composing an in-memory store for the rest (offline: `MockProviderProfileRepository`). See [Profiles](profiles.md) |
+| `ProviderProfileRepository` | `viewer { workerProfile { … averageRating ratingsCount jobsCompleted completionRate referralCode } }` | **live** for name, contact, zone, verified, rating, jobs done, completion rate, code; no bio, skills, portfolio or response rate | `GatewayProviderProfileRepository` composing an in-memory store for the rest (offline: `MockProviderProfileRepository`). See [Profiles](profiles.md) |
 | `ProviderProfileEditor` | `updateWorkerProfile` | **live** for name and work zone; bio, skills and portfolio kept in memory | `GatewayProviderProfileRepository` (offline: `MockProviderProfileRepository`) |
 | `ReferralLinker` | `linkWorkerByReferralCode(code)` | **live** (D2); codes match exactly | `GatewayReferralLinker` (offline: `MockReferralLinker`) |
 | `WorkerReferralRedeemer` | `redeemWorkerReferral(code)`; errors carry `extensions.code` | **coded against the contract, not live yet** | `GatewayWorkerReferralRedeemer` (offline: `MockWorkerReferralRedeemer`). See [Referrals](referrals.md) |
@@ -90,8 +87,7 @@ real accounts through `mano-auth` (see **Auth**).
   `conversation(messagePage:)` argument is ignored); the adapter reverses them.
   A sent message also arrives on `messageAdded`; `ChatThreadNotifier` upserts
   by id, so it shows once.
-- `ServiceRequest.serviceTitle`, `ServiceRequest.category` (and so its lead
-  cost) and `Job.serviceTitle` are resolved by the adapter through the injected
+- `ServiceRequest.serviceTitle`, `ServiceRequest.category` and `Job.serviceTitle` are resolved by the adapter through the injected
   `ServiceCatalog`, from the offer's `jobServiceId`, once per service per
   adapter instance (`ServiceLookup`). A service the catalog doesn't know gives
   an empty title and category.
@@ -134,40 +130,14 @@ real accounts through `mano-auth` (see **Auth**).
 - There is no list-categories query. `category` is an exact-match free-text
   filter, so the app keeps a static category list (see **Categories**).
 
-## Projects and quotes
+## Not used by the apps
 
-With `MANO_PROJECTS` off, which is the default, the app never calls
-`myProjects`, `openProjects`, `myQuotes`, `coinPacks`, `myCoinWallet`,
-`myCoinMovements`, `leadPrices`, `buyCoinPack` or `purchaseProjectLead`; the
-sections on projects, quotes, coins and leads below describe the build with it
-on. See [Billing](billing.md#the-projects-switch).
-
-- Roles are enforced by the projects service, not the app. Refusals arrive as
-  `PermissionDenied: …`, `NotFound: …` (also a stranger probing a project) or
-  `FailedPrecondition: …` (state machine). `guardGateway` maps them to
-  `DataRejected` / `DataNotFound`.
-- `Project.quotes` is non-null **only for the owning client**; a worker's
-  `openProjects` never carries quotes. The app's `Project.quotes` is null the
-  same way.
-- `Project.client` is hidden from workers until a lead is purchased, and
-  `Quote.clientContact` is non-null only for the selected worker with a
-  purchased lead. Neither is mapped yet.
-- One quote per worker per project: a second `submitQuote` answers
-  `AlreadyExists: …`, which surfaces as `DataRejected`; `failure.isAlreadyQuoted`
-  (`mano_domain`) tells it apart so the screen can say "Ya cotizaste este
-  proyecto".
-- Rules mirrored on the entities: only `OPEN` takes quotes; select, discard and
-  cancel work while `OPEN` or `AWARDED`. Selecting swaps out (discards) the
-  earlier pick; discarding the selected quote reopens the project.
-- Money is whole pesos: `Money.amount` is rounded to `int`, and budgets and
-  amounts are sent as numbers. `photos` is always sent as `[]`: there is no
-  upload yet.
-- Pages ask for `first: 50`, with no cursor paging yet; `myProjects` asks
-  `quotes(page: {first: 50})` per project.
-- Nested quotes take their project id and title from the parent;
-  `myQuotes`/`submitQuote`/`selectQuote` select `project { id title }`.
-- `WorkerProfile` is a placeholder (empty `displayName`, null `photoUrl`), so a
-  quote shows no provider name yet.
+Coins, paid leads, projects and quotes were removed from the apps
+([Archived features](archived-features.md)), so they never call `myProjects`,
+`publishProject`, `cancelProject`, `selectQuote`, `discardQuote`,
+`openProjects`, `submitQuote`, `myQuotes`, `purchaseProjectLead`, `coinPacks`,
+`myCoinWallet`, `myCoinMovements`, `leadPrices`, `buyCoinPack` or
+`referralReward`. Builds published before the removal still do.
 
 ## Subscriptions (WebSocket)
 
@@ -197,8 +167,6 @@ on. See [Billing](billing.md#the-projects-switch).
 | `ServiceRequestStatus` pending / accepted / rejected / cancelled | `PENDING` / `ACCEPTED` / `REJECTED` / `CANCELLED` |
 | `JobStatus` scheduled / inProgress / finished / cancelled | `SCHEDULED` / `IN_PROGRESS` / `FINISHED` / `CANCELLED` |
 | `OfferStatus` active / paused / deleted | `ACTIVE` / `PAUSED` / `DELETED` |
-| `ProjectStatus` open / awarded / closed / cancelled | `OPEN` / `AWARDED` / `CLOSED` / `CANCELLED` |
-| `QuoteStatus` submitted / selected / discarded | `SUBMITTED` / `SELECTED` / `DISCARDED` |
 | `RateType` fixed / hourly | `FIXED` / `HOURLY` |
 | `VerificationStatus` | `PENDING`, `UNDER_REVIEW`, `APPROVED`, `REJECTED`, `INFORMATION_REQUIRED` (+ `notSubmitted` locally) |
 
@@ -333,10 +301,6 @@ idempotent: it truncates the catalog first.
   only in `regenerateCalendarFeed { url createdAt }`, which rotates the link.
   The app keeps that URL in memory (`issuedCalendarFeedProvider`) to show and
   copy it once.
-- Projects: the service's `CloseProject` and `MarkLeadPurchased` have no
-  GraphQL field, so a requester cannot close a project and a lead can never be
-  purchased (`purchaseProjectLead` is a D6 stub). Contact reveal is stitched
-  with an empty phone.
 - Chat participants carry `displayName: ""` and no photo, so the inbox and
   thread header have no name to show until profiles land. No subscription
   pushes read receipts or the inbox (`unreadCount`, `lastMessage`).
@@ -351,9 +315,8 @@ idempotent: it truncates the catalog first.
   a este profesional" and cards show "Nuevo" until these land.
 - Reviews: no "already reviewed" field on `Job` (the app keeps a session set),
   and `ReviewInput` has no `mediaIds`.
-- Media: `requestWorkImageUpload` and `requestReviewMediaUpload` are stubs, and
-  there is no upload kind for project photos, so `ProjectInput.photos` takes
-  plain URL strings. chatservice refuses an empty `content` even with
+- Media: `requestWorkImageUpload` and `requestReviewMediaUpload` are stubs.
+  chatservice refuses an empty `content` even with
   `mediaIds`, so a photo always needs a caption (the app has to send one).
   `sendMessage` does not check that the media ids are
   finalized, owned and in that chat, although the media plan says it should.
@@ -364,24 +327,9 @@ idempotent: it truncates the catalog first.
   creates it from the sign-up name on first read); `createSupportTicket` has no PQRS kind (petición, queja, reclamo,
   sugerencia).
 - Billing (D6): payouts have no read (`myPayoutAccount`) or remove, so the app
-  only knows the account registered in this session. `buyCoinPack` has no
-  read-back of a coin payment (`jobPayment` is for jobs); asking again returns
-  the live purchase. Details in [Billing](billing.md).
+  only knows the account registered in this session. `earningsSummary` is a
+  stub, so the apps show no earnings. Details in [Billing](billing.md).
 - Job payments (D6): billing only accepts `payJob` for a job it heard finish
   (`JobFinished` over RabbitMQ). `Job.payment` is always null; the app reads
   `jobPayment(jobId)`. The amount shown before paying is the job's
   `finalAmount` (hourly: rate × hours). Details in [Paying for a job](job-payments.md).
-
-## Coins and leads
-
-- Coins are spent only on **project leads**: accepting a service request is
-  free. The selected worker buys the lead from Mis cotizaciones
-  (`purchaseProjectLead`); the gateway checks the quote in mano-projects,
-  billing spends the coins, and mano-projects unlocks the contact. Not enough
-  coins comes back as `FailedPrecondition: ... enough coins`, which the app
-  turns into the recharge prompt.
-- The cost shown before buying comes from billing's `leadPrices`
-  (`leadPricesProvider`), read into a `LeadPricing`. Offline, the mock serves
-  `LeadPricing.launch`, a mirror of billing's launch prices.
-- `CoinTransaction.requestId` is null for gateway movements: billing's
-  history names a payment or a lead, not a service request.

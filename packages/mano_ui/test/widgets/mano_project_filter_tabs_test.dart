@@ -14,7 +14,7 @@ Widget _darkHost(Widget child) => MaterialApp(
 
 void main() {
   group('at 360 dp with 1.3x text', () {
-    const segments = ['Solicitudes', 'Proyectos', 'Mis cotizaciones'];
+    const segments = ['Solicitudes', 'En progreso', 'Historial'];
 
     Future<void> pumpNarrow(WidgetTester tester, ValueChanged<int> onTap) {
       tester.view

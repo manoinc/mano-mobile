@@ -10,9 +10,8 @@ routes are already registered, so a module never edits the router.
 | REQ-01 | Explore | `explore/` | `/home/search?category=`, `/home/service/:id` | `ServiceCatalog` (live) | [REQ-01](REQ-01-explore.md) |
 | REQ-02 | Offers List | `offers/` | `/home/service/:id/offers` | `ServiceCatalog` (live) | [REQ-02](REQ-02-offers.md) |
 | REQ-03 | Booking Flow | `booking/` | `/home/book/:offerId` (full screen) | `ServiceCatalog`, `AvailabilityRepository`, `JobRepository`, `ServiceRequestRepository` | [REQ-03](REQ-03-booking.md) |
-| REQ-04 | Activity | `activity/` + `screens/projects_tab_screen.dart` | `/projects`, `/projects/job/:id` | `ServiceRequestRepository`, `JobRepository`, `ProjectRepository` (only with `MANO_PROJECTS`) | [REQ-04](REQ-04-activity.md) |
+| REQ-04 | Activity | `activity/` + `screens/projects_tab_screen.dart` | `/projects`, `/projects/job/:id` | `ServiceRequestRepository`, `JobRepository` | [REQ-04](REQ-04-activity.md) |
 | REQ-05 | Inbox & Chat | `chat/` + `screens/inbox_tab_screen.dart` | `/inbox`, `/inbox/:conversationId` (full screen) | `ConversationRepository`, `ChatRepository` | [REQ-05](REQ-05-chat.md) |
-| REQ-06 | Projects & Quotes | `projects/` | `/publish?category=` (full screen), `/projects/project/:id` (both redirect when `MANO_PROJECTS` is off) | `ProjectRepository` (live; off by default) | [REQ-06](REQ-06-projects.md) |
 | REQ-07 | Provider Profile | `provider_profile/` | `/provider/:providerId`, `/provider/:providerId/reviews` (full screen) | `ProviderDirectory` (mock), `ReviewRepository` | [REQ-07](REQ-07-provider-profile.md) |
 | REQ-08 | Perfil | `profile/` + `screens/profile_tab_screen.dart` | `/profile/personal`, `/profile/addresses` (also `/home/addresses`), `/profile/payments`, `/profile/history`, `/profile/support`, `/profile/settings` | `ClientProfileRepository`, `AddressBook`, `PaymentMethods`, `SupportDesk` (mocks), `MediaUploader` (live avatar) | [REQ-08](REQ-08-perfil.md) |
 
@@ -26,15 +25,16 @@ routes are already registered, so a module never edits the router.
 | PROV-04 | Incoming Requests | `requests/` | `/requests` | `ServiceRequestRepository` | [PROV-04](PROV-04-requests.md) |
 | PROV-05 | Jobs Agenda | `agenda/` | `/agenda`, `/agenda/job/:id` | `JobRepository` | [PROV-05](PROV-05-agenda.md) |
 | PROV-06 | Inbox & Chat | `chat/` | `/inbox`, `/inbox/:conversationId` | `ConversationRepository`, `ChatRepository` | [PROV-06](PROV-06-chat.md) |
-| PROV-07 | Open Projects & Quotes | `projects/` + `home/home_segments.dart` | `/home` (Proyectos, Mis cotizaciones), `/home/project/:id` (only with `MANO_PROJECTS`) | `LeadRepository` (live; off by default) | [PROV-07](PROV-07-projects.md) |
 | PROV-08 | Account & Profile | `profile/edit/`, `support/`, `payouts/` | `/profile/edit`, `/profile/support`, `/profile/payout` | `ProviderProfileEditor`, `SupportDesk`, `PayoutAccounts` (live) | [PROV-08](PROV-08-account.md) |
-| PROV-09 | Billetera & Recargar | `wallet/` | `/wallet` + the Recargar sheet (coins only with `MANO_PROJECTS`; otherwise earnings) | `WalletRepository` (live; coins off by default) | [PROV-09](PROV-09-wallet.md) |
+
+REQ-06, PROV-07 and PROV-09 (projects, quotes and coins) were removed: see
+[Archived features](../develop/archived-features.md).
 
 ## Shared
 
 | ID | Module | Folders | Ports | Doc |
 |---|---|---|---|---|
-| MEDIA-01 | Chat photos & project photos | `chat/`, `media/` and `projects/` in both apps | `MediaPicker`, `MediaUploader`, `ChatRepository`, `ProjectRepository` | [MEDIA-01](MEDIA-01-chat-photos.md) |
+| MEDIA-01 | Chat photos | `chat/` and `media/` in both apps | `MediaPicker`, `MediaUploader`, `ChatRepository` | [MEDIA-01](MEDIA-01-chat-photos.md) |
 | REVIEWS-01 | Rating flows | `activity/`, `agenda/`, `profile/` | `ReviewRepository` (live) | [REVIEWS-01](REVIEWS-01-rating-flows.md) |
 
 Shared state goes in `mano_session/lib/src/<module>/`:

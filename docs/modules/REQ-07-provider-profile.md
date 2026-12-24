@@ -11,13 +11,12 @@ separate stream (HU-C6, see [Reviews and ratings](../develop/reviews.md)).
 | `/provider/:providerId` (root navigator) | `ProviderProfileScreen(providerId:)` | `features/provider_profile/provider_profile_screen.dart` |
 | `/provider/:providerId/reviews` (root navigator) | `ProviderReviewsScreen(providerId:)` | `features/provider_profile/provider_reviews_screen.dart` |
 
-The profile sits above the tabs because three tabs open it. Build its path
+The profile sits above the tabs because several tabs open it. Build its path
 with `providerProfilePath(id)` (`provider_profile_route.dart`).
 
 ### Entry points
 
 - **Offers** (REQ-02): the avatar and title area of each `ManoOfferCard`.
-- **Project quotes** (REQ-06): the avatar and name of each `ManoQuoteCard`.
 - **Chat** (REQ-05): the header's profile sheet shows "Ver perfil" when the
   other side is a provider, "Cerrar" otherwise.
 
@@ -44,8 +43,8 @@ Reintentar on any other failure.
 
 ### Stars on cards
 
-`ManoOfferCard` and `ManoQuoteCard` take an optional `ratingLabel` + `rated`
-and show a `ManoRatingBadge` on the subtitle line, so a rating never makes a
+`ManoOfferCard` takes an optional `ratingLabel` + `rated`
+and shows a `ManoRatingBadge` on the subtitle line, so a rating never makes a
 card taller. The screen feeds it from `providerRatingProvider(id)`:
 "4,9 · 32", or "Nuevo" (clay, no star) with no reviews. While the rating loads
 the badge is hidden. All copy comes from `rating_labels.dart`
@@ -71,8 +70,8 @@ the badge is hidden. All copy comes from `rating_labels.dart`
 
 - `packages/mano_session/test/reviews/provider_profile_view_test.dart`
 - `packages/mano_ui/test/widgets/mano_rating_badge_test.dart`, plus the offer
-  and quote card tests
-- `apps/requester/test/features/provider_profile/`, and the offers, project
-  detail and chat screen tests for the entry points
+  card tests
+- `apps/requester/test/features/provider_profile/`, and the offers
+  and chat screen tests for the entry points
 - Device: `integration_test/offers_flow_test.dart` (offer → profile → reviews →
   Escribir)

@@ -16,26 +16,11 @@ void main() {
   ];
 
   group('the bottom nav bar', () {
-    testWidgets('without an action it renders no centre button', (tester) async {
-      await tester.pumpWidget(
-        _host(
-          ManoBottomNavBar(items: items, currentIndex: 0, onTap: (_) {}),
-        ),
-      );
-
-      expect(find.byIcon(Icons.add), findsNothing);
-      for (final item in items) {
-        expect(find.text(item.label), findsOneWidget);
-      }
-    });
-
-    testWidgets('without an action five items spread across the bar', (
-      tester,
-    ) async {
+    testWidgets('five items spread across the bar', (tester) async {
       final tapped = <int>[];
       final five = [
         ...items,
-        const ManoNavItem(icon: Icons.wallet_outlined, label: 'Billetera'),
+        const ManoNavItem(icon: Icons.build_outlined, label: 'Servicios'),
       ];
       await tester.pumpWidget(
         _host(
@@ -43,20 +28,13 @@ void main() {
         ),
       );
 
-      await tester.tap(find.text('Billetera'));
+      await tester.tap(find.text('Servicios'));
       expect(tapped, [4]);
     });
 
     testWidgets('renders every item label', (tester) async {
       await tester.pumpWidget(
-        _host(
-          ManoBottomNavBar(
-            items: items,
-            currentIndex: 0,
-            onTap: (_) {},
-            onActionTap: () {},
-          ),
-        ),
+        _host(ManoBottomNavBar(items: items, currentIndex: 0, onTap: (_) {})),
       );
 
       for (final item in items) {
@@ -64,82 +42,29 @@ void main() {
       }
     });
 
-    testWidgets('renders a distinct center action, separate from item icons', (
-      tester,
-    ) async {
+    testWidgets('tapping an item calls onTap with its index', (tester) async {
+      int? tapped;
       await tester.pumpWidget(
         _host(
           ManoBottomNavBar(
             items: items,
             currentIndex: 0,
-            onTap: (_) {},
-            onActionTap: () {},
+            onTap: (index) => tapped = index,
           ),
         ),
       );
 
-      expect(find.byIcon(Icons.add), findsOneWidget);
-    });
-
-    testWidgets(
-      'tapping a side item calls onTap with its index, never onActionTap',
-      (tester) async {
-        int? tapped;
-        var actionTaps = 0;
-        await tester.pumpWidget(
-          _host(
-            ManoBottomNavBar(
-              items: items,
-              currentIndex: 0,
-              onTap: (index) => tapped = index,
-              onActionTap: () => actionTaps++,
-            ),
-          ),
-        );
-
-        await tester.tap(find.text(items[2].label));
-        await tester.pumpAndSettle();
-
-        expect(tapped, 2);
-        expect(actionTaps, 0);
-      },
-    );
-
-    testWidgets('tapping the center action calls onActionTap, never onTap', (
-      tester,
-    ) async {
-      var tapCalls = 0;
-      var actionTaps = 0;
-      await tester.pumpWidget(
-        _host(
-          ManoBottomNavBar(
-            items: items,
-            currentIndex: 0,
-            onTap: (_) => tapCalls++,
-            onActionTap: () => actionTaps++,
-          ),
-        ),
-      );
-
-      await tester.tap(find.byIcon(Icons.add));
+      await tester.tap(find.text(items[2].label));
       await tester.pumpAndSettle();
 
-      expect(actionTaps, 1);
-      expect(tapCalls, 0);
+      expect(tapped, 2);
     });
 
     testWidgets('tints the selected item flame and an unselected item faint', (
       tester,
     ) async {
       await tester.pumpWidget(
-        _host(
-          ManoBottomNavBar(
-            items: items,
-            currentIndex: 1,
-            onTap: (_) {},
-            onActionTap: () {},
-          ),
-        ),
+        _host(ManoBottomNavBar(items: items, currentIndex: 1, onTap: (_) {})),
       );
 
       final selected = tester.widget<Icon>(find.byIcon(items[1].icon));
@@ -150,17 +75,10 @@ void main() {
     });
 
     testWidgets(
-      'tapping a side item shows a brief expanding ripple, then it fades away',
+      'tapping an item shows a brief expanding ripple, then it fades away',
       (tester) async {
         await tester.pumpWidget(
-          _host(
-            ManoBottomNavBar(
-              items: items,
-              currentIndex: 0,
-              onTap: (_) {},
-              onActionTap: () {},
-            ),
-          ),
+          _host(ManoBottomNavBar(items: items, currentIndex: 0, onTap: (_) {})),
         );
 
         // At rest, no ripple is mounted at all -- it exists only mid-animation.
@@ -194,21 +112,17 @@ void main() {
       },
     );
 
-    testWidgets('tapping a side item never rotates it', (tester) async {
+    testWidgets('tapping an item never rotates it', (tester) async {
       await tester.pumpWidget(
-        _host(
-          ManoBottomNavBar(
-            items: items,
-            currentIndex: 0,
-            onTap: (_) {},
-            onActionTap: () {},
-          ),
-        ),
+        _host(ManoBottomNavBar(items: items, currentIndex: 0, onTap: (_) {})),
       );
 
       bool rotated(String label) => tester
           .widgetList<Transform>(
-            find.ancestor(of: find.text(label), matching: find.byType(Transform)),
+            find.ancestor(
+              of: find.text(label),
+              matching: find.byType(Transform),
+            ),
           )
           .any((t) => t.transform.storage[1] != 0);
 

@@ -16,43 +16,10 @@ void main() {
     expect(ratingLabels(RatingSummary.none).average, '–');
   });
 
-  test('payout line shows amount and date, or says none is pending', () {
-    expect(
-      payoutLine(Payout(amountCop: 375000, date: DateTime(2026, 10, 17))),
-      'Próximo pago: \$375.000 · 17 oct',
-    );
-    expect(payoutLine(null), 'Sin pagos pendientes');
-  });
-
-  test('week labels are weekday initials; month labels are dates', () {
-    final week = EarningsSummary(
-      period: EarningsPeriod.week,
-      buckets: [
-        EarningsBucket(start: DateTime(2026, 10, 12), amountCop: 1),
-        EarningsBucket(start: DateTime(2026, 10, 14), amountCop: 1),
-      ],
-      recent: const [],
-    );
-    expect(chartLabels(week), ['L', 'X']);
-    final month = EarningsSummary(
-      period: EarningsPeriod.month,
-      buckets: [EarningsBucket(start: DateTime(2026, 10, 12), amountCop: 1)],
-      recent: const [],
-    );
-    expect(chartLabels(month), ['12 oct']);
-  });
-
   test('referral counts read invited, then verified', () {
     expect(referralCountText(2, 1), '2 colegas invitados · 1 verificado');
     expect(referralCountText(1, 0), '1 colega invitado · 0 verificados');
     expect(referralCountText(3, 2), '3 colegas invitados · 2 verificados');
-  });
-
-  test('the offer pays per verified colleague', () {
-    expect(
-      referralOfferText(10),
-      'Gana 10 Mano coins por cada colega verificado',
-    );
   });
 
   test('the share message carries the code and the link', () {

@@ -15,11 +15,10 @@ flowchart LR
 
 | Tab | Screens | What happens |
 |---|---|---|
-| **Solicitudes** | Requests (Pendientes / Respondidas) | Read a request and its message; accept it (it lands on the agenda) or reject it with an optional reason. |
-| **Agenda** | Agenda (Próximos / En curso / Historial) → Job | Start a job, finish it (hourly jobs log hours in half-hour steps), or cancel. |
-| **+** | New offer | Publish an offer for a catalogue service. |
+| **Inicio** | Requests (Pendientes / Respondidas) | Read a request and its message; accept it (it lands on the agenda) or reject it with an optional reason. |
+| **Agenda** | Calendar → Job; Availability | Start a job, finish it (hourly jobs log hours in half-hour steps), or cancel. Set weekly hours, block dates, share a calendar link. |
 | **Bandeja** | Inbox → Chat | Talk to clients. |
-| **Servicios** | My services → Offer editor; Availability | Edit, pause, reactivate or delete offers. Set weekly hours, block dates, share a calendar link. |
+| **Perfil** | Profile; My services → Offer editor; Cuenta para pagos | Publish, edit, pause, reactivate or delete offers. Edit the profile and register where payouts go. |
 
 ## Verification
 

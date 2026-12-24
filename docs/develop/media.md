@@ -1,6 +1,6 @@
 # Media: photos from the phone
 
-Chat photos, project photos, profile photos and portfolio photos all go
+Chat photos, profile photos and portfolio photos all go
 through one path: a **picker**, an **uploader** and one **controller** that
 screens watch.
 
@@ -15,12 +15,12 @@ MediaPicker ──PickedImage──▶ PhotoAttachmentsNotifier ──▶ MediaU
 |---|---|
 | `PickedImage` | bytes, MIME type and name of a chosen photo, not yet uploaded. `isSupported` is jpeg/png/webp, the only image types mano-media accepts. |
 | `MediaAttachment` | a stored file: `id`, `url`, `mimeType?`, `byteSize?`. Chat URLs live 15 minutes, so never persist one. |
-| `UploadTarget` | what the upload is for: `ChatUpload(conversationId)`, `AvatarUpload`, `ProjectPhotoUpload`, `PortfolioUpload`. Each knows its `maxBytes`. |
+| `UploadTarget` | what the upload is for: `ChatUpload(conversationId)`, `AvatarUpload`, `PortfolioUpload`. Each knows its `maxBytes`. |
 | `MediaPicker` | port: `pick(PhotoSource.camera \| gallery)` → `PickedImage?` (null when the user backs out). |
 | `MediaUploader` | port: `upload(PickedImage, UploadTarget)` → `Result<MediaAttachment, DataFailure>`. |
 
 `Message.media` holds a message's photos, and `ChatRepository.send` takes
-`mediaIds`. `ProjectDraft.photoUrls` carries a project's photos to `publishProject`.
+`mediaIds`.
 
 ## Adapters (`mano_data/lib/src/media/`)
 
@@ -34,8 +34,8 @@ MediaPicker ──PickedImage──▶ PhotoAttachmentsNotifier ──▶ MediaU
 
   The type and size cap are checked before any call. A failed PUT is
   `DataUnavailable`; a refused finalize (`ObjectTooLarge`, `ObjectMissing`) is
-  `DataRejected`. Targets the gateway has no upload kind for yet
-  (`ProjectPhotoUpload`, `PortfolioUpload`) go to the `unsupported` uploader it
+  `DataRejected`. `PortfolioUpload`, which the gateway has no upload
+  kind for yet, goes to the `unsupported` uploader it
   is given, which is the mock in the app.
 - **`ImagePickerMediaPicker`** wraps `image_picker`, asking for `maxWidth 1600` and
   `imageQuality 80` (which keeps an avatar under its 2 MiB cap) and

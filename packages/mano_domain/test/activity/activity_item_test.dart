@@ -39,20 +39,9 @@ Job _job(String id, JobStatus status, [DateTime? start]) => Job(
   status: status,
 );
 
-Project _project(String id, ProjectStatus status, [DateTime? createdAt]) =>
-    Project(
-      id: id,
-      category: 'painting',
-      title: 'Pintar',
-      description: '',
-      status: status,
-      createdAt: createdAt ?? DateTime(2026, 11, 1),
-    );
-
 String _id(ActivityItem item) => switch (item) {
   RequestActivity(:final request) => request.id,
   JobActivity(:final job) => job.id,
-  ProjectActivity(:final project) => project.id,
 };
 
 void main() {
@@ -89,22 +78,6 @@ void main() {
         );
       }
     });
-
-    test('every project status has its place', () {
-      const expected = {
-        ProjectStatus.open: ActivityBucket.pending,
-        ProjectStatus.awarded: ActivityBucket.active,
-        ProjectStatus.closed: ActivityBucket.history,
-        ProjectStatus.cancelled: ActivityBucket.history,
-      };
-      for (final status in ProjectStatus.values) {
-        expect(
-          ProjectActivity(_project('p', status)).bucket,
-          expected[status],
-          reason: '$status',
-        );
-      }
-    });
   });
 
   group('sortedAt', () {
@@ -121,14 +94,6 @@ void main() {
       final at = DateTime(2026, 11, 4, 9);
       expect(JobActivity(_job('j', JobStatus.scheduled, at)).sortedAt, at);
     });
-
-    test('a project sorts by when it was published', () {
-      final at = DateTime(2026, 11, 2);
-      expect(
-        ProjectActivity(_project('p', ProjectStatus.open, at)).sortedAt,
-        at,
-      );
-    });
   });
 
   group('activityIn', () {
@@ -143,43 +108,24 @@ void main() {
       _job('j-running', JobStatus.inProgress, DateTime(2026, 11, 3)),
       _job('j-done', JobStatus.finished, DateTime(2026, 10, 20)),
     ];
-    final projects = [
-      _project('p-open', ProjectStatus.open, DateTime(2026, 11, 3)),
-      _project('p-awarded', ProjectStatus.awarded, DateTime(2026, 11, 6)),
-      _project('p-cancelled', ProjectStatus.cancelled, DateTime(2026, 10, 25)),
-    ];
-
     List<String> ids(ActivityBucket bucket) => [
-      for (final item in activityIn(
-        bucket,
-        requests: requests,
-        jobs: jobs,
-        projects: projects,
-      ))
+      for (final item in activityIn(bucket, requests: requests, jobs: jobs))
         _id(item),
     ];
 
-    test('pending mixes requests and open projects, newest first', () {
-      expect(ids(ActivityBucket.pending), ['r-new', 'p-open', 'r-old']);
+    test('pending lists requests, newest first', () {
+      expect(ids(ActivityBucket.pending), ['r-new', 'r-old']);
     });
 
-    test('active mixes running jobs and awarded projects, newest first', () {
-      expect(ids(ActivityBucket.active), [
-        'j-scheduled',
-        'p-awarded',
-        'j-running',
-      ]);
+    test('active lists running jobs, newest first', () {
+      expect(ids(ActivityBucket.active), ['j-scheduled', 'j-running']);
     });
 
     test('history keeps everything that is over, newest first', () {
-      expect(ids(ActivityBucket.history), [
-        'r-rejected',
-        'p-cancelled',
-        'j-done',
-      ]);
+      expect(ids(ActivityBucket.history), ['r-rejected', 'j-done']);
     });
 
-    test('ties keep requests, then jobs, then projects, in source order', () {
+    test('ties keep requests, then jobs, in source order', () {
       final at = DateTime(2026, 11, 1);
       final tied = activityIn(
         ActivityBucket.history,
@@ -188,9 +134,8 @@ void main() {
           _request('r-2', ServiceRequestStatus.rejected, at),
         ],
         jobs: [_job('j-1', JobStatus.cancelled, at)],
-        projects: [_project('p-1', ProjectStatus.closed, at)],
       );
-      expect([for (final i in tied) _id(i)], ['r-1', 'r-2', 'j-1', 'p-1']);
+      expect([for (final i in tied) _id(i)], ['r-1', 'r-2', 'j-1']);
     });
   });
 }

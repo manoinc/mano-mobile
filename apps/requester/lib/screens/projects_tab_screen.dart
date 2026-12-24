@@ -10,7 +10,7 @@ const _labels = {
   ActivityBucket.history: 'Historial',
 };
 
-/// The Actividad tab at `/projects`: one status filter over requests, jobs and projects alike.
+/// The Actividad tab at `/projects`: one status filter over requests and jobs alike.
 class ProjectsTabScreen extends StatefulWidget {
   const ProjectsTabScreen({super.key});
 

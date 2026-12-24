@@ -176,8 +176,6 @@ only browse. A pending check does not count. Every action that commits a pro
 to a client goes through one guard, `requireVerified` (`apps/provider/lib/features/identity/verification_gate.dart`):
 
 - accepting or rejecting a request (Inicio)
-- sending a quote (Cotizar gratis)
-- buying a lead (Comprar contacto, from the project or from Mis cotizaciones)
 - publishing, saving or reactivating an offer
 - chatting with a client: sending a message or a photo, and opening a job's
   chat (Escribir). Reading the inbox and existing threads stays open. A

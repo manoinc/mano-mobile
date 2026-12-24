@@ -5,8 +5,6 @@ import 'package:mano_session/mano_session.dart';
 import 'package:mano_ui/mano_ui.dart';
 
 import '../features/explore/category_icons.dart';
-import '../features/projects/publish_project_row.dart';
-import '../features/projects/start_publishing.dart';
 
 // Opens search, filtered to [categoryId] when there is one.
 void _openSearch(BuildContext context, [String? categoryId]) => context.push(
@@ -87,8 +85,6 @@ class HomeTabScreen extends ConsumerWidget {
             ),
             const SizedBox(height: ManoSpacing.md),
             ManoSearchPill(onTap: () => _openSearch(context)),
-            if (ref.watch(projectsEnabledProvider))
-              PublishProjectRow(onTap: () => startPublishing(context, ref)),
             const SizedBox(height: ManoSpacing.md),
             Row(
               children: [

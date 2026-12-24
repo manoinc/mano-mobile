@@ -22,12 +22,12 @@ flowchart LR
 | **Job** (`Job`) | Agreed work with a time slot. Created by booking a free slot directly, or when a request is accepted. |
 | **Conversation** | Chat between the two sides. |
 
-## Two business models
+## Business model
 
-- **Small and medium tasks.** Booked and paid inside the app, with Mano's fee
+- **Tasks.** Booked and paid inside the app, with Mano's fee
   deducted automatically. This is what the apps build today.
-- **Large projects.** A paid-lead model: professionals quote and Mano steps out
-  before payment. Not built yet.
+- **Large projects.** Not offered. A paid-lead model was built and then removed
+  before launch: see [Archived features](../develop/archived-features.md).
 
 Read on for each side's journey: [Requester](requester.md) ·
 [Provider](provider.md) · [Statuses](lifecycle.md).

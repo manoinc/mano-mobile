@@ -2,7 +2,7 @@ import 'package:mano_domain/mano_domain.dart';
 
 import '../mock/mock_fixtures.dart';
 
-/// In-memory [ServiceRequestRepository]: realistic leads per category plus one per other status.
+/// In-memory [ServiceRequestRepository]: realistic requests per category plus one per other status.
 final class MockServiceRequestRepository implements ServiceRequestRepository {
   MockServiceRequestRepository({DateTime Function()? now, this.onAccepted})
     : _now = now ?? DateTime.now {

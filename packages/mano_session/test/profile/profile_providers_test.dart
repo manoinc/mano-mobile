@@ -29,10 +29,7 @@ void main() {
       (await container.read(providerStatsProvider.future)).rating,
       greaterThan(0),
     );
-    expect(
-      (await container.read(referralProvider.future)).coinsPerColleague,
-      10,
-    );
+    expect((await container.read(referralProvider.future)).code, isNotEmpty);
   });
 
   test('online, profiles, editing and referral codes go to the gateway', () {
@@ -54,16 +51,5 @@ void main() {
       live.read(clientProfileRepositoryProvider),
       isA<GatewayClientProfileRepository>(),
     );
-  });
-
-  test('earnings are read per period', () async {
-    final week = await container.read(
-      earningsProvider(EarningsPeriod.week).future,
-    );
-    final month = await container.read(
-      earningsProvider(EarningsPeriod.month).future,
-    );
-    expect(week.period, EarningsPeriod.week);
-    expect(month.totalCop, greaterThan(week.totalCop));
   });
 }

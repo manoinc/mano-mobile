@@ -36,7 +36,7 @@ void main() {
           ManoPaymentStatus(
             icon: Icons.check,
             title: 'Listo',
-            message: '+28 coins',
+            message: 'Ya le avisamos',
             tone: tone,
           ),
         ),

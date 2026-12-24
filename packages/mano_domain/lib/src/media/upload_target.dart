@@ -39,20 +39,6 @@ final class AvatarUpload extends UploadTarget {
   int get hashCode => (AvatarUpload).hashCode;
 }
 
-/// A photo of the problem on a project being published.
-final class ProjectPhotoUpload extends UploadTarget {
-  const ProjectPhotoUpload();
-
-  @override
-  int get maxBytes => 10 * _mib;
-
-  @override
-  bool operator ==(Object other) => other is ProjectPhotoUpload;
-
-  @override
-  int get hashCode => (ProjectPhotoUpload).hashCode;
-}
-
 /// A photo of past work on a provider's profile.
 final class PortfolioUpload extends UploadTarget {
   const PortfolioUpload();

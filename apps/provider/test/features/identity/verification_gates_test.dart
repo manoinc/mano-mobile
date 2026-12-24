@@ -6,8 +6,8 @@ import 'package:mano_session/mano_session.dart';
 import 'package:mano_ui/mano_ui.dart';
 
 import '../../support/fake_identity.dart';
+import '../../support/fake_session_repository.dart';
 import '../../support/pump_app.dart';
-import '../projects/projects_fakes.dart';
 import '../services/services_fakes.dart';
 
 const _title = 'Verifica tu identidad para continuar';
@@ -18,7 +18,6 @@ Future<ProviderContainer> _unverified(
   String path, {
   List<Override> overrides = const [],
   IdentityCheckStatus? status,
-  bool projects = false,
 }) async {
   tester.view
     ..physicalSize = const Size(1600, 2400)
@@ -32,7 +31,6 @@ Future<ProviderContainer> _unverified(
       status ?? const IdentityCheckNotStarted(),
     ),
     overrides: overrides,
-    config: projects ? projectsOnConfig : testConfig,
   );
   await c.read(sessionProvider.future);
   await tester.pumpAndSettle();
@@ -66,41 +64,6 @@ void main() {
     await _tap(tester, find.text('Rechazar').first);
 
     expect(find.text(_title), findsOneWidget);
-  });
-
-  testWidgets('quoting a project asks to verify first', (tester) async {
-    await _unverified(tester, '/home/project/project-5', projects: true);
-
-    await _tap(tester, find.text('Cotizar gratis'));
-
-    expect(find.text(_title), findsOneWidget);
-    expect(find.text('Enviar cotización'), findsNothing);
-  });
-
-  testWidgets('buying a lead asks to verify first', (tester) async {
-    final chosen = Quote(
-      id: 'quote-z',
-      projectId: 'project-z',
-      projectTitle: 'Cambiar la iluminación',
-      worker: const Party(id: 'w', displayName: 'Ana', photoUrl: ''),
-      amountCop: 580000,
-      status: QuoteStatus.selected,
-      createdAt: DateTime(2026, 11, 3),
-      projectCategory: ServiceCategories.electrical,
-    );
-    await _unverified(
-      tester,
-      '/home/project/project-z',
-      projects: true,
-      overrides: [
-        leadRepositoryProvider.overrideWithValue(FakeLeads(quotes: [chosen])),
-      ],
-    );
-
-    await _tap(tester, find.text('Comprar contacto'));
-
-    expect(find.text(_title), findsOneWidget);
-    expect(find.byKey(const Key('lead-purchase-sheet')), findsNothing);
   });
 
   testWidgets('reactivating an offer asks to verify first', (tester) async {

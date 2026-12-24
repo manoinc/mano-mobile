@@ -181,7 +181,7 @@ void main() {
     final result = await _uploader(
       backend,
       fallback: fallback,
-    ).upload(_photo, const ProjectPhotoUpload());
+    ).upload(_photo, const PortfolioUpload());
 
     expect(result.isOk, isTrue);
     expect(backend.calls, isEmpty);

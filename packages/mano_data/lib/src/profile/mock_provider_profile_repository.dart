@@ -122,10 +122,6 @@ final class MockProviderProfileRepository
   }
 
   @override
-  Future<ReferralProgram> referral() async => const ReferralProgram(
-    code: 'ANDRES-M4N0',
-    invited: 2,
-    verified: 1,
-    coinsPerColleague: 10,
-  );
+  Future<ReferralProgram> referral() async =>
+      const ReferralProgram(code: 'ANDRES-M4N0', invited: 2, verified: 1);
 }

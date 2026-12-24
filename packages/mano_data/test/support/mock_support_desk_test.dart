@@ -7,7 +7,7 @@ void main() {
   const draft = SupportTicketDraft(
     kind: SupportTicketKind.reclamo,
     subject: 'Cobro doble',
-    description: 'Me descontaron dos veces los coins del mismo lead.',
+    description: 'Me cobraron dos veces el mismo servicio.',
   );
 
   test('files a ticket with a radicado and FILED status', () async {

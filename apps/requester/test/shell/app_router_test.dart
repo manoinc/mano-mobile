@@ -8,8 +8,6 @@ import 'package:mano_requester/features/chat/chat_screen.dart';
 import 'package:mano_requester/features/explore/search_screen.dart';
 import 'package:mano_requester/features/explore/service_detail_screen.dart';
 import 'package:mano_requester/features/offers/offers_screen.dart';
-import 'package:mano_requester/features/projects/project_detail_screen.dart';
-import 'package:mano_requester/features/projects/publish/publish_project_screen.dart';
 import 'package:mano_requester/screens/home_tab_screen.dart';
 import 'package:mano_requester/shell/app_router.dart';
 import 'package:mano_requester/shell/nav_shell.dart';
@@ -22,13 +20,9 @@ import '../support/fake_session_repository.dart';
 /// doorway around it -- who gets to see this router is [ManoRoot]'s
 /// decision, made before it is ever mounted; these tests are only about the
 /// shape of the router itself.
-Future<ProviderContainer> _pump(
-  WidgetTester tester, {
-  bool projects = false,
-}) async {
+Future<ProviderContainer> _pump(WidgetTester tester) async {
   final container = ProviderContainer.test(
     overrides: [
-      projectsEnabledProvider.overrideWithValue(projects),
       sessionRepositoryProvider.overrideWithValue(FakeSessionRepository()),
       offlineMarketplaceProvider.overrideWithValue(true),
     ],
@@ -156,21 +150,16 @@ void main() {
     expect(c.read(requesterRouterProvider).state.uri.path, '/inbox/conv-1');
   });
 
-  group('the projects switch', () {
-    test('off, publishing goes home and a project goes to the tab', () {
-      expect(projectsRedirect(false, '/publish'), '/home');
-      expect(projectsRedirect(false, '/projects/project/p1'), '/projects');
-      expect(projectsRedirect(false, '/home'), isNull);
-      expect(projectsRedirect(false, '/projects'), isNull);
-      expect(projectsRedirect(false, '/projects/job/j1'), isNull);
+  group('old links', () {
+    test('publishing goes home and a project goes to Actividad', () {
+      expect(legacyRedirect('/publish'), '/home');
+      expect(legacyRedirect('/projects/project/p1'), '/projects');
+      expect(legacyRedirect('/home'), isNull);
+      expect(legacyRedirect('/projects'), isNull);
+      expect(legacyRedirect('/projects/job/j1'), isNull);
     });
 
-    test('on, nothing is redirected', () {
-      expect(projectsRedirect(true, '/publish'), isNull);
-      expect(projectsRedirect(true, '/projects/project/p1'), isNull);
-    });
-
-    testWidgets('off, /publish and /publish?category= land on /home', (
+    testWidgets('/publish and /publish?category= land on /home', (
       tester,
     ) async {
       final c = await _pump(tester);
@@ -178,22 +167,12 @@ void main() {
       expect(_location(c), '/home');
       await go(tester, c, '/publish?category=plumbing');
       expect(_location(c), '/home');
-      expect(find.byType(PublishProjectScreen), findsNothing);
     });
 
-    testWidgets('off, a project lands on /projects', (tester) async {
+    testWidgets('a project lands on /projects', (tester) async {
       final c = await _pump(tester);
       await go(tester, c, '/projects/project/p1');
       expect(_location(c), '/projects');
-      expect(find.byType(ProjectDetailScreen), findsNothing);
-    });
-
-    testWidgets('on, both open their screen', (tester) async {
-      final c = await _pump(tester, projects: true);
-      await go(tester, c, '/publish');
-      expect(find.byType(PublishProjectScreen), findsOneWidget);
-      await go(tester, c, '/projects/project/p1');
-      expect(find.byType(ProjectDetailScreen), findsOneWidget);
     });
   });
 }

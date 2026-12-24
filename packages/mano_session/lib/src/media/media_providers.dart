@@ -12,7 +12,7 @@ final mediaPickerProvider = Provider<MediaPicker>(
   (ref) => ImagePickerMediaPicker(),
 );
 
-// Live for chat and avatar; project and portfolio photos stay mocked until the gateway has kinds.
+// Live for chat and avatar; portfolio photos stay mocked until the gateway has a kind.
 final mediaUploaderProvider = Provider<MediaUploader>((ref) {
   final mock = MockMediaUploader(library: ref.watch(mockMediaLibraryProvider));
   if (ref.watch(offlineMarketplaceProvider)) return mock;

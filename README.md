@@ -61,13 +61,13 @@ Detailed docs live in [`docs/`](docs/). This README is just the map.
 ## Testing
 
 ```bash
-cd packages/mano_domain  && dart test        #  67 — no Flutter binding needed
-cd packages/mano_data    && flutter test     #  53 — gateway adapters via MockClient, mocks
-cd packages/mano_session && flutter test     # 130 — fake repositories, no device
-cd packages/mano_ui      && flutter test     # 198 — widgets take strings & callbacks
-cd apps/requester        && flutter test     # 119
-cd apps/provider         && flutter test     #  87
-cd widgetbook            && flutter test     #  71 — every use case renders
+cd packages/mano_domain  && dart test        # 218 — no Flutter binding needed
+cd packages/mano_data    && flutter test     # 387 — gateway adapters via MockClient, mocks
+cd packages/mano_session && flutter test     # 404 — fake repositories, no device
+cd packages/mano_ui      && flutter test     # 426 — widgets take strings & callbacks
+cd apps/requester        && flutter test     # 254
+cd apps/provider         && flutter test     # 254
+cd widgetbook            && flutter test     # 187 — every use case renders
 cd apps/requester        && flutter test integration_test -d RFGL20WAR9E   # on the phone
 ```
 

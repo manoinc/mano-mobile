@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// How long the app waits for a coin purchase to land, and how often it looks.
+/// How long the app waits for a payment to settle, and how often it looks.
 final class BillingConfig {
   const BillingConfig({
     required this.pollInterval,

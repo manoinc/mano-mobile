@@ -6,7 +6,7 @@ import 'mano_primary_button.dart';
 /// A centered "nothing here yet" placeholder with one way forward.
 ///
 /// Takes an icon, a message and an optional CTA -- no knowledge of *why* the list is
-/// empty (no projects yet, a filter matched nothing, a search came back
+/// empty (no requests yet, a filter matched nothing, a search came back
 /// blank). The screen decides the wording; this widget only lays it out.
 class ManoEmptyState extends StatelessWidget {
   const ManoEmptyState({

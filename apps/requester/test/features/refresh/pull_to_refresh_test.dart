@@ -16,11 +16,7 @@ final class _Fetches {
   }
 
   // The real reads, counted.
-  List<Override> overrides({
-    required bool projects,
-    bool failJobsOnce = false,
-  }) => [
-    projectsEnabledProvider.overrideWithValue(projects),
+  List<Override> overrides({bool failJobsOnce = false}) => [
     myServiceRequestsProvider.overrideWith(
       (ref) => count(
         'requests',
@@ -35,16 +31,11 @@ final class _Fetches {
         return ref.watch(jobRepositoryProvider).mine();
       }),
     ),
-    myProjectsProvider.overrideWith(
-      (ref) =>
-          count('projects', () => ref.watch(projectRepositoryProvider).mine()),
-    ),
   ];
 }
 
 Future<_Fetches> _pumpActividad(
   WidgetTester tester, {
-  bool projects = true,
   bool failJobsOnce = false,
 }) async {
   final fetches = _Fetches();
@@ -52,10 +43,7 @@ Future<_Fetches> _pumpActividad(
     tester,
     '/projects',
     session: FakeSessionRepository(onRestore: () async => Ok(fakeSession())),
-    overrides: fetches.overrides(
-      projects: projects,
-      failJobsOnce: failJobsOnce,
-    ),
+    overrides: fetches.overrides(failJobsOnce: failJobsOnce),
   );
   return fetches;
 }
@@ -70,46 +58,27 @@ Future<void> _pull(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('pulling Actividad refetches requests, jobs and projects', (
-    tester,
-  ) async {
+  testWidgets('pulling Actividad refetches requests and jobs', (tester) async {
     final fetches = await _pumpActividad(tester);
     final before = Map.of(fetches.counts);
 
     await _pull(tester);
 
-    for (final read in ['requests', 'jobs', 'projects']) {
+    for (final read in ['requests', 'jobs']) {
       expect(fetches.counts[read], before[read]! + 1, reason: read);
     }
   });
 
-  testWidgets('pulling Actividad with projects off never reads projects', (
+  testWidgets('retrying a failed Actividad refetches requests and jobs', (
     tester,
   ) async {
-    final fetches = await _pumpActividad(tester, projects: false);
-    final before = Map.of(fetches.counts);
-
-    await _pull(tester);
-
-    expect(fetches.counts['projects'] ?? 0, 0);
-    expect(fetches.counts['requests'], before['requests']! + 1);
-    expect(fetches.counts['jobs'], before['jobs']! + 1);
-  });
-
-  testWidgets('retrying a failed Actividad with projects off never reads '
-      'projects', (tester) async {
-    final fetches = await _pumpActividad(
-      tester,
-      projects: false,
-      failJobsOnce: true,
-    );
+    final fetches = await _pumpActividad(tester, failJobsOnce: true);
     expect(find.text('Reintentar'), findsOneWidget);
     final before = Map.of(fetches.counts);
 
     await tester.tap(find.text('Reintentar'));
     await tester.pumpAndSettle();
 
-    expect(fetches.counts['projects'] ?? 0, 0);
     expect(fetches.counts['requests'], before['requests']! + 1);
     expect(fetches.counts['jobs'], before['jobs']! + 1);
   });

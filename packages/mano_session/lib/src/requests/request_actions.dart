@@ -8,7 +8,6 @@ final class RequestActions extends Notifier<void> {
   @override
   void build() {}
 
-  /// Free: only project leads cost coins.
   Future<Result<ServiceRequest, DataFailure>> accept(String id) =>
       _refreshOnOk(ref.read(serviceRequestRepositoryProvider).accept(id));
 

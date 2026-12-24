@@ -53,13 +53,12 @@ final class ProviderStats {
       rate == null ? null : (rate * 100).round();
 }
 
-/// The code to share, who joined with it, and what each verified colleague earns.
+/// The code to share and who joined with it.
 final class ReferralProgram {
   const ReferralProgram({
     required this.code,
     this.invited = 0,
     this.verified = 0,
-    this.coinsPerColleague,
   });
 
   final String code;
@@ -69,7 +68,4 @@ final class ReferralProgram {
 
   /// Of those, the ones whose identity is verified (`verifiedReferralsCount`).
   final int verified;
-
-  /// Coins per verified colleague (`referralReward`); null where no reward runs.
-  final int? coinsPerColleague;
 }

@@ -2,32 +2,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mano_domain/mano_domain.dart';
 
 import '../marketplace_providers.dart';
-import '../projects/project_providers.dart';
-import '../projects/projects_enabled_provider.dart';
 
 // Shared by both apps: the requester's Actividad tab and the provider's agenda and requests.
 
-/// The requester's Actividad in one bucket: requests, jobs and projects, newest first.
+/// The requester's Actividad in one bucket: requests and jobs, newest first.
 final activityProvider =
     FutureProvider.family<List<ActivityItem>, ActivityBucket>((
       ref,
       bucket,
     ) async {
-      // Off, projects are never read: the backend no longer serves them.
-      final projectsOn = ref.watch(projectsEnabledProvider);
-      final (requests, jobs, projects) = await (
+      final (requests, jobs) = await (
         ref.watch(myServiceRequestsProvider.future),
         ref.watch(myJobsProvider.future),
-        projectsOn
-            ? ref.watch(myProjectsProvider.future)
-            : Future.value(const <Project>[]),
       ).wait;
-      return activityIn(
-        bucket,
-        requests: requests,
-        jobs: jobs,
-        projects: projects,
-      );
+      return activityIn(bucket, requests: requests, jobs: jobs);
     });
 
 final jobProvider = FutureProvider.family<Job?, String>(
