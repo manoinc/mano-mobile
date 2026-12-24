@@ -38,8 +38,6 @@ class _QuestionStepState extends ConsumerState<QuestionStep> {
     ProviderOnboardingStep.name => _s.displayName,
     ProviderOnboardingStep.phone => _s.phone,
     ProviderOnboardingStep.zone => _s.workZone,
-    ProviderOnboardingStep.experience => _s.experience,
-    ProviderOnboardingStep.bio => _s.bio,
     _ => '',
   };
 
@@ -70,7 +68,6 @@ class _QuestionStepState extends ConsumerState<QuestionStep> {
       onPrimary: s.stepComplete ? _next : null,
       // The account exists by the name step, so the way back starts after it.
       onBack: s.step == ProviderOnboardingStep.name ? null : _notifier.back,
-      onSkip: s.step == ProviderOnboardingStep.bio ? _notifier.skip : null,
       child: switch (s.step) {
         ProviderOnboardingStep.name => ManoTextField(
           label: 'Nombre completo',
@@ -102,7 +99,7 @@ class _QuestionStepState extends ConsumerState<QuestionStep> {
           onChanged: _notifier.editPhone,
           onSubmitted: (_) => _next(),
         ),
-        ProviderOnboardingStep.zone => ManoTextField(
+        _ => ManoTextField(
           label: 'Zona de cobertura',
           controller: _controller,
           focusNode: _focus,
@@ -115,31 +112,6 @@ class _QuestionStepState extends ConsumerState<QuestionStep> {
           onChanged: _notifier.editWorkZone,
           onSubmitted: (_) => _next(),
         ),
-        ProviderOnboardingStep.services => _ServiceChoices(
-          selected: s.categories,
-          onToggle: _notifier.toggleCategory,
-        ),
-        ProviderOnboardingStep.experience => ManoTextField(
-          label: 'Años de experiencia',
-          controller: _controller,
-          focusNode: _focus,
-          keyboardType: TextInputType.number,
-          textInputAction: TextInputAction.done,
-          errorText: _problem(validateExperience, experienceProblemCopy),
-          onChanged: _notifier.editExperience,
-          onSubmitted: (_) => _next(),
-        ),
-        _ => ManoTextField(
-          label: 'Descripción',
-          controller: _controller,
-          focusNode: _focus,
-          minLines: 3,
-          maxLines: 5,
-          textCapitalization: TextCapitalization.sentences,
-          // Live, because the action is already open for an empty bio.
-          errorText: validateBio(s.bio) == null ? null : bioProblemCopy,
-          onChanged: _notifier.editBio,
-        ),
       },
     );
   }
@@ -148,38 +120,11 @@ class _QuestionStepState extends ConsumerState<QuestionStep> {
 String _title(ProviderOnboardingStep step) => switch (step) {
   ProviderOnboardingStep.name => '¿Cuál es tu nombre?',
   ProviderOnboardingStep.phone => '¿Cuál es tu celular?',
-  ProviderOnboardingStep.zone => '¿En qué zona trabajas?',
-  ProviderOnboardingStep.services => '¿Qué servicios ofreces?',
-  ProviderOnboardingStep.experience => '¿Cuántos años de experiencia tienes?',
-  _ => 'Cuéntales algo sobre ti',
+  _ => '¿En qué zona trabajas?',
 };
 
-String? _subtitle(ProviderOnboardingStep step) => switch (step) {
+String _subtitle(ProviderOnboardingStep step) => switch (step) {
   ProviderOnboardingStep.name => 'Así te verán los clientes.',
   ProviderOnboardingStep.phone => 'Te avisaremos cuando tengas una solicitud.',
-  ProviderOnboardingStep.zone => 'Por ejemplo, Chapinero.',
-  ProviderOnboardingStep.services => 'Elige uno o más.',
-  ProviderOnboardingStep.experience => 'Si apenas empiezas, escribe 0.',
-  _ => 'Opcional. Una o dos frases bastan.',
+  _ => 'Por ejemplo, Chapinero.',
 };
-
-class _ServiceChoices extends StatelessWidget {
-  const _ServiceChoices({required this.selected, required this.onToggle});
-
-  final List<String> selected;
-  final ValueChanged<String> onToggle;
-
-  @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: ManoSpacing.sm,
-    runSpacing: ManoSpacing.sm,
-    children: [
-      for (final category in ServiceCategories.all)
-        ManoChoiceChip(
-          label: category.label,
-          selected: selected.contains(category.id),
-          onTap: () => onToggle(category.id),
-        ),
-    ],
-  );
-}

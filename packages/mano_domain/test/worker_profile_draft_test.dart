@@ -1,39 +1,17 @@
 import 'package:mano_domain/mano_domain.dart';
 import 'package:test/test.dart';
 
-void main() {
-  const base = WorkerProfileDraft(
-    displayName: 'Ana',
-    phone: '3001234567',
-    workZone: 'Chapinero',
-  );
-
-  test('services, experience and bio default to empty', () {
-    expect(base.categories, isEmpty);
-    expect(base.yearsExperience, 0);
-    expect(base.bio, isEmpty);
-  });
-
-  test('equality covers the new fields', () {
-    const same = WorkerProfileDraft(
+WorkerProfileDraft _draft({String workZone = 'Chapinero'}) =>
+    WorkerProfileDraft(
       displayName: 'Ana',
       phone: '3001234567',
-      workZone: 'Chapinero',
-      categories: [ServiceCategories.plumbing],
-      yearsExperience: 3,
-      bio: 'Hola',
+      workZone: workZone,
     );
-    expect(same, isNot(base));
-    expect(
-      same,
-      const WorkerProfileDraft(
-        displayName: 'Ana',
-        phone: '3001234567',
-        workZone: 'Chapinero',
-        categories: [ServiceCategories.plumbing],
-        yearsExperience: 3,
-        bio: 'Hola',
-      ),
-    );
+
+void main() {
+  test('two drafts with the same answers are equal', () {
+    expect(_draft(), _draft());
+    expect(_draft().hashCode, _draft().hashCode);
+    expect(_draft(workZone: 'Usaquén'), isNot(_draft()));
   });
 }

@@ -94,11 +94,10 @@ void main() {
     expect(c.read(jobRepositoryProvider), isA<GatewayJobRepository>());
   });
 
-  test('stubbed backend ports default to mock adapters', () {
-    final c = _container();
+  test('a professional\'s application goes to the gateway', () {
     expect(
-      c.read(providerOnboardingRepositoryProvider),
-      isA<MockProviderOnboardingRepository>(),
+      _container().read(providerOnboardingRepositoryProvider),
+      isA<GatewayProviderOnboardingRepository>(),
     );
   });
 
@@ -137,6 +136,10 @@ void main() {
       isA<MockConversationRepository>(),
     );
     expect(c.read(chatRepositoryProvider), isA<MockChatRepository>());
+    expect(
+      c.read(providerOnboardingRepositoryProvider),
+      isA<MockProviderOnboardingRepository>(),
+    );
   });
 
   test('a mock keeps its state for the life of the container', () {

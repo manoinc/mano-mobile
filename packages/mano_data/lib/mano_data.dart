@@ -70,6 +70,7 @@ export 'src/projects/mock_project_board.dart';
 export 'src/projects/mock_project_repository.dart';
 export 'src/messaging/mock_chat_repository.dart';
 export 'src/messaging/mock_conversation_repository.dart';
+export 'src/onboarding/gateway_provider_onboarding_repository.dart';
 export 'src/onboarding/mock_provider_onboarding_repository.dart';
 export 'src/payments/gateway_job_payment_repository.dart';
 export 'src/payments/mock_job_payment_repository.dart';

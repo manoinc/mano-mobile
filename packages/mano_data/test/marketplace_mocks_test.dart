@@ -408,45 +408,25 @@ void main() {
   });
 
   group('MockProviderOnboardingRepository', () {
-    test(
-      'starts unsubmitted and becomes pending after a complete submit',
-      () async {
-        final onboarding = MockProviderOnboardingRepository();
-        expect(await onboarding.status(), VerificationStatus.notSubmitted);
-        final result = await onboarding.submit(
-          const WorkerProfileDraft(
-            displayName: 'Andrés',
-            phone: '3001234567',
-            workZone: 'Chapinero',
-            documentPaths: ['/tmp/cedula.jpg'],
-          ),
-        );
-        expect(result.valueOrNull, VerificationStatus.pending);
-        expect(await onboarding.status(), VerificationStatus.pending);
-      },
-    );
-
-    test(
-      'documents are optional; the identity check covers the cédula',
-      () async {
-        final onboarding = MockProviderOnboardingRepository();
-        final result = await onboarding.submit(
-          const WorkerProfileDraft(
-            displayName: 'Andrés',
-            phone: '300',
-            workZone: 'Chapinero',
-          ),
-        );
-        expect(result.valueOrNull, VerificationStatus.pending);
-      },
-    );
-
-    test('a submit without a name is rejected', () async {
+    test('takes a named profile and refuses a nameless one', () async {
       final onboarding = MockProviderOnboardingRepository();
-      final result = await onboarding.submit(
-        const WorkerProfileDraft(displayName: ' ', phone: '300', workZone: 'x'),
+      const draft = WorkerProfileDraft(
+        displayName: 'Andrés',
+        phone: '3001234567',
+        workZone: 'Chapinero',
       );
-      expect(result.failureOrNull, isA<DataRejected>());
+
+      expect((await onboarding.submit(draft)).isOk, isTrue);
+      expect(
+        (await onboarding.submit(
+          const WorkerProfileDraft(
+            displayName: ' ',
+            phone: '300',
+            workZone: 'x',
+          ),
+        )).failureOrNull,
+        isA<DataRejected>(),
+      );
     });
   });
 }

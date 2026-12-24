@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mano_domain/mano_domain.dart';
 
 import '../marketplace_providers.dart';
+import '../profile/profile_providers.dart';
 import '../referrals/referral_invite.dart';
 import '../session_notifier.dart';
 import 'provider_profile_validation.dart';
@@ -19,22 +20,8 @@ enum ProviderOnboardingStep {
   name,
   phone,
   zone,
-  services,
-  experience,
-  bio,
-  documents,
   review,
   pending,
-}
-
-/// Supporting papers; the cédula goes through the identity check instead.
-enum ProviderDocument {
-  certificates('certificates', required: false);
-
-  const ProviderDocument(this.slug, {required this.required});
-
-  final String slug;
-  final bool required;
 }
 
 sealed class ProviderOnboardingStatus {
@@ -68,10 +55,6 @@ const _questions = [
   ProviderOnboardingStep.name,
   ProviderOnboardingStep.phone,
   ProviderOnboardingStep.zone,
-  ProviderOnboardingStep.services,
-  ProviderOnboardingStep.experience,
-  ProviderOnboardingStep.bio,
-  ProviderOnboardingStep.documents,
 ];
 
 final class ProviderOnboardingState {
@@ -84,10 +67,6 @@ final class ProviderOnboardingState {
     this.phone = '',
     this.phoneVerified = false,
     this.workZone = '',
-    this.categories = const [],
-    this.experience = '',
-    this.bio = '',
-    this.attached = const {},
     this.showProblems = false,
     this.status = const ProviderOnboardingIdle(),
   });
@@ -107,14 +86,6 @@ final class ProviderOnboardingState {
   /// The account came in by phone, so its number needs no asking.
   final bool phoneVerified;
   final String workZone;
-  final List<String> categories;
-
-  /// Years as typed; parsed only when the draft is built.
-  final String experience;
-  final String bio;
-
-  /// Attached documents and their (placeholder) local paths.
-  final Map<ProviderDocument, String> attached;
 
   /// Errors appear on the first refused Continuar, not on the first keystroke.
   final bool showProblems;
@@ -141,10 +112,6 @@ final class ProviderOnboardingState {
     ProviderOnboardingStep.name => validateDisplayName(displayName) == null,
     ProviderOnboardingStep.phone => validatePhone(phone) == null,
     ProviderOnboardingStep.zone => validateWorkZone(workZone) == null,
-    ProviderOnboardingStep.services => validateServices(categories) == null,
-    ProviderOnboardingStep.experience => validateExperience(experience) == null,
-    ProviderOnboardingStep.bio => validateBio(bio) == null,
-    ProviderOnboardingStep.documents => documentsComplete,
     _ => true,
   };
 
@@ -154,18 +121,10 @@ final class ProviderOnboardingState {
     return i < 0 ? 0 : (i + 1) / _questions.length;
   }
 
-  bool get documentsComplete => ProviderDocument.values
-      .where((d) => d.required)
-      .every(attached.containsKey);
-
   WorkerProfileDraft get draft => WorkerProfileDraft(
     displayName: displayName.trim(),
     phone: normalizePhone(phone) ?? phone.trim(),
     workZone: workZone.trim(),
-    categories: categories,
-    yearsExperience: int.tryParse(experience.trim()) ?? 0,
-    bio: bio.trim(),
-    documentPaths: [for (final d in ProviderDocument.values) ?attached[d]],
   );
 
   ProviderOnboardingState copyWith({
@@ -177,10 +136,6 @@ final class ProviderOnboardingState {
     String? phone,
     bool? phoneVerified,
     String? workZone,
-    List<String>? categories,
-    String? experience,
-    String? bio,
-    Map<ProviderDocument, String>? attached,
     bool? showProblems,
     ProviderOnboardingStatus? status,
   }) => ProviderOnboardingState(
@@ -192,10 +147,6 @@ final class ProviderOnboardingState {
     phone: phone ?? this.phone,
     phoneVerified: phoneVerified ?? this.phoneVerified,
     workZone: workZone ?? this.workZone,
-    categories: categories ?? this.categories,
-    experience: experience ?? this.experience,
-    bio: bio ?? this.bio,
-    attached: attached ?? this.attached,
     showProblems: showProblems ?? this.showProblems,
     status: status ?? this.status,
   );
@@ -306,22 +257,6 @@ final class ProviderOnboardingNotifier
 
   void editWorkZone(String value) => state = state.copyWith(workZone: value);
 
-  void toggleCategory(String id) {
-    final chosen = [...state.categories];
-    if (!chosen.remove(id)) chosen.add(id);
-    state = state.copyWith(categories: chosen);
-  }
-
-  void editExperience(String value) =>
-      state = state.copyWith(experience: value);
-
-  void editBio(String value) => state = state.copyWith(bio: value);
-
-  // No picker yet, so a fixed placeholder stands in for the chosen file.
-  void attach(ProviderDocument document) => state = state.copyWith(
-    attached: {...state.attached, document: 'placeholder://${document.slug}'},
-  );
-
   /// Advances if the current question is answered; otherwise shows why not.
   void next() {
     // The password step leaves through createAccount.
@@ -339,13 +274,6 @@ final class ProviderOnboardingNotifier
     if (state.step == ProviderOnboardingStep.identity) {
       _goTo(ProviderOnboardingStep.name);
     }
-  }
-
-  /// Passes over the optional bio without answering it.
-  void skip() {
-    if (state.step != ProviderOnboardingStep.bio) return;
-    state = state.copyWith(bio: '');
-    next();
   }
 
   void back() {
@@ -384,6 +312,7 @@ final class ProviderOnboardingNotifier
     if (!ref.mounted) return;
     // The profile exists now, so a colleague's code can be recorded; it never holds the step up.
     if (result.isOk) {
+      ref.invalidate(providerProfileProvider);
       unawaited(ref.read(referralInviteProvider.notifier).redeem());
     }
     state = switch (result) {

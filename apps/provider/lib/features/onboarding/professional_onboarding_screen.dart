@@ -6,7 +6,6 @@ import 'package:mano_ui/mano_ui.dart';
 import '../identity/identity_flow_view.dart';
 import 'intro/intro_screen.dart';
 import 'steps/account_step.dart';
-import 'steps/documents_step.dart';
 import 'steps/pending_step.dart';
 import 'steps/question_step.dart';
 import 'steps/review_step.dart';
@@ -67,15 +66,8 @@ class ProfessionalOnboardingScreen extends ConsumerWidget {
           ),
           ProviderOnboardingStep.name ||
           ProviderOnboardingStep.phone ||
-          ProviderOnboardingStep.zone ||
-          ProviderOnboardingStep.services ||
-          ProviderOnboardingStep.experience ||
-          ProviderOnboardingStep.bio => QuestionStep(
+          ProviderOnboardingStep.zone => QuestionStep(
             key: ValueKey(step),
-            state: state,
-          ),
-          ProviderOnboardingStep.documents => DocumentsStep(
-            key: const ValueKey('documents'),
             state: state,
           ),
           ProviderOnboardingStep.review => ReviewStep(
