@@ -34,7 +34,7 @@ class ProviderReviewsPreview extends StatelessWidget {
         Text('Reseñas', style: Theme.of(context).textTheme.titleLarge),
         for (final review in reviews.items.take(_shown)) ...[
           const SizedBox(height: ManoSpacing.lg),
-          reviewTile(review),
+          ReviewTile(review),
         ],
         if (reviews.hasMore || reviews.items.length > _shown) ...[
           const SizedBox(height: ManoSpacing.lg),

@@ -71,6 +71,24 @@ WidgetbookCategory overlays() => WidgetbookCategory(
         ),
       ),
     }),
+    component('ManoReportSheet', {
+      'Default': (context) =>
+          const Align(alignment: Alignment.bottomCenter, child: _Report()),
+      'Sending': (context) => const Align(
+        alignment: Alignment.bottomCenter,
+        child: _Report(busy: true),
+      ),
+      'Failed': (context) => const Align(
+        alignment: Alignment.bottomCenter,
+        child: _Report(
+          error: 'No pudimos enviar tu reporte. Intenta de nuevo.',
+        ),
+      ),
+      'Thanks': (context) => const Align(
+        alignment: Alignment.bottomCenter,
+        child: _Report(done: true),
+      ),
+    }),
     component('ManoCredentialsSheet', {
       'Inline': (context) => const Align(alignment: Alignment.bottomCenter, child: _Credentials()),
       'Open with showManoSheet': (context) => _Launcher(
@@ -204,6 +222,30 @@ class _RatingDemoState extends State<_RatingDemo> {
       _stars = 0;
       _done = false;
     }),
+  );
+}
+
+class _Report extends StatelessWidget {
+  const _Report({this.busy = false, this.done = false, this.error});
+
+  final bool busy;
+  final bool done;
+  final String? error;
+
+  @override
+  Widget build(BuildContext context) => ManoReportSheet(
+    title: 'Reportar a Ana Gómez',
+    reasons: const [
+      'Acoso o insultos',
+      'Contenido inapropiado',
+      'Posible estafa',
+      'Otro motivo',
+    ],
+    onSubmit: (_, _) {},
+    onClose: noop,
+    busy: busy,
+    done: done,
+    error: error,
   );
 }
 

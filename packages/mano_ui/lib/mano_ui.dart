@@ -102,6 +102,7 @@ export 'src/widgets/mano_rating_summary.dart';
 export 'src/widgets/mano_referral_card.dart';
 export 'src/widgets/mano_request_card.dart';
 export 'src/widgets/mano_resend_timer.dart';
+export 'src/widgets/mano_report_sheet.dart';
 export 'src/widgets/mano_review_tile.dart';
 export 'src/widgets/mano_search_field.dart';
 export 'src/widgets/mano_search_pill.dart';

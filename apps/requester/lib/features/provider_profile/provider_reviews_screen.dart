@@ -56,7 +56,7 @@ class _List extends StatelessWidget {
     itemCount: feed.items.length + (feed.hasMore ? 1 : 0),
     separatorBuilder: (_, _) => const Divider(height: ManoSpacing.xl),
     itemBuilder: (context, i) {
-      if (i < feed.items.length) return reviewTile(feed.items[i]);
+      if (i < feed.items.length) return ReviewTile(feed.items[i]);
       return Column(
         children: [
           if (feed.loadMoreFailed)

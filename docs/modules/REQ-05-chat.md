@@ -9,7 +9,7 @@
 
 `ChatScreen` is made of:
 
-- **App bar.** `ManoChatHeader` (avatar with the online dot, name, clay verified badge). It reads `conversationsProvider` and stays blank until that list resolves.
+- **App bar.** `ManoChatHeader` (avatar with the online dot, name, clay verified badge). It reads `conversationsProvider` and stays blank until that list resolves. A flag beside it reports the conversation ([Reporting](../develop/reporting.md)).
 - **Thread.** `ManoChatThread` from `mano_ui`; the screen only maps each `ChatThreadItem` to a `ManoChatEntry` (`sent`, `pending` or `failed`). See [PROV-06](PROV-06-chat.md#shared-widgets) for the widget's behaviour: reversed list, day separators, "Enviando…", tap-to-retry.
 - **Composer.** `ManoMessageComposer` sits at the bottom of a `Column` inside `SafeArea(top: false)`. The Scaffold resizes for the keyboard, so the composer stays above it.
 - **Leaving.** A `PopScope` invalidates `conversationsProvider` on pop, so Bandeja shows the latest snippet.

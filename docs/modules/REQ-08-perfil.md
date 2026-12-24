@@ -95,7 +95,7 @@ push lands), Idioma fixed to Español (disabled), "Términos y condiciones" and
 |---|---|---|
 | `ClientProfileRepository` | `MockClientProfileRepository` | `account/client_profile_providers.dart` |
 | `AddressBook` | `StoredAddressBook` over `SavedAddressStore` (secure storage) | `account/address_book_providers.dart` |
-| `SupportDesk` | `MockSupportDesk` | `support/support_desk_providers.dart` |
+| `SupportDesk` | `GatewaySupportDesk` (live) | `support/support_desk_provider.dart` |
 | `JobRepository` | REQ-04's | `account/order_history_provider.dart` |
 | `MediaUploader` (avatar) | `GatewayMediaUploader` (live) | `media/` |
 

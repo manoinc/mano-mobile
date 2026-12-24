@@ -108,6 +108,7 @@ export 'src/services/offer_editor_notifier.dart';
 export 'src/session_notifier.dart';
 export 'src/session_providers.dart';
 export 'src/session_state.dart';
+export 'src/support/content_report.dart';
 export 'src/support/support_copy.dart';
 export 'src/support/support_desk_provider.dart';
 export 'src/verification/identity_flow.dart';

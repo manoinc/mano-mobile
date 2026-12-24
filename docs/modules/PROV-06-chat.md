@@ -18,7 +18,7 @@ The provider's Bandeja and chat behave exactly like the requester's ([REQ-05](RE
 - Chats start from the agenda job's "Escribir" (`conversationActionsProvider.open(jobId:)`), see [PROV-05](PROV-05-agenda.md).
 
 **Chat**
-- App bar: `ManoChatHeader` (avatar with the online dot, name, verified badge), read from `conversationsProvider`.
+- App bar: `ManoChatHeader` (avatar with the online dot, name, verified badge), read from `conversationsProvider`. A flag beside it reports the conversation ([Reporting](../develop/reporting.md)).
 - Thread: `ManoChatThread`, with each `ChatThreadItem` mapped to a `ManoChatEntry`:
   - `ConfirmedChatItem` → `sent`, id = message id, `mine` = `fromMe`.
   - `OutgoingChatItem` → `pending` or `failed`, id = `localId`, `mine: true`.

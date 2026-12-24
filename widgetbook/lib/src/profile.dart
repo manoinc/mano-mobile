@@ -88,6 +88,16 @@ WidgetbookCategory profile() => WidgetbookCategory(
           text: 'Llegó a la hora y dejó todo impecable. Lo recomiendo.',
         ),
       ),
+      'Can be reported': (context) => _padded(
+        const ManoReviewTile(
+          name: 'Laura Pérez',
+          photoUrl: samplePhoto,
+          stars: 1,
+          dateLabel: '12 oct',
+          text: 'No llegó.',
+          onReport: noop,
+        ),
+      ),
     }),
     component('ManoReferralCard', {
       'Default': (context) => _padded(

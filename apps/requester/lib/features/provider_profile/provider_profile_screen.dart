@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mano_session/mano_session.dart';
 import 'package:mano_ui/mano_ui.dart';
 
+import '../profile/report_sheet.dart';
 import 'provider_about.dart';
 import 'provider_profile_header.dart';
 import 'provider_profile_skeleton.dart';
@@ -20,7 +21,21 @@ class ProviderProfileScreen extends ConsumerWidget {
     final view = ref.watch(providerProfileViewProvider(providerId));
 
     return Scaffold(
-      appBar: AppBar(),
+      appBar: AppBar(
+        actions: [
+          if (view.value case final loaded?)
+            IconButton(
+              icon: const Icon(Icons.flag_outlined),
+              tooltip: 'Reportar',
+              onPressed: () => showReportSheet(
+                context,
+                ref,
+                title: 'Reportar este perfil',
+                target: ReportTarget.profile(loaded.profile.party),
+              ),
+            ),
+        ],
+      ),
       body: AnimatedSwitcher(
         duration: ManoMotion.normal,
         switchInCurve: ManoMotion.entrance,

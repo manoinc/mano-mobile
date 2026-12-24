@@ -38,6 +38,9 @@ minimal:
    to sign in; otherwise `conversationActionsProvider.open(withWorkerId:)` and
    the chat opens.
 
+The app bar's flag reports the profile, and each review has its own
+([Reporting](../develop/reporting.md)).
+
 States: a stone skeleton while loading, "No encontramos a este profesional"
 when the directory has no such id, and "No pudimos cargar el perfil" with
 Reintentar on any other failure.
