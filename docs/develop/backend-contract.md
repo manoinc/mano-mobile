@@ -30,7 +30,7 @@ For a phone to reach it, run the gateway with `BIND_ADDR=0.0.0.0:8082` and set
 | `ProviderDirectory` | none: there is no `workerProfile(id)` | missing | `MockProviderDirectory` |
 | `ProviderOnboardingRepository` | `updateWorkerProfile`, `submitVerificationRequest` | `updateWorkerProfile` **live** (D2 mano-profiles); D10 verification still a stub | `MockProviderOnboardingRepository` |
 | `ClientProfileRepository` | `viewer { clientProfile }`, `updateClientProfile(displayName, photoMediaId, phone, email)` | **live** (D2 mano-profiles over gRPC) | `GatewayClientProfileRepository` (offline: `MockClientProfileRepository`). See [Profiles](profiles.md) |
-| `AddressBook` | none | missing | `MockAddressBook` |
+| `AddressBook` | none | missing | `StoredAddressBook`: kept on the device, one book per account |
 | `WalletRepository` (provider) | `myCoinWallet`, `myCoinMovements`, `coinPacks`, `buyCoinPack`, `checkoutTerms`, `pseBanks`, `leadPrices` | **live** (D6 mano-billing over gRPC); Nequi and PSE. Accepting a service request is free | `GatewayWalletRepository` (offline: `MockWalletRepository`). See [Billing](billing.md) |
 | none | `myPaymentMethods`, `addPaymentMethod`, … | stub (no saved-method vault in billing) | none: no screen offers saved methods |
 | `SupportDesk` (both apps) | `createSupportTicket(subject, description)` → `ticketNumber` | stub (D11) | `MockSupportDesk` |

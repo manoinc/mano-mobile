@@ -2,8 +2,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mano_data/mano_data.dart';
 import 'package:mano_domain/mano_domain.dart';
 
-// Mock: the gateway has no saved-addresses operations yet.
-final addressBookProvider = Provider<AddressBook>((ref) => MockAddressBook());
+import '../offline_marketplace_provider.dart';
+import '../session_notifier.dart';
+
+/// Where this person's addresses are kept on the device.
+final savedAddressStoreProvider = Provider<SavedAddressStore>((ref) {
+  final owner = ref.watch(currentUserProvider.select((user) => user?.subject));
+  return ref.watch(offlineMarketplaceProvider)
+      ? InMemorySavedAddressStore()
+      : SecureSavedAddressStore(owner: owner);
+});
+
+final addressBookProvider = Provider<AddressBook>(
+  (ref) => StoredAddressBook(ref.watch(savedAddressStoreProvider)),
+);
 
 final savedAddressesProvider = FutureProvider<List<SavedAddress>>(
   (ref) => ref.watch(addressBookProvider).list(),

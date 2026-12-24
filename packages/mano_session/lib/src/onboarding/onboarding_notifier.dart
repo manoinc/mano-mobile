@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mano_domain/mano_domain.dart';
 
+import '../account/address_book_providers.dart';
 import '../session_notifier.dart';
 import 'onboarding_flow.dart';
 import 'registration_providers.dart';
@@ -178,6 +179,7 @@ final class OnboardingFlowNotifier extends Notifier<OnboardingFlow> {
       final result = ref.read(hasAccountProvider)
           ? await _registration.submit(flow.draft)
           : const Ok<void, RegistrationFailure>(null);
+      if (result.isOk) await _saveAddress(flow.draft.address);
 
       // The screen may have moved on while this was in flight.
       if (state case final OnboardingRegistration current) {
@@ -188,6 +190,17 @@ final class OnboardingFlowNotifier extends Notifier<OnboardingFlow> {
             state = current.copyWith(status: RegistrationFailed(failure));
         }
       }
+    }
+  }
+
+  /// A failed save only means typing the address again; it never holds up the sign-up.
+  Future<void> _saveAddress(String line) async {
+    try {
+      await ref
+          .read(addressBookActionsProvider.notifier)
+          .add(SavedAddress(label: 'Casa', line: line));
+    } on Object {
+      return;
     }
   }
 

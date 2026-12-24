@@ -281,9 +281,9 @@ of Perfil in the provider app, for signed-in people only. It opens
 |---|---|
 | `mano_domain` | `AccountDeletion` port |
 | `mano_data` | `SupertokensAccountDeletion`: `POST {SUPERTOKENS_API_DOMAIN}/account/delete`, outside `/auth`, with `st-auth-mode: header` and the session's bearer token |
-| `mano_session` | `accountDeletionProvider`, `SessionManager.deleteAccount()` |
+| `mano_session` | `accountDeletionProvider`; `deleteAccountProvider` deletes, erases the saved addresses and signs out |
 
-A 200 signs this device out, which lands on the door like any sign-out. Any
+A 200 erases the account's saved addresses and signs this device out, which lands on the door like any sign-out. Any
 other answer keeps the session and the sheet offers another try. mano-auth
 deletes the sign-in user and its sessions; the records other services keep
 (jobs, chats, reviews) are theirs to erase or anonymise.

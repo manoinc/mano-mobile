@@ -21,6 +21,7 @@ export 'package:mano_data/mano_data.dart'
         AppearanceStore,
         InMemoryAppearanceStore,
         InMemoryPasswordlessAuth,
+        InMemorySavedAddressStore,
         InMemorySessionRepository,
         InMemorySocialAuth,
         ManoConfig,
@@ -38,6 +39,7 @@ export 'package:mano_domain/mano_domain.dart';
 
 export 'src/account/account_email.dart';
 export 'src/account/dark_mode.dart';
+export 'src/account/delete_account.dart';
 export 'src/account/address_book_providers.dart';
 export 'src/account/client_profile_providers.dart';
 export 'src/account/notification_preferences.dart';

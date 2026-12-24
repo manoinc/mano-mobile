@@ -39,7 +39,7 @@ class _DeleteAccountSheetState extends ConsumerState<_DeleteAccountSheet> {
       _busy = true;
       _error = null;
     });
-    final failure = await ref.read(sessionProvider.notifier).deleteAccount();
+    final failure = await ref.read(deleteAccountProvider)();
     if (!mounted) return;
     if (failure == null) return Navigator.pop(context);
     setState(() {

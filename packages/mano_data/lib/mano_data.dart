@@ -48,8 +48,9 @@ export 'src/verification/didit_launcher.dart';
 export 'src/verification/gateway_identity_verification.dart';
 
 // Mock implementations pending real gateway-backed adapters.
-export 'src/account/mock_address_book.dart';
 export 'src/account/mock_client_profile_repository.dart';
+export 'src/account/saved_address_store.dart';
+export 'src/account/stored_address_book.dart';
 export 'src/catalog/mock_catalog_repository.dart';
 export 'src/catalog/mock_offer_management.dart';
 export 'src/earnings/mock_earnings_repository.dart';

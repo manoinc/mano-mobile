@@ -56,6 +56,11 @@ sheet: Nombre, Dirección, Barrio, Ciudad (Bogotá by default) and Indicaciones.
 The first address becomes the default; removing the default promotes the next
 (`withOneDefaultAddress`).
 
+Addresses are kept on the device (`SavedAddressStore`), one book per account
+and one for guests, so they survive a restart but do not follow the person to
+another phone. The address typed at sign-up is saved as "Casa". Deleting the
+account erases its book.
+
 The Inicio pill shows `defaultAddressProvider` as "Casa · Calle 45 # 12-30"
 (or "Agrega tu dirección") and opens `/home/addresses`.
 
@@ -89,7 +94,7 @@ push lands), Idioma fixed to Español (disabled), "Términos y condiciones" and
 | Port | Adapter | State (`mano_session/lib/src/…`) |
 |---|---|---|
 | `ClientProfileRepository` | `MockClientProfileRepository` | `account/client_profile_providers.dart` |
-| `AddressBook` | `MockAddressBook` | `account/address_book_providers.dart` |
+| `AddressBook` | `StoredAddressBook` over `SavedAddressStore` (secure storage) | `account/address_book_providers.dart` |
 | `SupportDesk` | `MockSupportDesk` | `support/support_desk_providers.dart` |
 | `JobRepository` | REQ-04's | `account/order_history_provider.dart` |
 | `MediaUploader` (avatar) | `GatewayMediaUploader` (live) | `media/` |

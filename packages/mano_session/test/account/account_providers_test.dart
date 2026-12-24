@@ -6,6 +6,15 @@ import 'package:mano_session/mano_session.dart';
 const _casa = SavedAddress(label: 'Casa', line: 'Calle 45 # 12-30');
 const _trabajo = SavedAddress(label: 'Trabajo', line: 'Carrera 7 # 71-21');
 
+final class _Deleted implements AccountDeletion {
+  @override
+  Future<Result<void, AuthFailure>> deleteAccount() async => const Ok(null);
+}
+
+ProviderContainer _offline() => ProviderContainer.test(
+  overrides: [offlineMarketplaceProvider.overrideWithValue(true)],
+);
+
 void main() {
   group('clientProfileSeed', () {
     test('takes the registration name and the account email', () {
@@ -75,7 +84,7 @@ void main() {
 
   group('address book', () {
     test('actions refresh the list and the default', () async {
-      final container = ProviderContainer.test();
+      final container = _offline();
       final actions = container.read(addressBookActionsProvider.notifier);
       expect(await container.read(defaultAddressProvider.future), isNull);
 
@@ -101,9 +110,27 @@ void main() {
     });
 
     test('the book outlives the screens that read it', () async {
-      final container = ProviderContainer.test();
+      final container = _offline();
       final first = container.read(addressBookProvider);
       expect(container.read(addressBookProvider), same(first));
+    });
+
+    test('deleting the account erases its addresses', () async {
+      final store = InMemorySavedAddressStore([_casa]);
+      final container = ProviderContainer.test(
+        overrides: [
+          savedAddressStoreProvider.overrideWithValue(store),
+          sessionRepositoryProvider.overrideWithValue(
+            InMemorySessionRepository(),
+          ),
+          accountDeletionProvider.overrideWithValue(_Deleted()),
+        ],
+      );
+      await container.read(sessionProvider.future);
+
+      await container.read(deleteAccountProvider)();
+
+      expect(await store.read(), isEmpty);
     });
   });
 

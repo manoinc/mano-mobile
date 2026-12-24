@@ -2,7 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mano_data/mano_data.dart' show GatewayRegistrationRepository;
+import 'package:mano_data/mano_data.dart'
+    show GatewayRegistrationRepository, InMemorySavedAddressStore;
 import 'package:mano_session/mano_session.dart';
 
 /// The flow is exercised with a fake repository and nothing else: no widgets,
@@ -47,6 +48,7 @@ ProviderContainer containerWith([
     registrationRepositoryProvider.overrideWithValue(
       repository ?? _FakeRegistrationRepository(),
     ),
+    savedAddressStoreProvider.overrideWithValue(InMemorySavedAddressStore()),
   ],
 );
 
@@ -439,6 +441,18 @@ void main() {
     expect(fake.submitted?.address, 'Calle 12 #3-45');
     expect(fake.submitted?.wantsPromotions, isFalse);
     expect(fake.submitted?.wantsNotifications, isTrue);
+  });
+
+  test('the address typed at sign-up is saved as Casa', () async {
+    final container = containerWith();
+    await toNotifications(container);
+    await flowOf(container).submit();
+
+    final saved = await container.read(savedAddressesProvider.future);
+
+    expect(saved.single.label, 'Casa');
+    expect(saved.single.line, 'Calle 12 #3-45');
+    expect(saved.single.isDefault, isTrue);
   });
 
   test('a refused submit stays in the flow and says so', () async {

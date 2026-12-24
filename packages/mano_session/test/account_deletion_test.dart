@@ -32,6 +32,9 @@ void main() {
       overrides: [
         sessionRepositoryProvider.overrideWithValue(sessions),
         accountDeletionProvider.overrideWithValue(deletion),
+        savedAddressStoreProvider.overrideWithValue(
+          InMemorySavedAddressStore(),
+        ),
       ],
     );
     await container.read(sessionProvider.future);
@@ -42,9 +45,7 @@ void main() {
     final deletion = _Deletion(const Ok(null));
     final container = await signedIn(deletion);
 
-    final failure = await container
-        .read(sessionProvider.notifier)
-        .deleteAccount();
+    final failure = await container.read(deleteAccountProvider)();
 
     expect(failure, isNull);
     expect(deletion.calls, 1);
@@ -55,9 +56,7 @@ void main() {
   test('a refusal keeps the session and says why', () async {
     final container = await signedIn(_Deletion(const Err(AuthUnavailable())));
 
-    final failure = await container
-        .read(sessionProvider.notifier)
-        .deleteAccount();
+    final failure = await container.read(deleteAccountProvider)();
 
     expect(failure, isA<AuthUnavailable>());
     expect(sessions.signOutCalls, 0);
