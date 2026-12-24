@@ -4,7 +4,7 @@ import 'package:widgetbook/widgetbook.dart';
 
 import 'sample.dart';
 
-typedef _Opening = Widget Function({
+typedef Opening = Widget Function({
   required Widget child,
   required bool ready,
   String? descriptor,
@@ -14,22 +14,22 @@ typedef _Opening = Widget Function({
 WidgetbookCategory openings() => WidgetbookCategory(
   name: 'Splash directions',
   children: [
-    _direction(
+    direction(
       '01 La puerta',
       ({required child, required ready, descriptor}) =>
           ManoOpening(ready: ready, descriptor: descriptor, child: child),
     ),
-    _direction(
+    direction(
       '02 El arco que sube',
       ({required child, required ready, descriptor}) =>
           ManoOpeningArco(ready: ready, descriptor: descriptor, child: child),
     ),
-    _direction(
+    direction(
       '03 Se prende la luz',
       ({required child, required ready, descriptor}) =>
           ManoOpeningLuz(ready: ready, descriptor: descriptor, child: child),
     ),
-    _direction(
+    direction(
       '04 De la esquina',
       ({required child, required ready, descriptor}) => ManoOpeningEsquina(
         ready: ready,
@@ -37,12 +37,12 @@ WidgetbookCategory openings() => WidgetbookCategory(
         child: child,
       ),
     ),
-    _direction(
+    direction(
       '05 Toc, toc',
       ({required child, required ready, descriptor}) =>
           ManoOpeningToc(ready: ready, descriptor: descriptor, child: child),
     ),
-    _direction(
+    direction(
       '06 Cortina',
       ({required child, required ready, descriptor}) => ManoOpeningCortina(
         ready: ready,
@@ -50,7 +50,7 @@ WidgetbookCategory openings() => WidgetbookCategory(
         child: child,
       ),
     ),
-    _direction(
+    direction(
       '07 Bloque a bloque',
       ({required child, required ready, descriptor}) => ManoOpeningBloques(
         ready: ready,
@@ -58,7 +58,7 @@ WidgetbookCategory openings() => WidgetbookCategory(
         child: child,
       ),
     ),
-    _direction(
+    direction(
       '08 La fachada',
       ({required child, required ready, descriptor}) => ManoOpeningFachada(
         ready: ready,
@@ -66,17 +66,17 @@ WidgetbookCategory openings() => WidgetbookCategory(
         child: child,
       ),
     ),
-    _direction(
+    direction(
       '09 Trazo',
       ({required child, required ready, descriptor}) =>
           ManoOpeningTrazo(ready: ready, descriptor: descriptor, child: child),
     ),
-    _direction(
+    direction(
       '10 El timbre',
       ({required child, required ready, descriptor}) =>
           ManoOpeningTimbre(ready: ready, descriptor: descriptor, child: child),
     ),
-    _direction(
+    direction(
       '11 Baldosas',
       ({required child, required ready, descriptor}) => ManoOpeningBaldosas(
         ready: ready,
@@ -84,7 +84,7 @@ WidgetbookCategory openings() => WidgetbookCategory(
         child: child,
       ),
     ),
-    _direction(
+    direction(
       '12 Mano a mano',
       ({required child, required ready, descriptor}) => ManoOpeningManoAMano(
         ready: ready,
@@ -95,7 +95,7 @@ WidgetbookCategory openings() => WidgetbookCategory(
   ],
 );
 
-WidgetbookComponent _direction(String name, _Opening build) => component(name, {
+WidgetbookComponent direction(String name, Opening build) => component(name, {
   'Mano': (context) => _Replay(
     builder: (key) => KeyedSubtree(
       key: key,
