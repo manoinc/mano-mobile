@@ -21,6 +21,25 @@ def listing?(path)
   Dir.exist?(path) && !Dir.empty?(path)
 end
 
+# Screenshots and graphics are skipped until the first image is committed.
+def images?(path)
+  Dir.glob("#{path}/**/*.{png,jpg,jpeg}").any?
+end
+
+# App Review signs in with a test phone and fixed code; both come from secrets, never the repo.
+def review_information(listing)
+  phone, code = %w[REVIEW_PHONE REVIEW_CODE].map do |name|
+    value = ENV[name].to_s.strip
+    value.empty? ? UI.user_error!("#{name} is not set; see docs/develop/store-listings.md") : value
+  end
+  notes = File.read("#{listing}/metadata/review_information/notes.txt", encoding: "UTF-8")
+  {
+    demo_user: phone,
+    demo_password: code,
+    notes: notes.gsub("{{REVIEW_PHONE}}", phone).gsub("{{REVIEW_CODE}}", code),
+  }
+end
+
 platform :android do
   desc "Upload a signed AAB to the testing track"
   lane :deploy do |options|
@@ -40,9 +59,13 @@ platform :android do
   lane :promote do |options|
     listing = store_dir(options, "android")
     rollout = options.fetch(:rollout, "1").to_s
+    package = app_id(options, :android)
+    track = ENV.fetch("PLAY_TRACK", "alpha")
     upload_to_play_store(
-      package_name: app_id(options, :android),
-      track: ENV.fetch("PLAY_TRACK", "alpha"),
+      package_name: package,
+      track: track,
+      # Release notes attach to a version code, so supply refuses to send them without one.
+      version_code: google_play_track_version_codes(package_name: package, track: track).max,
       track_promote_to: "production",
       track_promote_release_status: rollout == "1" ? "completed" : "inProgress",
       rollout: rollout,
@@ -51,8 +74,8 @@ platform :android do
       metadata_path: listing,
       skip_upload_metadata: !listing?(listing),
       skip_upload_changelogs: !listing?(listing),
-      skip_upload_images: !listing?(listing),
-      skip_upload_screenshots: !listing?(listing),
+      skip_upload_images: !images?(listing),
+      skip_upload_screenshots: !images?(listing),
       sync_image_upload: true,
     )
   end
@@ -80,14 +103,16 @@ platform :ios do
   desc "Submit the latest TestFlight build for App Store review, with the store listing"
   lane :promote do |options|
     listing = store_dir(options, "ios")
+    has_metadata = listing?("#{listing}/metadata")
     upload_to_app_store(
       app_identifier: app_id(options, :ios),
       app_version: options.fetch(:version),
       skip_binary_upload: true,
       metadata_path: "#{listing}/metadata",
       screenshots_path: "#{listing}/screenshots",
-      skip_metadata: !listing?("#{listing}/metadata"),
-      skip_screenshots: !listing?("#{listing}/screenshots"),
+      skip_metadata: !has_metadata,
+      app_review_information: has_metadata ? review_information(listing) : nil,
+      skip_screenshots: !images?("#{listing}/screenshots"),
       overwrite_screenshots: true,
       submit_for_review: true,
       automatic_release: true,

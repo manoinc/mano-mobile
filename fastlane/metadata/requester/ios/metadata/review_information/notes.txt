@@ -1,0 +1,20 @@
+Mano is a marketplace for home services in Colombia (cleaning, plumbing, electrical, painting, gardening). Customers find a local professional and book a visit. The app is in Spanish.
+
+Browsing, searching and seeing offers needs no account. Booking and chat need sign-in.
+
+HOW TO SIGN IN
+The app signs in with a phone number and a 6-digit SMS code. This review number has a fixed code, so no SMS is needed:
+
+Phone: {{REVIEW_PHONE}}
+Code: {{REVIEW_CODE}}
+
+1. On the welcome screen, tap "Iniciar sesión".
+2. Keep the country as Colombia (+57) and type the phone number above.
+3. Tap "Continuar" and type the code above.
+
+WHAT TO TRY
+- Inicio: open a service, compare its offers and book a time.
+- Actividad: see the booking and its status.
+- Bandeja: chat with a professional.
+
+Professionals use a separate app, Mano Profesionales.

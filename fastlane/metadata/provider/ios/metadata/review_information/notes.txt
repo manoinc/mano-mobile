@@ -1,0 +1,21 @@
+Mano Profesionales is the app for professionals who offer home services in Colombia (cleaning, plumbing, electrical, painting, gardening). They publish offers, receive requests from customers and manage their schedule. The app is in Spanish.
+
+HOW TO SIGN IN
+The app signs in with a phone number and a 6-digit SMS code. This review number has a fixed code, so no SMS is needed:
+
+Phone: {{REVIEW_PHONE}}
+Code: {{REVIEW_CODE}}
+
+1. On the welcome screen, tap "Iniciar sesión".
+2. Keep the country as Colombia (+57) and type the phone number above.
+3. Tap "Continuar" and type the code above.
+
+The review account has already passed our identity check, so no ID document is needed.
+
+WHAT TO TRY
+- Inicio: read a request, then accept or reject it.
+- Agenda: see scheduled jobs, start one and finish it, and set weekly availability in "Disponibilidad".
+- Perfil > Servicios: publish or pause an offer.
+- Bandeja: chat with a customer.
+
+Customers use a separate app, Mano.
