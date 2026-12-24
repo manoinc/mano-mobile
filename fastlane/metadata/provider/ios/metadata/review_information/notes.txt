@@ -15,7 +15,7 @@ The review account has already passed our identity check, so no ID document is n
 WHAT TO TRY
 - Inicio: read a request, then accept or reject it.
 - Agenda: see scheduled jobs, start one and finish it, and set weekly availability in "Disponibilidad".
-- Perfil > Mis servicios: publish or pause an offer.
+- Perfil > Servicios: publish or pause an offer.
 - Bandeja: chat with a customer.
 
 Customers use a separate app, Mano.
