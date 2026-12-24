@@ -6,6 +6,7 @@ import 'package:mano_data/mano_data.dart';
 import 'package:mano_domain/mano_domain.dart';
 
 import '../session_providers.dart';
+import 'device_registration.dart';
 
 /// The Firebase Messaging adapter; tests override this.
 final pushNotificationsServiceProvider = Provider<PushNotifications>(
@@ -93,6 +94,7 @@ final pushNotificationsProvider =
 final pushNotificationsStartupProvider = Provider<void>((ref) {
   if (!ref.watch(manoConfigProvider).pushNotificationsEnabled) return;
   unawaited(ref.read(pushNotificationsProvider.notifier).start());
+  ref.watch(deviceRegistrationProvider);
 });
 
 /// Notifications received in the foreground.

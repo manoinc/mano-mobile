@@ -126,8 +126,8 @@ real accounts through `mano-auth` (see **Auth**).
   `availableSlotsProvider`.
 - The app now obtains FCM/APNs tokens (see [Push notifications](push-notifications.md)).
 - D12 now lives in `mano-profiles` and the device/preferences/inbox gRPC
-  bridge is live, but event fan-out and push delivery are not, and the app
-  does not register its token yet; reads still refetch on pull-to-refresh and
+  bridge is live and the apps register their token when someone signs in, but
+  event fan-out and push delivery are not; reads still refetch on pull-to-refresh and
   when the app comes back into view (`refreshOnResumeProvider`, which
   invalidates `marketplaceReads`).
 - The catalog returns only `offerantId` for an offer, with no provider name,

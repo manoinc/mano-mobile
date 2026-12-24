@@ -21,6 +21,7 @@ export 'src/gateway/gateway_transport.dart';
 export 'src/media/gateway_media_uploader.dart';
 export 'src/media/image_picker_media_picker.dart';
 export 'src/notifications/firebase_push_notifications.dart';
+export 'src/notifications/gateway_device_registry.dart';
 export 'src/projects/gateway_lead_repository.dart';
 export 'src/projects/gateway_project_repository.dart';
 export 'src/scheduling/gateway_availability_repository.dart';

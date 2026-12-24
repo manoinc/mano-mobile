@@ -71,14 +71,24 @@ same point as on iOS.
 
 ## Backend registration
 
-The client now has the token, and the gateway's D12 `registerDevice` bridge to
-`mano-profiles` is in place. The mobile app still has to call it after sign-in
-and on token refresh; send:
+`deviceRegistrationProvider` (`mano_session`) keeps the device registered
+through the `DeviceRegistry` port and the gateway's D12 mutations:
+
+- **Signing in, starting the app signed in, or a new token:** `registerDevice`.
+  The gateway upserts by token, so repeating it is safe. A failed call is not
+  retried until the next of these.
+- **Signing out or deleting the account:** `unregisterDevice`, from
+  `SessionManager.beforeSignOut`, while the session is still valid. It waits at
+  most 3 seconds and a failure never blocks the sign-out. A session that
+  expires on its own cannot unregister; the next sign-in on the device takes
+  the token over.
+
+What `registerDevice` sends:
 
 - `platform`: `ANDROID` or `IOS`
 - `token`: FCM registration token on Android, APNs token on iOS
 - `app`: `REQUESTER` or `PROVIDER`
-- `apnsEnvironment`: `SANDBOX` or `PRODUCTION` on iOS, null otherwise
+- `apnsEnvironment`: `SANDBOX` or `PRODUCTION` on iOS, left out on Android
 
 The environment is derived from the build: debug is sandbox, profile/release
 is production. Do not send the FCM token for iOS, and do not reuse an APNs
