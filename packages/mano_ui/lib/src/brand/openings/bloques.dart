@@ -1,6 +1,8 @@
 import 'package:flutter/widgets.dart';
 
 import '../mano_opening.dart';
+import 'bloques/bloques_site.dart';
+import 'cortina/opening_stage.dart';
 
 /// Splash direction "Bloque a bloque" (docs/design/splash-directions.md); same contract as [ManoOpening].
 class ManoOpeningBloques extends StatelessWidget {
@@ -19,13 +21,24 @@ class ManoOpeningBloques extends StatelessWidget {
   final String? descriptor;
   final VoidCallback? onFirstFrame;
 
-  // shortcut: placeholder that reuses La puerta until this direction is built.
+  static const Duration _build = Duration(milliseconds: 1000);
+  static const Duration _fade = Duration(milliseconds: 300);
+
   @override
-  Widget build(BuildContext context) => ManoOpening(
+  Widget build(BuildContext context) => OpeningStage(
+    arrival: _build,
+    departure: _fade,
     animate: animate,
     ready: ready,
     descriptor: descriptor,
     onFirstFrame: onFirstFrame,
+    scene: (context, arrived, left) => Opacity(
+      opacity: 1 - left,
+      child: BloquesSite(
+        ms: arrived * _build.inMilliseconds,
+        descriptor: descriptor,
+      ),
+    ),
     child: child,
   );
 }
