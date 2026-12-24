@@ -30,9 +30,12 @@ over `GatewayServiceCatalog`).
 
 Every way into search from Inicio goes through one helper in
 `home_tab_screen.dart`: the search pill and "Ver todo" open it unfiltered; a
-category chip, a rail header or a listing card open it filtered to that
-category. Listing cards come from `MockCatalogRepository` and have no detail
-route, so their category's live results stand in for one.
+category chip or a rail header open it filtered to that category.
+
+The rails are live: `homeSectionsProvider` groups `ServiceCatalog.search()` by
+category, one rail per category that has services, and a tile opens
+`/home/service/<id>`. An empty catalog says "Todavía no hay servicios
+disponibles. Vuelve pronto."; a failed one offers "Reintentar".
 
 ## Category photos
 

@@ -62,7 +62,6 @@ export 'src/widgets/mano_info_card.dart';
 export 'src/widgets/mano_integration_row.dart';
 export 'src/widgets/mano_labelled_field.dart';
 export 'src/widgets/mano_lead_card.dart';
-export 'src/widgets/mano_listing_card.dart';
 export 'src/widgets/mano_listing_carousel.dart';
 export 'src/widgets/mano_message_composer.dart';
 export 'src/widgets/mano_method_option.dart';

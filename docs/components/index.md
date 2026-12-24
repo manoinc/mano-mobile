@@ -52,7 +52,6 @@ to see each one in light and dark, at phone size and at large text, with knobs.
 
 | Component | Use it for |
 |---|---|
-| `ManoListingCard` | A photo-led service listing (Home). |
 | `ManoOfferCard` | An offer: price, pricing model, zone; optional status, trailing action, rating badge and provider tap. |
 | `ManoProjectCard` | A job in a list: person, title, date, price, status. |
 | `ManoRequestCard` | An incoming request with message and an `actions` slot. |

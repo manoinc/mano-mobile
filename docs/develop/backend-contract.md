@@ -27,7 +27,7 @@ For a phone to reach it, run the gateway with `BIND_ADDR=0.0.0.0:8082` and set
 | `MediaUploader` | `requestChatMediaUpload`, `requestAvatarUpload`, `finalizeMediaUpload` + a PUT to Garage | **live** (mano-media, embedded); work-image and review-media uploads are stubs | `GatewayMediaUploader` (project and portfolio photos: `MockMediaUploader`). See [Media](media.md) |
 | `ChatRepository` media | `Message.media`, `sendMessage(mediaIds)` | **live** | `GatewayChatRepository` |
 | `ReviewRepository` | `reviewWorker`, `reviewClient`, `job { worker { averageRating ratingsCount reviews(page) } }` | **live** (D8 mano-reviews over gRPC) | `GatewayReviewRepository`. See [Reviews](reviews.md) |
-| `ProviderDirectory` | none: there is no `workerProfile(id)` | missing | `MockProviderDirectory` |
+| `ProviderDirectory` | none: there is no `workerProfile(id)` | missing | `IdOnlyProviderDirectory`: the id and nothing made up (offline: `MockProviderDirectory`) |
 | `ProviderOnboardingRepository` | `updateWorkerProfile`, `submitVerificationRequest` | `updateWorkerProfile` **live** (D2 mano-profiles); D10 verification still a stub | `MockProviderOnboardingRepository` |
 | `ClientProfileRepository` | `viewer { clientProfile }`, `updateClientProfile(displayName, photoMediaId, phone, email)` | **live** (D2 mano-profiles over gRPC) | `GatewayClientProfileRepository` (offline: `MockClientProfileRepository`). See [Profiles](profiles.md) |
 | `AddressBook` | none | missing | `StoredAddressBook`: kept on the device, one book per account |
@@ -342,8 +342,8 @@ idempotent: it truncates the catalog first.
   `JobServiceOffer` has only `offerantId`. So a requester cannot open a
   stranger's profile and offer cards cannot show stars. Reviews' `author` is a
   bare participant (empty name, no photo). The requester's provider profile
-  (REQ-07) is built on `MockProviderDirectory`; live, it shows "No encontramos
-  a este profesional" and cards show "Nuevo" until these land.
+  (REQ-07) therefore shows "Profesional" with only the rating and reviews, and
+  cards show "Nuevo" until these land.
 - Reviews: no "already reviewed" field on `Job` (the app keeps a session set),
   and `ReviewInput` has no `mediaIds`.
 - Media: `requestWorkImageUpload` and `requestReviewMediaUpload` are stubs, and

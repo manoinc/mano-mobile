@@ -7,44 +7,20 @@ import 'sample.dart';
 WidgetbookCategory cards() => WidgetbookCategory(
   name: 'Cards & rows',
   children: [
-    component('ManoListingCard', {
-      'Default': (context) => _padded(
-        ManoListingCard(
-          title: context.knobs.string(
-            label: 'Title',
-            initialValue: 'Limpieza profunda de apartamento',
-          ),
-          photoUrl: sampleListingPhoto,
-          professionalName: 'Carlos Mendoza',
-          professionalPhotoUrl: sampleProPhoto,
-          priceLabel: 'Desde \$80.000 COP',
-          rating: context.knobs.doubleOrNull.slider(
-            label: 'Rating',
-            initialValue: 4.8,
-            min: 1,
-            max: 5,
-          ),
-          onTap: noop,
-        ),
-      ),
-    }),
     component('ManoListingCarousel', {
       'Default': (context) => _padded(
         ManoListingCarousel(
-          height: 230,
+          height: 72,
+          viewportFraction: 0.6,
           children: [
             for (final title in [
               'Limpieza profunda',
               'Reparación de tuberías',
               'Pintura',
             ])
-              ManoListingCard(
-                title: title,
-                photoUrl: sampleListingPhoto,
-                professionalName: 'Carlos Mendoza',
-                professionalPhotoUrl: sampleProPhoto,
-                priceLabel: 'Desde \$80.000 COP',
-                rating: 4.8,
+              ManoCategoryTile(
+                image: const ManoPhoto(url: sampleListingPhoto),
+                label: title,
                 onTap: noop,
               ),
           ],

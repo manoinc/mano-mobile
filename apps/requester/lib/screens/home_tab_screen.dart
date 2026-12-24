@@ -5,6 +5,7 @@ import 'package:mano_session/mano_session.dart';
 import 'package:mano_ui/mano_ui.dart';
 
 import '../features/explore/category_icons.dart';
+import '../features/explore/category_photos.dart';
 import '../features/projects/publish_project_row.dart';
 import '../features/projects/start_publishing.dart';
 
@@ -16,26 +17,12 @@ void _openSearch(BuildContext context, [String? categoryId]) => context.push(
   ).toString(),
 );
 
-/// Height of a carousel card: 16:9 photo, avatar row and a two-line title.
-double _listingCardHeight(BuildContext context, double railWidth) {
-  const viewportFraction = 0.8;
-  final cardWidth = railWidth * viewportFraction - ManoSpacing.sm;
-  final body = Theme.of(context).textTheme.bodyMedium!;
-  final titleLines = MediaQuery.textScalerOf(context)
-      .scale(body.fontSize! * (body.height ?? 1.5) * 2);
-  final avatarRow = MediaQuery.textScalerOf(context).scale(28);
-  return cardWidth * 9 / 16 +
-      ManoSpacing.sm * 2 +
-      avatarRow +
-      ManoSpacing.xs +
-      titleLines +
-      ManoSpacing.md;
-}
+/// Height of a service tile; grows with the text, whose label takes up to three lines.
+double _tileHeight(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(72).clamp(72, 144);
 
 /// The Inicio tab: a greeting (or a neutral headline for guests), an address
-/// and a search pill, a category rail, and horizontal rails of listings.
-///
-/// Search, categories and listing cards open search; the pill opens addresses.
+/// and a search pill, a category rail, and a rail of services per category.
 class HomeTabScreen extends ConsumerWidget {
   const HomeTabScreen({super.key});
 
@@ -43,7 +30,6 @@ class HomeTabScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(currentUserProvider);
     final signedIn = ref.watch(hasAccountProvider);
-    final categories = ref.watch(serviceCategoriesProvider);
     final sections = ref.watch(homeSectionsProvider);
     final defaultAddress = ref.watch(defaultAddressProvider).value;
     final name = requesterGreetingName(
@@ -114,24 +100,31 @@ class HomeTabScreen extends ConsumerWidget {
                 ),
               ],
             ),
-            categories.when(
-              data: (items) => ManoCategoryRail(
-                items: categoryRailItems(items),
-                onSelected: (id) => _openSearch(context, id),
-              ),
-              loading: () => const ManoSkeletonList(rows: 1),
-              error: (error, stackTrace) => const Text('No se pudo cargar.'),
+            ManoCategoryRail(
+              items: categoryRailItems(ServiceCategories.all),
+              onSelected: (id) => _openSearch(context, id),
             ),
             const SizedBox(height: ManoSpacing.lg),
             sections.when(
-              data: (items) => Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final section in items) _Rail(section: section),
-                ],
-              ),
+              data: (items) => items.isEmpty
+                  ? const ManoEmptyState(
+                      icon: Icons.home_repair_service_outlined,
+                      message:
+                          'Todavía no hay servicios disponibles. Vuelve pronto.',
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (final section in items) _Rail(section: section),
+                      ],
+                    ),
               loading: () => const ManoSkeletonList(rows: 1),
-              error: (error, stackTrace) => const Text('No se pudo cargar.'),
+              error: (_, _) => ManoEmptyState(
+                icon: Icons.wifi_off_outlined,
+                message: 'No pudimos cargar los servicios.',
+                ctaLabel: 'Reintentar',
+                onCta: () => ref.invalidate(homeSectionsProvider),
+              ),
             ),
           ],
         ),
@@ -140,7 +133,7 @@ class HomeTabScreen extends ConsumerWidget {
   }
 }
 
-/// One titled horizontal rail; its header opens search, filtered when it has a category.
+/// One category's services in a strip; its header opens search filtered to it.
 class _Rail extends StatelessWidget {
   const _Rail({required this.section});
 
@@ -154,28 +147,21 @@ class _Rail extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ManoSectionHeader(
-            title: section.title,
-            onTap: () => _openSearch(context, section.categoryId),
+            title: section.category.label,
+            onTap: () => _openSearch(context, section.category.id),
           ),
           const SizedBox(height: ManoSpacing.sm),
-          LayoutBuilder(
-            builder: (context, constraints) => ManoListingCarousel(
-              height: _listingCardHeight(context, constraints.maxWidth),
-              children: [
-                for (final listing in section.listings)
-                  ManoListingCard(
-                    title: listing.title,
-                    photoUrl: listing.photoUrl,
-                    professionalName: listing.professionalName,
-                    professionalPhotoUrl: listing.professionalPhotoUrl,
-                    priceLabel:
-                        'Desde ${ManoFormat.cop(listing.priceFromCents ~/ 100)} COP',
-                    rating: listing.rating,
-                    // Mock listings have no detail route yet; their category's results stand in.
-                    onTap: () => _openSearch(context, listing.categoryId),
-                  ),
-              ],
-            ),
+          ManoListingCarousel(
+            height: _tileHeight(context),
+            viewportFraction: 0.6,
+            children: [
+              for (final service in section.services)
+                ManoCategoryTile(
+                  image: categoryPhoto(service.category),
+                  label: service.title,
+                  onTap: () => context.push('/home/service/${service.id}'),
+                ),
+            ],
           ),
         ],
       ),

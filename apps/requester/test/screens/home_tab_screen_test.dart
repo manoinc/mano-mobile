@@ -10,44 +10,11 @@ import '../features/explore/fake_service_catalog.dart';
 import '../support/fake_session_repository.dart';
 import '../support/pump_app.dart';
 
-/// A tiny in-memory catalog: two categories and a listing in each.
-final class _FakeCatalogRepository implements CatalogRepository {
-  _FakeCatalogRepository();
-
-  static const fakeCategories = [
-    ServiceCategory(id: 'cleaning', label: 'Limpieza', iconKey: 'cleaning'),
-    ServiceCategory(id: 'plumbing', label: 'Plomería', iconKey: 'plumbing'),
-  ];
-
-  // Four per category, so each category earns its own rail.
-  static final fakeListings = [
-    for (final c in fakeCategories)
-      for (var i = 1; i <= 4; i++)
-        ServiceListing(
-          id: '${c.id}-$i',
-          title: '${c.label} $i',
-          categoryId: c.id,
-          professionalName: 'Pro $i',
-          professionalPhotoUrl: 'https://example.com/pro.jpg',
-          photoUrl: 'https://example.com/${c.id}.jpg',
-          priceFromCents: 1000000 * i,
-          rating: 4.0 + i / 10,
-          reviewCount: i,
-        ),
-  ];
-
-  @override
-  Future<List<ServiceCategory>> categories() async => fakeCategories;
-
-  @override
-  Future<List<ServiceListing>> popularListings() async => fakeListings;
-}
-
 Future<void> _host(WidgetTester tester) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        catalogRepositoryProvider.overrideWithValue(_FakeCatalogRepository()),
+        serviceCatalogProvider.overrideWithValue(FakeServiceCatalog()),
         sessionRepositoryProvider.overrideWithValue(
           FakeSessionRepository(onRestore: () async => Ok(fakeSession())),
         ),
@@ -58,12 +25,14 @@ Future<void> _host(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-Future<ProviderContainer> _hostRouted(WidgetTester tester) => pumpRouterAt(
+Future<ProviderContainer> _hostRouted(
+  WidgetTester tester, [
+  FakeServiceCatalog? catalog,
+]) => pumpRouterAt(
   tester,
   '/home',
   overrides: [
-    catalogRepositoryProvider.overrideWithValue(_FakeCatalogRepository()),
-    serviceCatalogProvider.overrideWithValue(FakeServiceCatalog()),
+    serviceCatalogProvider.overrideWithValue(catalog ?? FakeServiceCatalog()),
   ],
 );
 
@@ -92,22 +61,43 @@ void main() {
     );
   }
 
-  testWidgets('shows a rail per section with its header', (tester) async {
+  testWidgets('shows a rail per category the catalog serves', (tester) async {
     await _host(tester);
 
-    expect(find.text('Populares cerca de ti'), findsOneWidget);
-    await scrollTo(tester, find.text('Mejor calificados'));
-    expect(find.text('Mejor calificados'), findsOneWidget);
-    await scrollTo(tester, find.byType(ManoSectionHeader).last);
-    expect(find.byType(ManoListingCarousel), findsWidgets);
-    expect(find.byType(ManoSectionHeader).evaluate().length, greaterThan(2));
+    expect(find.byType(ManoSectionHeader), findsNWidgets(2));
+    expect(find.text('Limpieza profunda'), findsOneWidget);
+    expect(find.text('Reparación de fugas'), findsOneWidget);
   });
 
-  testWidgets('renders listing titles and price labels', (tester) async {
+  testWidgets('invents no professionals, ratings or prices', (tester) async {
     await _host(tester);
 
-    expect(find.text('Limpieza 1'), findsWidgets);
-    expect(find.textContaining('10.000'), findsWidgets);
+    expect(find.byType(ManoAvatar), findsNothing);
+    expect(find.text('Mejor calificados'), findsNothing);
+    expect(find.textContaining('COP'), findsNothing);
+  });
+
+  testWidgets('an empty catalog says so', (tester) async {
+    await _hostRouted(tester, FakeServiceCatalog(services: const []));
+
+    expect(
+      find.text('Todavía no hay servicios disponibles. Vuelve pronto.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a failed catalog offers another try', (tester) async {
+    final catalog = FakeServiceCatalog()..searchError = StateError('down');
+    await _hostRouted(tester, catalog);
+    expect(find.text('No pudimos cargar los servicios.'), findsOneWidget);
+
+    catalog.searchError = null;
+    await tester.ensureVisible(find.text('Reintentar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Reintentar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Limpieza profunda'), findsOneWidget);
   });
 
   testWidgets('a category rail header opens search filtered to it', (
@@ -126,23 +116,11 @@ void main() {
     expect(_query(container)['category'], 'plumbing');
   });
 
-  testWidgets('the popular header opens unfiltered search', (tester) async {
-    final container = await _hostRouted(tester);
-
-    await tester.tap(
-      find.widgetWithText(ManoSectionHeader, 'Populares cerca de ti'),
-    );
-    await tester.pumpAndSettle();
-
-    expect(routerPath(container), '/home/search');
-    expect(_query(container), isEmpty);
-  });
-
   testWidgets('a nameless guest still gets a greeting', (tester) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          catalogRepositoryProvider.overrideWithValue(_FakeCatalogRepository()),
+          serviceCatalogProvider.overrideWithValue(FakeServiceCatalog()),
         ],
         child: MaterialApp(
           theme: ManoTheme.light(),
@@ -161,7 +139,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          catalogRepositoryProvider.overrideWithValue(_FakeCatalogRepository()),
+          serviceCatalogProvider.overrideWithValue(FakeServiceCatalog()),
           sessionRepositoryProvider.overrideWithValue(
             FakeSessionRepository(
               onRestore: () async => Ok(
@@ -240,20 +218,15 @@ void main() {
     expect(find.text('Casa · Calle 45 # 12-30'), findsOneWidget);
   });
 
-  testWidgets('tapping a popular card opens search filtered to its category', (
-    tester,
-  ) async {
+  testWidgets('tapping a service opens its page', (tester) async {
     final container = await _hostRouted(tester);
 
-    final card = find.text('Plomería 1').first;
-    await tester.ensureVisible(card);
+    final tile = find.text('Reparación de fugas');
+    await tester.ensureVisible(tile);
     await tester.pumpAndSettle();
-    await tester.tap(card);
+    await tester.tap(tile);
     await tester.pumpAndSettle();
 
-    expect(find.text('Muy pronto'), findsNothing);
-    expect(routerPath(container), '/home/search');
-    expect(_query(container)['category'], 'plumbing');
-    expect(find.text('Reparación de fugas'), findsOneWidget);
+    expect(routerPath(container), '/home/service/s2');
   });
 }

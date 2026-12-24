@@ -60,9 +60,9 @@ the badge is hidden. All copy comes from `rating_labels.dart`
 
 ## Backend gaps
 
-- `ProviderDirectory` is mock-only (`MockProviderDirectory` knows `provider-1`
-  and `provider-2`); the gateway has no `workerProfile(id)`. Live, every
-  profile is "No encontramos a este profesional" until it does.
+- The gateway has no `workerProfile(id)`. Live, `IdOnlyProviderDirectory` gives
+  the id alone: the page reads "Profesional", with no photo, bio, badge or
+  work photos, over the real rating and reviews, and Escribir works.
 - Live ratings and reviews only read through a job the requester shares with
   that provider, so strangers on offer cards show "Nuevo".
 - Offers carry only `offerantId`, so offer cards still say "Profesional".
