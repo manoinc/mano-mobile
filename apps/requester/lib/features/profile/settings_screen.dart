@@ -4,6 +4,7 @@ import 'package:mano_session/mano_session.dart';
 import 'package:mano_ui/mano_ui.dart';
 
 import '../../config.dart';
+import 'delete_account.dart';
 import 'legal_rows.dart';
 
 /// Configuración: notification toggles, dark mode, language, terms and version.
@@ -58,6 +59,7 @@ class SettingsScreen extends ConsumerWidget {
           ),
           Divider(height: 1, color: theme.colorScheme.outlineVariant),
           const LegalRows(),
+          const DeleteAccountRow(),
           const SizedBox(height: ManoSpacing.xl),
           Text(
             'Versión $requesterAppVersion',

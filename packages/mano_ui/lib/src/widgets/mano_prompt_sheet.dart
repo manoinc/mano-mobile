@@ -18,6 +18,7 @@ class ManoPromptSheet extends StatelessWidget {
     this.onClose,
     this.secondaryLabel,
     this.onSecondary,
+    this.busy = false,
     super.key,
   });
 
@@ -35,6 +36,9 @@ class ManoPromptSheet extends StatelessWidget {
   /// A quiet way to decline, under the action. Both halves or neither.
   final String? secondaryLabel;
   final VoidCallback? onSecondary;
+
+  /// The answer is being carried out: the action spins and ignores taps.
+  final bool busy;
 
   @override
   Widget build(BuildContext context) {
@@ -101,7 +105,11 @@ class ManoPromptSheet extends StatelessWidget {
               ),
             ),
             const SizedBox(height: ManoSpacing.lg),
-            ManoPrimaryButton(label: primaryLabel, onPressed: onPrimary),
+            ManoPrimaryButton(
+              label: primaryLabel,
+              busy: busy,
+              onPressed: onPrimary,
+            ),
             if (secondaryLabel != null && onSecondary != null) ...[
               const SizedBox(height: ManoSpacing.sm),
               ManoQuietButton(label: secondaryLabel!, onPressed: onSecondary),

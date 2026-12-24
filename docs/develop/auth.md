@@ -269,3 +269,21 @@ editor until that rule changes. See [Profiles](profiles.md).
 
 The access token of a phone account carries no `email`; the gateway's
 verifier (`libmano-backapp`) already treats it as optional.
+
+## Deleting the account
+
+Apple (5.1.1(v)) and Google Play require it inside the app. "Eliminar cuenta"
+(`DeleteAccountRow`) sits in Configuración in the requester app and at the end
+of Perfil in the provider app, for signed-in people only. It opens
+`ManoDeleteAccountSheet`, which says it is permanent.
+
+| Layer | What |
+|---|---|
+| `mano_domain` | `AccountDeletion` port |
+| `mano_data` | `SupertokensAccountDeletion`: `POST {SUPERTOKENS_API_DOMAIN}/account/delete`, outside `/auth`, with `st-auth-mode: header` and the session's bearer token |
+| `mano_session` | `accountDeletionProvider`, `SessionManager.deleteAccount()` |
+
+A 200 signs this device out, which lands on the door like any sign-out. Any
+other answer keeps the session and the sheet offers another try. mano-auth
+deletes the sign-in user and its sessions; the records other services keep
+(jobs, chats, reviews) are theirs to erase or anonymise.

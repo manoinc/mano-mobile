@@ -89,6 +89,7 @@ to see each one in light and dark, at phone size and at large text, with knobs.
 | Component | Use it for |
 |---|---|
 | `showManoSheet` + `ManoPromptSheet` | A bottom sheet with one decision; `secondaryLabel` adds a quiet way to decline ("Ahora no"). |
+| `ManoDeleteAccountSheet` | Confirms erasing the account for good; `busy` while it works, `error` to try again. |
 | `showManoSheet` + `ManoCountryPickerSheet` | A searchable country list (flag, name, dial code, a check on the chosen one); search ignores case and accents and matches dial codes. |
 | `showManoSheet` + `ManoActionSheet` / `ManoOptionRow` | A list of actions; rows can be destructive or carry a `tag` ("Predeterminada"). |
 | `showManoDialog` + `ManoDialogCard` | A centred confirmation. |

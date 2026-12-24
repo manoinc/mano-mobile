@@ -32,13 +32,21 @@ final class SuperTokensFdi {
   }) => _http.post(
     _base.replace(path: '${_base.path}/$path'),
     headers: {
-      'st-auth-mode': 'header',
       'rid': ?rid,
       if (body != null) 'Content-Type': 'application/json',
-      if (bearer != null) 'Authorization': 'Bearer $bearer',
+      ..._authHeaders(bearer),
     },
     body: body == null ? null : jsonEncode(body),
   );
+
+  /// Posts to mano-auth's own [path], outside `/auth`; transport errors are thrown.
+  Future<http.Response> postToDomain(String path, {String? bearer}) =>
+      _http.post(_base.resolve(path), headers: _authHeaders(bearer));
+
+  static Map<String, String> _authHeaders(String? bearer) => {
+    'st-auth-mode': 'header',
+    if (bearer != null) 'Authorization': 'Bearer $bearer',
+  };
 
   /// Turns the token headers into a session and persists the refresh token.
   Future<Session> adopt(

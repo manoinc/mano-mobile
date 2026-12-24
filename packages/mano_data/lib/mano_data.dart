@@ -35,6 +35,7 @@ export 'src/profile/gateway_referral_linker.dart';
 export 'src/reviews/gateway_review_repository.dart';
 export 'src/session/in_memory_passwordless_auth.dart';
 export 'src/session/in_memory_session_repository.dart';
+export 'src/session/supertokens_account_deletion.dart';
 export 'src/session/supertokens_fdi.dart';
 export 'src/session/supertokens_passwordless_auth.dart';
 export 'src/session/supertokens_session_repository.dart';

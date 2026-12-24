@@ -53,6 +53,24 @@ WidgetbookCategory overlays() => WidgetbookCategory(
         open: (c) => showManoSheet<void>(context: c, builder: (_) => const _AccountNeeded()),
       ),
     }),
+    component('ManoDeleteAccountSheet', {
+      'Inline': (context) => const Align(
+        alignment: Alignment.bottomCenter,
+        child: ManoDeleteAccountSheet(onDelete: noop, onClose: noop),
+      ),
+      'Deleting': (context) => const Align(
+        alignment: Alignment.bottomCenter,
+        child: ManoDeleteAccountSheet(onDelete: noop, onClose: noop, busy: true),
+      ),
+      'Failed': (context) => const Align(
+        alignment: Alignment.bottomCenter,
+        child: ManoDeleteAccountSheet(
+          onDelete: noop,
+          onClose: noop,
+          error: 'No pudimos eliminar tu cuenta. Intenta de nuevo.',
+        ),
+      ),
+    }),
     component('ManoCredentialsSheet', {
       'Inline': (context) => const Align(alignment: Alignment.bottomCenter, child: _Credentials()),
       'Open with showManoSheet': (context) => _Launcher(

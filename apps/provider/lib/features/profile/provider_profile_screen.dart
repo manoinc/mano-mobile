@@ -6,6 +6,7 @@ import 'package:mano_ui/mano_ui.dart';
 
 import '../account/account_gate.dart';
 import 'account_rows.dart';
+import 'delete_account.dart';
 import 'earnings_section.dart';
 import 'legal_rows.dart';
 import 'profile_labels.dart';
@@ -58,6 +59,7 @@ class ProviderProfileScreen extends ConsumerWidget {
             ),
             const SizedBox(height: ManoSpacing.sm),
             const _SessionRow(),
+            const DeleteAccountRow(),
           ],
         ),
       ),

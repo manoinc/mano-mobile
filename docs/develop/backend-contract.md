@@ -44,6 +44,7 @@ For a phone to reach it, run the gateway with `BIND_ADDR=0.0.0.0:8082` and set
 | `SupportDesk` | `createSupportTicket(subject, description)` → `ticketNumber`, `status` FILED | stub; no PQRS kind | `MockSupportDesk` |
 | `PayoutAccounts` | `registerPayoutAccount`, `payoutBanks` (no read or remove) | **live** (D6), write only | `GatewayPayoutAccounts` (offline: `MockPayoutAccounts`). See [Billing](billing.md) |
 | `SessionRepository` | SuperTokens FDI: `/auth/signin`, `/auth/signup` (with `role`), `/auth/session/refresh`, `/auth/signout` | **live** in `mano-auth` (`:3001`); the gateway *verifies* tokens | `SuperTokensSessionRepository` when configured |
+| `AccountDeletion` | mano-auth `POST /account/delete` (bearer, header mode) → 200 | **coded against the contract**, on mano-auth branch `feat/launch-readiness` | `SupertokensAccountDeletion` when configured. See [Signing in](auth.md#deleting-the-account) |
 
 Every live D4/D5/D7 operation needs a signed-in caller; both apps now create
 real accounts through `mano-auth` (see **Auth**).

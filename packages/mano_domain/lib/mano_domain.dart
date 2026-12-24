@@ -81,6 +81,7 @@ export 'src/reviews/review_page.dart';
 export 'src/reviews/review_repository.dart';
 export 'src/scheduling/availability.dart';
 export 'src/scheduling/availability_repository.dart';
+export 'src/session/account_deletion.dart';
 export 'src/session/auth_failure.dart';
 export 'src/session/authenticated_user.dart';
 export 'src/session/credentials.dart';

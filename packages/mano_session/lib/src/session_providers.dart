@@ -75,6 +75,16 @@ final passwordlessAuthProvider = Provider<PasswordlessAuth>((ref) {
   return SupertokensPasswordlessAuth(fdi);
 });
 
+/// Deletes the account through mano-auth; reports [AuthUnavailable] until an API domain is configured.
+final accountDeletionProvider = Provider<AccountDeletion>((ref) {
+  final fdi = ref.watch(superTokensFdiProvider);
+  if (fdi == null) return const _NoAccountDeletion();
+  return SupertokensAccountDeletion(
+    fdi,
+    accessToken: () => ref.read(sessionProvider.notifier).freshAccessToken(),
+  );
+});
+
 /// Google and Apple; a provider without a client in this build reports [AuthUnavailable].
 final socialAuthProvider = Provider<SocialAuth>((ref) {
   final fdi = ref.watch(superTokensFdiProvider);
@@ -113,6 +123,14 @@ final class _NoPasswordless implements PasswordlessAuth {
     OtpChallenge challenge,
     String code,
   ) async => const Err(_noAuthDomain);
+}
+
+final class _NoAccountDeletion implements AccountDeletion {
+  const _NoAccountDeletion();
+
+  @override
+  Future<Result<void, AuthFailure>> deleteAccount() async =>
+      const Err(_noAuthDomain);
 }
 
 final class _NoSocial implements SocialAuth {

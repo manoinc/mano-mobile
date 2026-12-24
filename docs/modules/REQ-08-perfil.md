@@ -80,7 +80,8 @@ with the radicado and "Listo".
 Three `ManoToggleRow`s (`notificationPreferencesProvider`, in memory only until
 push lands), Idioma fixed to Español (disabled), "Términos y condiciones" and
 "Política de privacidad" (`LegalRows`, which open the published pages in
-`LegalLinks` in the browser) and the version
+`LegalLinks` in the browser), "Eliminar cuenta" for people signed in
+(`DeleteAccountRow`, see [Signing in](../develop/auth.md)) and the version
 (`requesterAppVersion` in `config.dart`).
 
 ## Ports

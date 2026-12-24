@@ -57,6 +57,14 @@ final class SessionManager extends AsyncNotifier<SessionState> {
     state = const AsyncData(SignedOut());
   }
 
+  /// Resolves to the failure, or `null` once the account is gone and this device signed out.
+  Future<AuthFailure?> deleteAccount() async {
+    final result = await ref.read(accountDeletionProvider).deleteAccount();
+    if (result case Err(:final failure)) return failure;
+    await signOut();
+    return null;
+  }
+
   /// Clears a failure the user has already been shown.
   void acknowledgeFailure() {
     if (state.value case SignedOut(lastFailure: != null)) {

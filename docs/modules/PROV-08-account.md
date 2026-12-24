@@ -46,6 +46,12 @@ Petición · Queja · Reclamo · Sugerencia, Asunto (≤ 120), "Cuéntanos qué 
 queja", the radicado (`MANO-yyyymmdd-0001` from the mock), a "Radicada" chip,
 the date, and "Listo". A failure stays on the form as a `ManoNotice`.
 
+### Legal and Eliminar cuenta
+
+Perfil links "Términos y condiciones" and "Política de privacidad"
+(`LegalRows` → `LegalLinks`, in the browser). Signed in, "Eliminar cuenta"
+closes the list; see [Signing in](../develop/auth.md#deleting-the-account).
+
 ### Cuenta para pagos (HU-T6)
 
 Wise's "Add a recipient" for the first screen, then one question per screen

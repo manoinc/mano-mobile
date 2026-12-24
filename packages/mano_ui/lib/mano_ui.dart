@@ -47,6 +47,7 @@ export 'src/widgets/mano_country_picker_sheet.dart';
 export 'src/widgets/mano_account_needed_sheet.dart';
 export 'src/widgets/mano_credentials_sheet.dart';
 export 'src/widgets/mano_date_strip.dart';
+export 'src/widgets/mano_delete_account_sheet.dart';
 export 'src/widgets/mano_detail_row.dart';
 export 'src/widgets/mano_dialog.dart';
 export 'src/widgets/mano_emphasis_text.dart';
