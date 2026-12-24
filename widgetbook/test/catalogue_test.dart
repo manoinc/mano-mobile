@@ -40,7 +40,8 @@ void main() {
         'Overlays',
         'Navigation & layout',
         'Chat',
-        'Profile & earnings',
+        'Profile & reviews',
+        'Payments & photos',
       ]),
     );
   });

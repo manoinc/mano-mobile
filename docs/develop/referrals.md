@@ -2,8 +2,8 @@
 
 Professionals bring in professionals. A Proveedor shares an invite link from
 Mano Profesionales. The colleague who signs up with it is recorded as their
-referral. Once that colleague passes the identity check, the inviter earns
-Mano coins, credited once per colleague.
+referral, and counts as verified once they pass the identity check. No reward
+is offered: it used to be Mano coins ([Archived features](archived-features.md)).
 
 The requester's "¿Tienes un código?" is a different flow. There a client saves
 a professional with `linkWorkerByReferralCode` (see [Profiles](profiles.md)).
@@ -30,9 +30,8 @@ Perfil → "Invita a un colega" opens the referral sheet:
   (`textSharerProvider`, share_plus) with a short invitation, the code and the
   link.
 - **Copiar código** copies the code.
-- The card offers "Gana N Mano coins por cada colega verificado" whenever a
-  reward runs, even with no invites yet. When there is at least one invite, the
-  card and the sheet add "N colegas invitados · M verificados".
+- When there is at least one invite, the card and the sheet add "N colegas
+  invitados · M verificados".
 
 ## Opening the link
 
@@ -86,8 +85,6 @@ is only redeemed by a new account's onboarding.
 |---|---|
 | `mutation redeemWorkerReferral(code: String!): WorkerProfile!` | `GatewayWorkerReferralRedeemer` |
 | `WorkerProfile.referralsCount: Int!`, `WorkerProfile.verifiedReferralsCount: Int!` | `ReferralProgram.invited`, `.verified` |
-| `Query.referralReward { coinsPerColleague: Int! }` (billing config, default 10) | `ReferralProgram.coinsPerColleague` |
-| `CoinMovement.type = REFERRAL_BONUS` | Billetera: "Bono por referido" |
 
 The referral fields are read by a query of their own
 (`GatewayProviderProfileRepository.referral`). A gateway without them loses only
@@ -110,8 +107,8 @@ other code as unknown.
   `com.manoInc.manoprofesional`, which must be published, at least on a testing
   track, before the install referrer carries anything. The App Store button
   appears once `appStoreUrl` is set in mano-landing's `src/data/referral.ts`.
-- **Backend.** The mobile app needs `redeemWorkerReferral`, the two counts and
-  `referralReward` on the gateway. Ship the gateway first.
+- **Backend.** The mobile app needs `redeemWorkerReferral` and the two counts
+  on the gateway. Ship the gateway first.
 
 ## Testing on the A36
 

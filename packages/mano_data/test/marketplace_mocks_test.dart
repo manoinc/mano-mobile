@@ -72,7 +72,7 @@ void main() {
     setUp(() => requests = MockServiceRequestRepository(now: _clock));
 
     test(
-      'pending leads are real jobs: every category, zone and photos',
+      'pending requests are real jobs: every category, zone and photos',
       () async {
         final pending = await requests.mine(
           status: ServiceRequestStatus.pending,

@@ -56,10 +56,6 @@ to see each one in light and dark, at phone size and at large text, with knobs.
 | `ManoOfferCard` | An offer: price, pricing model, zone; optional status, trailing action, rating badge and provider tap. |
 | `ManoProjectCard` | A job in a list: person, title, date, price, status. |
 | `ManoRequestCard` | An incoming request with message and an `actions` slot. |
-| `ManoProjectSummaryCard` | A posted project: title, subtitle, status chip, optional trailing label. |
-| `ManoLeadCard` | An open project to quote on: title, category and age, budget, cost ("Gratis"). |
-| `ManoQuoteCard` | A quote: avatar slot, name, price, message box, status, Elegir and Descartar; optional rating badge and provider tap. |
-| `ManoAmountPad` | A big centred amount over a numeric keypad with a "000" key. |
 | `ManoBookingCard` | A booking summary. |
 | `ManoConversationTile` | An inbox row with unread badge. |
 | `ManoPersonRow`, `ManoDetailRow`, `ManoTagList` | People with rating, label/value rows, tag chips. |
@@ -69,7 +65,7 @@ to see each one in light and dark, at phone size and at large text, with knobs.
 | `ManoMethodRow` | A saved payment method: mark, name, detail, optional tag, and a small outlined action ("Editar"). |
 | `ManoInfoCard` | An outlined reassurance card: icon, title, message and an optional link ("Paga siempre a través de Mano"). |
 | `ManoProfileHeader`, `ManoGreetingHeader` | Profile top with an optional contact line, "Hola, …" header. |
-| `ManoStatTile`, `ManoReferralCard` | One standing figure; the invite-a-colleague card, with coin and progress only when a reward runs. |
+| `ManoStatTile`, `ManoReferralCard` | One standing figure; the invite-a-colleague card, with progress once somebody was invited. |
 
 ### Status and feedback
 
@@ -98,7 +94,7 @@ to see each one in light and dark, at phone size and at large text, with knobs.
 
 | Component | Use it for |
 |---|---|
-| `ManoBottomNavBar` | Four tabs around a raised centre action. |
+| `ManoBottomNavBar` | The tab bar: an icon and a label per tab. |
 | `ManoHeroScaffold` | Full-bleed brand screens: wordmark, headline, an `actions` slot (usually `ManoWelcomeActions`), footnote. |
 | `ManoIllustratedStep` | A step led by a full-bleed picture (an app asset, passed as a slot): one highlighted line, Tomar foto, an optional quiet action. |
 | `ManoSignInLayout` | Wise's log-in: round close, bold title, fields, the flame "Continuar", an underlined link, and a footer pinned to the bottom under a grey label (hidden while the keyboard is up). |

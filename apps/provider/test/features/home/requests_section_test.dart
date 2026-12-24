@@ -109,7 +109,6 @@ void main() {
   testWidgets('lists pending requests with accept and reject', (tester) async {
     await _pump(tester);
 
-    expect(find.text('Solicitudes'), findsWidgets);
     expect(_card('request-1'), findsOneWidget);
     expect(_card('request-2'), findsOneWidget);
     expect(_card('request-3'), findsNothing);
@@ -292,9 +291,7 @@ void main() {
     expect(find.text('No tienes solicitudes pendientes'), findsOneWidget);
   });
 
-  testWidgets('cards show the category, zone, photo and lead cost', (
-    tester,
-  ) async {
+  testWidgets('cards show the category, zone, photo and price', (tester) async {
     await _pump(tester);
     expect(_inCard('request-1', 'Limpieza · Chapinero'), findsOneWidget);
     expect(_inCard('request-2', 'Plomería · Laureles'), findsOneWidget);
@@ -321,16 +318,5 @@ void main() {
       find.descendant(of: sheet, matching: find.text('Plomería · Laureles')),
       findsOneWidget,
     );
-  });
-
-  testWidgets('accepting a service request costs no coins', (tester) async {
-    final c = await pumpRouterAt(
-      tester,
-      '/home',
-      session: FakeSessionRepository(onRestore: () async => Ok(fakeSession())),
-    );
-    final before = (await c.read(walletProvider.future)).balance;
-    await _tapInCard(tester, 'request-2', 'Aceptar');
-    expect((await c.read(walletProvider.future)).balance, before);
   });
 }

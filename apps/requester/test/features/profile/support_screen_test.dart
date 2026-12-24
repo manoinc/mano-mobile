@@ -133,7 +133,10 @@ void main() {
       final desk = FakeSupportDesk(tickets: [fakeTicket()], threads: threads);
       await pump(tester, desk, path: '/profile/support/t1');
 
-      expect(find.text('Me cobraron dos veces el mismo lead.'), findsOneWidget);
+      expect(
+        find.text('Me cobraron dos veces el mismo servicio.'),
+        findsOneWidget,
+      );
       expect(find.text('Soporte Mano'), findsOneWidget);
       expect(find.text('Ya lo revisamos.'), findsOneWidget);
 

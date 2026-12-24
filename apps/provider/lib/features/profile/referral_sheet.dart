@@ -5,7 +5,6 @@ import 'package:mano_session/mano_session.dart';
 import 'package:mano_ui/mano_ui.dart';
 
 import 'profile_labels.dart';
-import 'provider_profile_screen.dart';
 
 Future<void> showReferralSheet(BuildContext context, ReferralProgram program) =>
     showManoSheet<void>(
@@ -40,7 +39,6 @@ class _ReferralSheetState extends ConsumerState<_ReferralSheet> {
   @override
   Widget build(BuildContext context) {
     final program = widget.program;
-    final coins = program.coinsPerColleague;
     final text = Theme.of(context).textTheme;
 
     return SafeArea(
@@ -54,10 +52,7 @@ class _ReferralSheetState extends ConsumerState<_ReferralSheet> {
             Text('Invita a un colega', style: text.headlineSmall),
             const SizedBox(height: ManoSpacing.xs),
             Text(
-              coins == null
-                  ? 'Comparte tu código con colegas que quieran trabajar en Mano.'
-                  : 'Cuando un colega se une con tu código y verifica su '
-                        'identidad, ganas $coins Mano coins en tu Billetera.',
+              'Comparte tu código con colegas que quieran trabajar en Mano.',
               style: text.bodyMedium?.copyWith(color: context.palette.muted),
             ),
             const SizedBox(height: ManoSpacing.md),
@@ -87,12 +82,6 @@ class _ReferralSheetState extends ConsumerState<_ReferralSheet> {
             ManoOutlineButton(
               label: _codeCopied ? 'Código copiado' : 'Copiar código',
               onPressed: _copy,
-            ),
-            Center(
-              child: ManoTextAction(
-                label: 'Ver mi Billetera',
-                onPressed: () => goToWallet(context),
-              ),
             ),
           ],
         ),

@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mano_session/mano_session.dart';
 
-import '../projects/account_gate.dart';
+import '../account/account_gate.dart';
 
 /// Escribir: opens the chat about [jobId] and goes to it.
 class JobChatButton extends ConsumerStatefulWidget {

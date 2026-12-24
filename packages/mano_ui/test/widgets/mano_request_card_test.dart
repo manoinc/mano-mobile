@@ -85,4 +85,30 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('shows the photo, category and zone', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        ManoRequestCard(
+          clientName: 'Laura',
+          clientPhotoUrl: '',
+          title: 'Fuga',
+          message: 'Gotea',
+          scheduleLabel: 'hoy',
+          amountLabel: '\$1',
+          rateLabel: '/h',
+          onTap: () {},
+          categoryLabel: 'Plomería',
+          zoneLabel: 'Laureles',
+          photoUrl: 'https://example.com/a.jpg',
+          photoCount: 2,
+        ),
+      ),
+    );
+    expect(find.text('Plomería · Laureles'), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
+    expect(find.byKey(const Key('request-card-photo')), findsOneWidget);
+  });
 }

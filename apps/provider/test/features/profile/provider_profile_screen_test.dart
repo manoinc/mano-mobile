@@ -120,13 +120,11 @@ void main() {
     });
   });
 
-  testWidgets('shows the tasker, the week total and the chart', (tester) async {
+  testWidgets('shows the tasker, and no simulated earnings', (tester) async {
     await _pump(tester);
     expect(find.text('Andrés Castro'), findsOneWidget);
     expect(find.byIcon(Icons.verified), findsWidgets);
-    expect(find.text('\$765.000'), findsOneWidget);
-    expect(find.textContaining('Próximo pago'), findsOneWidget);
-    expect(find.byType(ManoBarChart), findsOneWidget);
+    expect(find.text('Ganancias'), findsNothing);
   });
 
   testWidgets('a nameless pro sees their masked phone, else Tu perfil', (
@@ -145,13 +143,6 @@ void main() {
       profile: LiveShapedProfile(displayName: '', phone: ''),
     );
     expect(find.text('Tu perfil'), findsOneWidget);
-  });
-
-  testWidgets('switching to Este mes changes the total', (tester) async {
-    await _pump(tester);
-    await tester.tap(find.text('Este mes'));
-    await tester.pumpAndSettle();
-    expect(find.text('\$2.650.000'), findsOneWidget);
   });
 
   testWidgets('shows the stats grid with the live rating', (tester) async {
@@ -204,12 +195,18 @@ void main() {
     expect(find.text('4,8 · 12 reseñas'), findsOneWidget);
   });
 
-  testWidgets('the earnings section opens the breakdown', (tester) async {
-    await _pump(tester);
-    await tester.tap(find.text('Ver desglose'));
+  testWidgets('Cuenta para pagos opens the payout account', (tester) async {
+    final session = FakeSessionRepository(
+      onRestore: () async => Ok(fakeSession()),
+    );
+    final c = await _pump(tester, session: session);
+    await c.read(sessionProvider.future);
     await tester.pumpAndSettle();
-    expect(find.text('Trabajos pagados'), findsOneWidget);
-    expect(find.textContaining('Laura Pérez'), findsWidgets);
+
+    await _scrollTo(tester, 'Cuenta para pagos');
+    await tester.tap(find.text('Cuenta para pagos'));
+    await tester.pumpAndSettle();
+    expect(routerPath(c), '/profile/payout');
   });
 
   testWidgets('the services row leads to Mis servicios', (tester) async {
@@ -259,33 +256,21 @@ void main() {
     expect(find.text('Código copiado'), findsOneWidget);
   });
 
-  testWidgets('the card offers coins per verified colleague', (tester) async {
+  testWidgets('the card counts the colleagues invited', (tester) async {
     await _pump(tester);
     await _centre(tester, find.byType(ManoReferralCard));
-    expect(
-      find.text('Gana 10 Mano coins por cada colega verificado'),
-      findsOneWidget,
-    );
     expect(find.text('2 colegas invitados · 1 verificado'), findsOneWidget);
   });
 
-  testWidgets('with no invites yet the offer still shows, without counts', (
-    tester,
-  ) async {
+  testWidgets('with no invites yet the card shows no counts', (tester) async {
     await _pump(
       tester,
       profile: LiveShapedProfile(
-        program: const ReferralProgram(
-          code: 'RP-1a2b3c4d',
-          coinsPerColleague: 10,
-        ),
+        program: const ReferralProgram(code: 'RP-1a2b3c4d'),
       ),
     );
     await _centre(tester, find.byType(ManoReferralCard));
-    expect(
-      find.text('Gana 10 Mano coins por cada colega verificado'),
-      findsOneWidget,
-    );
+    expect(find.byType(ManoReferralCard), findsOneWidget);
     expect(find.textContaining('invitado'), findsNothing);
   });
 
@@ -303,14 +288,20 @@ void main() {
     expect(shared.single, endsWith('https://manoapp.co/r/ANDRES-M4N0'));
   });
 
-  testWidgets('the referral sheet links to Billetera', (tester) async {
-    final c = await _pump(tester);
+  testWidgets('the referral card and sheet promise no reward', (tester) async {
+    await _pump(tester);
     await _centre(tester, find.byType(ManoReferralCard));
+    expect(find.textContaining('coins'), findsNothing);
+    expect(find.text('Comparte tu código\nANDRES-M4N0'), findsOneWidget);
+
     await tester.tap(find.byType(ManoReferralCard));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Ver mi Billetera'));
-    await tester.pumpAndSettle();
-    expect(routerPath(c), '/wallet');
+
+    expect(
+      find.text('Comparte tu código con colegas que quieran trabajar en Mano.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('coins'), findsNothing);
   });
 
   group('identity', () {
@@ -368,9 +359,7 @@ void main() {
       expect(find.text('Calificación'), findsOneWidget);
     });
 
-    testWidgets('a code-only referral shares the code without a reward', (
-      tester,
-    ) async {
+    testWidgets('a code-only referral shares the code', (tester) async {
       await _pump(tester, profile: LiveShapedProfile());
       await _centre(tester, find.byType(ManoReferralCard));
       expect(find.textContaining('Mano coins'), findsNothing);

@@ -6,7 +6,6 @@ import '../activity/activity_providers.dart';
 import '../availability/availability_providers.dart';
 import '../conversation_providers.dart';
 import '../marketplace_providers.dart';
-import '../projects/project_providers.dart';
 import '../services/my_offers_provider.dart';
 
 /// The signed-in user's reads that change on the other side of the marketplace.
@@ -19,9 +18,6 @@ final List<ProviderOrFamily> marketplaceReads = [
   myAvailabilityRulesProvider,
   myCalendarBlocksProvider,
   myCalendarFeedProvider,
-  myProjectsProvider,
-  openProjectsProvider,
-  myQuotesProvider,
 ];
 
 /// Marks every marketplace read stale; pass `ref.invalidate` from a Ref or a WidgetRef.

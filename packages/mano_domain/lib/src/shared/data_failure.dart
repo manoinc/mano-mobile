@@ -43,20 +43,3 @@ final class DataUnavailable extends DataFailure {
   @override
   String toString() => 'DataUnavailable(detail: $detail)';
 }
-
-/// The wallet cannot cover a cost.
-final class InsufficientCoins extends DataFailure {
-  const InsufficientCoins();
-
-  @override
-  bool operator ==(Object other) => other is InsufficientCoins;
-
-  @override
-  int get hashCode => (InsufficientCoins).hashCode;
-
-  @override
-  String get message => 'No tienes suficientes Mano coins.';
-
-  @override
-  String toString() => 'InsufficientCoins()';
-}

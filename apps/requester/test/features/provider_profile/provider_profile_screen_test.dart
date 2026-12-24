@@ -6,8 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mano_session/mano_session.dart';
 import 'package:mano_ui/mano_ui.dart';
 
+import '../../support/fake_session_repository.dart';
 import '../../support/pump_app.dart';
-import '../projects/projects_fakes.dart';
 import 'provider_profile_fakes.dart';
 
 const _route = '/provider/w1';

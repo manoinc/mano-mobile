@@ -27,10 +27,6 @@ final class _Fetches {
     myJobsProvider.overrideWith(
       (ref) => count('jobs', () => ref.watch(jobRepositoryProvider).mine()),
     ),
-    myQuotesProvider.overrideWith(
-      (ref) =>
-          count('quotes', () => ref.watch(leadRepositoryProvider).myQuotes()),
-    ),
     myOffersProvider.overrideWith(
       (ref) =>
           count('offers', () => ref.watch(offerManagementProvider).myOffers()),
@@ -69,9 +65,7 @@ Future<void> _pull(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('pulling Inicio refetches requests, jobs and quotes', (
-    tester,
-  ) async {
+  testWidgets('pulling Inicio refetches requests and jobs', (tester) async {
     final fetches = await _pumpAt(tester, '/home');
     final before = Map.of(fetches.counts);
 
@@ -79,7 +73,6 @@ void main() {
 
     expect(fetches.counts['requests'], before['requests']! + 1);
     expect(fetches.counts['jobs'], before['jobs']! + 1);
-    expect(fetches.counts['quotes'], (before['quotes'] ?? 0) + 1);
   });
 
   testWidgets('pulling the Agenda refetches the jobs', (tester) async {

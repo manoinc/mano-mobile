@@ -3,15 +3,14 @@ import 'package:flutter/material.dart';
 import '../theme/mano_theme.dart';
 import 'mano_press_scale.dart';
 
-/// An invitation to refer a colleague: a dark card, a coin when a reward runs, and how it is going.
+/// An invitation to refer a colleague: a dark card and how it is going.
 ///
-/// The motif is shapes and icons only (overlapping circles plus a flame coin).
+/// The motif is shapes and icons only (two overlapping circles).
 class ManoReferralCard extends StatelessWidget {
   const ManoReferralCard({
     required this.title,
     required this.subtitle,
     required this.onTap,
-    this.coinLabel,
     this.detail,
     super.key,
   });
@@ -19,8 +18,6 @@ class ManoReferralCard extends StatelessWidget {
   final String title;
   final String subtitle;
 
-  /// The number on the coin, e.g. "10"; no coin without a reward.
-  final String? coinLabel;
   final VoidCallback onTap;
 
   /// A line under the copy, e.g. "3 colegas invitados · 2 verificados".
@@ -67,7 +64,7 @@ class ManoReferralCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: ManoSpacing.md),
-                    _Motif(coinLabel: coinLabel),
+                    const _Motif(),
                   ],
                 ),
                 if (line != null) ...[
@@ -89,9 +86,7 @@ class ManoReferralCard extends StatelessWidget {
 }
 
 class _Motif extends StatelessWidget {
-  const _Motif({required this.coinLabel});
-
-  final String? coinLabel;
+  const _Motif();
 
   Widget _circle(
     BuildContext context,
@@ -137,25 +132,6 @@ class _Motif extends StatelessWidget {
                 context.palette.sand,
               ),
             ),
-            if (coinLabel case final coin?)
-              Positioned(
-                right: 0,
-                top: 0,
-                child: Container(
-                  width: 36,
-                  height: 36,
-                  alignment: Alignment.center,
-                  decoration: const BoxDecoration(
-                    color: ManoColors.flame,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Text(
-                    coin,
-                    style: Theme.of(context).textTheme.titleSmall
-                        ?.copyWith(color: Colors.white),
-                  ),
-                ),
-              ),
           ],
         ),
       ),

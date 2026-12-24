@@ -4,24 +4,19 @@ import 'package:go_router/go_router.dart';
 import 'package:mano_session/mano_session.dart';
 import 'package:mano_ui/mano_ui.dart';
 
-import '../projects/project_labels.dart';
 import 'activity_labels.dart';
 import 'request_sheet.dart';
 
 /// One Actividad row, drawn with the card its kind already has.
 class ActivityCard extends ConsumerWidget {
-  const ActivityCard({required this.item, required this.now, super.key});
+  const ActivityCard({required this.item, super.key});
 
   final ActivityItem item;
-
-  /// For the project cards' "hace 5h".
-  final DateTime now;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => switch (item) {
     JobActivity(:final job) => _jobCard(context, job),
     RequestActivity(:final request) => _requestCard(context, ref, request),
-    ProjectActivity(:final project) => _projectCard(context, project),
   };
 
   Widget _jobCard(BuildContext context, Job job) {
@@ -57,19 +52,6 @@ class ActivityCard extends ConsumerWidget {
       ),
       priceLabel: shortPrice(request.offer.amountCop, request.offer.rateType),
       onTap: () => _openRequest(context, ref, request),
-    );
-  }
-
-  Widget _projectCard(BuildContext context, Project project) {
-    final line = projectStatusLine(project);
-    return ManoProjectSummaryCard(
-      key: Key('project-card-${project.id}'),
-      title: project.title,
-      subtitle: projectSubtitle(project, now),
-      statusLabel: line.label,
-      statusTone: line.tone,
-      trailingLabel: line.trailing,
-      onTap: () => context.push('/projects/project/${project.id}'),
     );
   }
 

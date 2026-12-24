@@ -1,10 +1,12 @@
 import '../session/credentials_validation.dart';
 import '../shared/colombian_mobile.dart';
 import '../shared/legal_id.dart';
-import '../wallet/coin_purchase_draft.dart' show PsePersonType;
 
 /// How a finished job is paid; cards wait on a tokenizer.
 enum JobPaymentMethod { nequi, pse }
+
+/// Whom PSE charges: a person or a company.
+enum PsePersonType { natural, juridical }
 
 enum JobPaymentProblem {
   noMethod,

@@ -8,7 +8,7 @@ reactivate or delete. It is also the way into availability (PROV-03).
 | Route | Screen | File |
 |---|---|---|
 | `/services` (Servicios tab) | `MyServicesScreen()` | `apps/provider/lib/features/services/my_services_screen.dart` |
-| `/services/new` (full screen; also the centre "+") | `OfferEditorScreen()` | `apps/provider/lib/features/services/offer_editor_screen.dart` |
+| `/services/new` (full screen) | `OfferEditorScreen()` | `apps/provider/lib/features/services/offer_editor_screen.dart` |
 | `/services/offer/:id` (full screen) | `OfferEditorScreen(offerId:)` | same |
 
 `offer_labels.dart` maps domain to copy: `pricingModel` ("Precio fijo" /

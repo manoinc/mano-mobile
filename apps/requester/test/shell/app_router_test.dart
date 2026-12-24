@@ -69,12 +69,12 @@ void main() {
     expect(container.read(requesterRouterProvider), same(first));
   });
 
-  group('module routes', () {
-    Future<void> go(WidgetTester tester, ProviderContainer c, String to) async {
-      c.read(requesterRouterProvider).go(to);
-      await tester.pumpAndSettle();
-    }
+  Future<void> go(WidgetTester tester, ProviderContainer c, String to) async {
+    c.read(requesterRouterProvider).go(to);
+    await tester.pumpAndSettle();
+  }
 
+  group('module routes', () {
     testWidgets('explore: search with an optional category', (tester) async {
       final c = await _pump(tester);
       await go(tester, c, '/home/search?category=cleaning');
@@ -148,5 +148,31 @@ void main() {
     await tester.tap(find.byType(ManoConversationTile).first);
     await tester.pumpAndSettle();
     expect(c.read(requesterRouterProvider).state.uri.path, '/inbox/conv-1');
+  });
+
+  group('old links', () {
+    test('publishing goes home and a project goes to Actividad', () {
+      expect(legacyRedirect('/publish'), '/home');
+      expect(legacyRedirect('/projects/project/p1'), '/projects');
+      expect(legacyRedirect('/home'), isNull);
+      expect(legacyRedirect('/projects'), isNull);
+      expect(legacyRedirect('/projects/job/j1'), isNull);
+    });
+
+    testWidgets('/publish and /publish?category= land on /home', (
+      tester,
+    ) async {
+      final c = await _pump(tester);
+      await go(tester, c, '/publish');
+      expect(_location(c), '/home');
+      await go(tester, c, '/publish?category=plumbing');
+      expect(_location(c), '/home');
+    });
+
+    testWidgets('a project lands on /projects', (tester) async {
+      final c = await _pump(tester);
+      await go(tester, c, '/projects/project/p1');
+      expect(_location(c), '/projects');
+    });
   });
 }

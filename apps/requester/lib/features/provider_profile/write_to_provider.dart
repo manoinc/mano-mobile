@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mano_session/mano_session.dart';
 import 'package:mano_ui/mano_ui.dart';
 
-import '../projects/account_gate.dart';
+import '../account/account_gate.dart';
 
 /// Escribir: the profile's one flame action, opening a chat with the provider.
 class WriteToProviderButton extends ConsumerStatefulWidget {

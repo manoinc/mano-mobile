@@ -48,7 +48,6 @@ void main() {
       expect(const ChatUpload('c1'), const ChatUpload('c1'));
       expect(const ChatUpload('c1') == const ChatUpload('c2'), isFalse);
       expect(const AvatarUpload(), const AvatarUpload());
-      expect(const ProjectPhotoUpload(), const ProjectPhotoUpload());
       expect(const PortfolioUpload(), const PortfolioUpload());
       expect(const ChatUpload('c1').hashCode, const ChatUpload('c1').hashCode);
     });
@@ -56,7 +55,6 @@ void main() {
     test('each target caps the bytes the media service will keep', () {
       expect(const AvatarUpload().maxBytes, 2 * 1024 * 1024);
       expect(const ChatUpload('c').maxBytes, 100 * 1024 * 1024);
-      expect(const ProjectPhotoUpload().maxBytes, 10 * 1024 * 1024);
       expect(const PortfolioUpload().maxBytes, 10 * 1024 * 1024);
     });
   });

@@ -16,9 +16,6 @@ import '../features/profile/personal_info_screen.dart';
 import '../features/profile/settings_screen.dart';
 import '../features/profile/support_screen.dart';
 import '../features/profile/support_thread_screen.dart';
-import '../features/projects/project_detail_screen.dart';
-import '../features/projects/publish/publish_project_screen.dart';
-import '../features/projects/start_publishing.dart';
 import '../features/provider_profile/provider_profile_screen.dart';
 import '../features/provider_profile/provider_reviews_screen.dart';
 import '../screens/home_tab_screen.dart';
@@ -26,6 +23,13 @@ import '../screens/inbox_tab_screen.dart';
 import '../screens/profile_tab_screen.dart';
 import '../screens/projects_tab_screen.dart';
 import 'nav_shell.dart';
+
+/// Where an old link goes, removed screens included; null leaves it be.
+String? legacyRedirect(String path) => switch (path) {
+  '/publish' => '/home',
+  _ when path.startsWith('/projects/project/') => '/projects',
+  _ => null,
+};
 
 /// The nav shell's tabs and each module's routes (docs/modules/index.md).
 ///
@@ -36,15 +40,11 @@ final requesterRouterProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     navigatorKey: rootKey,
     initialLocation: '/home',
+    redirect: (context, state) => legacyRedirect(state.uri.path),
     routes: [
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) => Consumer(
-          builder: (context, ref, _) => NavShell(
-            navigationShell: navigationShell,
-            onPublish: (category) =>
-                startPublishing(context, ref, category: category),
-          ),
-        ),
+        builder: (context, state, navigationShell) =>
+            NavShell(navigationShell: navigationShell),
         branches: [
           StatefulShellBranch(
             routes: [
@@ -94,12 +94,6 @@ final requesterRouterProvider = Provider<GoRouter>((ref) {
                 path: '/projects',
                 builder: (context, state) => const ProjectsTabScreen(),
                 routes: [
-                  GoRoute(
-                    path: 'project/:id',
-                    builder: (context, state) => ProjectDetailScreen(
-                      projectId: state.pathParameters['id']!,
-                    ),
-                  ),
                   GoRoute(
                     path: 'job/:id',
                     builder: (context, state) =>
@@ -179,7 +173,7 @@ final requesterRouterProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
-      // Reached from offers, quotes and chat, so above the tabs.
+      // Reached from offers and chat, so above the tabs.
       GoRoute(
         path: '/provider/:providerId',
         parentNavigatorKey: rootKey,
@@ -195,13 +189,6 @@ final requesterRouterProvider = Provider<GoRouter>((ref) {
             ),
           ),
         ],
-      ),
-      GoRoute(
-        path: '/publish',
-        parentNavigatorKey: rootKey,
-        builder: (context, state) => PublishProjectScreen(
-          initialCategory: state.uri.queryParameters['category'],
-        ),
       ),
     ],
   );

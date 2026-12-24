@@ -40,7 +40,7 @@ read them on any `WorkerProfile`).
 | Field | In the app |
 |---|---|
 | `responseRatePct` | null live; the tile is hidden |
-| referral counts and reward (`ReferralProgram.invited`, `.verified`, `.coinsPerColleague`) | 0 and null until the gateway serves them; the card then shows the code only. See [Referrals](referrals.md) |
+| referral counts (`ReferralProgram.invited`, `.verified`) | 0 until the gateway serves them; the card then shows the code only. See [Referrals](referrals.md) |
 | `bio`, `yearsExperience`, `skills`, portfolio | kept in memory for the session (`localProviderDetailsProvider`), starting blank; hidden while blank |
 
 A screen hides what is not served rather than showing a mock number next to
@@ -65,7 +65,7 @@ Codes look like `RP-1a2b3c4d` and match exactly, case included, so
 Perfil → "¿Tienes un código?"; an unknown code reads "Ese código no existe".
 
 That is the client saving a professional. Professionals inviting
-professionals, with links and coins, is [Referrals](referrals.md).
+professionals, with links, is [Referrals](referrals.md).
 
 ## Adapters
 
@@ -75,4 +75,4 @@ professionals, with links and coins, is [Referrals](referrals.md).
 | `ProviderProfileRepository`, `ProviderProfileEditor` | `GatewayProviderProfileRepository` | `MockProviderProfileRepository` |
 | `ReferralLinker` | `GatewayReferralLinker` | `MockReferralLinker` |
 
-`offlineMarketplaceProvider` picks between them, as for the wallet.
+`offlineMarketplaceProvider` picks between them.

@@ -6,14 +6,13 @@ import 'package:mano_ui/mano_ui.dart';
 
 import '../account/account_gate.dart';
 import 'account_rows.dart';
-import 'earnings_section.dart';
 import 'profile_labels.dart';
 import 'referral_sheet.dart';
 import 'reviews_section.dart';
 import 'skills_row.dart';
 import 'stats_grid.dart';
 
-/// Perfil: earnings, standing, reviews, the public profile, skills, referrals.
+/// Perfil: standing, reviews, the public profile, skills, referrals.
 class ProviderProfileScreen extends ConsumerWidget {
   const ProviderProfileScreen({super.key});
 
@@ -31,8 +30,6 @@ class ProviderProfileScreen extends ConsumerWidget {
           children: [
             if (profile != null)
               _Header(profile: profile, stats: stats, rating: rating),
-            const SizedBox(height: ManoSpacing.lg),
-            const EarningsSection(),
             const SizedBox(height: ManoSpacing.lg),
             const StatsGrid(),
             const SizedBox(height: ManoSpacing.lg),
@@ -59,27 +56,20 @@ class ProviderProfileScreen extends ConsumerWidget {
   }
 }
 
-/// The invitation; the coin and the offer only where a reward program runs.
 class _ReferralCard extends StatelessWidget {
   const _ReferralCard({required this.program});
 
   final ReferralProgram program;
 
   @override
-  Widget build(BuildContext context) {
-    final coins = program.coinsPerColleague;
-    return ManoReferralCard(
-      title: 'Invita a un colega',
-      subtitle: coins == null
-          ? 'Comparte tu código\n${program.code}'
-          : referralOfferText(coins),
-      coinLabel: coins == null ? null : '$coins',
-      detail: program.invited == 0
-          ? null
-          : referralCountText(program.invited, program.verified),
-      onTap: () => showReferralSheet(context, program),
-    );
-  }
+  Widget build(BuildContext context) => ManoReferralCard(
+    title: 'Invita a un colega',
+    subtitle: 'Comparte tu código\n${program.code}',
+    detail: program.invited == 0
+        ? null
+        : referralCountText(program.invited, program.verified),
+    onTap: () => showReferralSheet(context, program),
+  );
 }
 
 /// Cerrar sesión when signed in; a guest gets Iniciar sesión, as in the requester app.
@@ -237,10 +227,3 @@ Future<void> showPublicProfile(
     ],
   ),
 );
-
-/// Pops the open sheet and goes to the wallet tab.
-void goToWallet(BuildContext context) {
-  final router = GoRouter.of(context);
-  Navigator.of(context, rootNavigator: true).pop();
-  router.go('/wallet');
-}

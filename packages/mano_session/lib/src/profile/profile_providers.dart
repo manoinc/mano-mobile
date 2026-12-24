@@ -50,10 +50,6 @@ final providerProfileEditorProvider = Provider<ProviderProfileEditor>(
       : ref.watch(_liveProviderProfileProvider),
 );
 
-final earningsRepositoryProvider = Provider<EarningsRepository>(
-  (ref) => MockEarningsRepository(),
-);
-
 final providerProfileProvider = FutureProvider<ProviderProfile>(
   (ref) => ref.watch(providerProfileRepositoryProvider).profile(),
 );
@@ -64,8 +60,4 @@ final providerStatsProvider = FutureProvider<ProviderStats>(
 
 final referralProvider = FutureProvider<ReferralProgram>(
   (ref) => ref.watch(providerProfileRepositoryProvider).referral(),
-);
-
-final earningsProvider = FutureProvider.family<EarningsSummary, EarningsPeriod>(
-  (ref, period) => ref.watch(earningsRepositoryProvider).summary(period),
 );

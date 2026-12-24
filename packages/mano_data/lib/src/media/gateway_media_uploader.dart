@@ -89,7 +89,7 @@ mutation Finalize(\$mediaId: ID!) {
       'requestAvatarUpload',
       {'contentType': contentType},
     ),
-    ProjectPhotoUpload() || PortfolioUpload() => null,
+    PortfolioUpload() => null,
   };
 
   // The signature covers these headers, so they go out exactly as issued.

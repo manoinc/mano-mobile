@@ -1,7 +1,7 @@
 import '../result.dart';
 import '../shared/bank.dart';
 import '../shared/data_failure.dart';
-import '../wallet/checkout_term.dart';
+import 'checkout_term.dart';
 import 'job_payment.dart';
 import 'job_payment_draft.dart';
 

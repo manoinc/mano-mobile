@@ -15,31 +15,20 @@ class ManoNavItem {
   final String label;
 }
 
-/// The app's bottom bar: destinations spread evenly, or split either side of
-/// a raised CREATE action.
-///
-/// The centre action is not one of [items] and never touches [currentIndex]
-/// -- it starts a flow rather than navigating to a tab, which is why it gets
-/// its own callback instead of a fifth index.
+/// The app's bottom bar: destinations spread evenly.
 class ManoBottomNavBar extends StatelessWidget {
   const ManoBottomNavBar({
     required this.items,
     required this.currentIndex,
     required this.onTap,
-    this.onActionTap,
     super.key,
   });
 
-  /// With a centre action, an even count split half either side of it.
   final List<ManoNavItem> items;
 
-  /// Index into [items] -- NOT an index into the row of slots. The center
-  /// action button is not one of [items] and never affects this index.
+  /// Index into [items].
   final int currentIndex;
   final ValueChanged<int> onTap;
-
-  /// The raised centre action; omitted, the items spread evenly.
-  final VoidCallback? onActionTap;
 
   @override
   Widget build(BuildContext context) {
@@ -57,11 +46,8 @@ class ManoBottomNavBar extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              for (var i = 0; i < items.length; i++) ...[
-                if (onActionTap != null && i == items.length ~/ 2)
-                  _ActionButton(onTap: onActionTap!),
-                Expanded(child: _sideItem(context, i)),
-              ],
+              for (var i = 0; i < items.length; i++)
+                Expanded(child: _item(context, i)),
             ],
           ),
         ),
@@ -69,7 +55,7 @@ class ManoBottomNavBar extends StatelessWidget {
     );
   }
 
-  Widget _sideItem(BuildContext context, int index) {
+  Widget _item(BuildContext context, int index) {
     final item = items[index];
     final selected = index == currentIndex;
     final color = selected ? ManoColors.flame : context.palette.faint;
@@ -93,7 +79,7 @@ class ManoBottomNavBar extends StatelessWidget {
   }
 }
 
-/// A side item's hit area: a ripple that spreads and fades like a drop
+/// An item's hit area: a ripple that spreads and fades like a drop
 /// landing on still water -- rather than the
 /// platform's own ink splash, which reads as a hard-edged square once it hits
 /// the narrow column each item sits in.
@@ -173,60 +159,6 @@ class _TappableNavItemState extends State<_TappableNavItem>
                 ),
                 widget.child,
               ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The raised CREATE action at the centre of the bar.
-///
-/// Flame is spent once per screen; this is the nav bar's use of it, which is
-/// why it -- alone of the five slots -- gets the brand's hot colour.
-class _ActionButton extends StatefulWidget {
-  const _ActionButton({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  State<_ActionButton> createState() => _ActionButtonState();
-}
-
-class _ActionButtonState extends State<_ActionButton> {
-  static const double _diameter = 56;
-
-  bool _down = false;
-
-  void _set(bool down) {
-    if (_down != down) setState(() => _down = down);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Transform.translate(
-      offset: const Offset(0, -12),
-      child: Listener(
-        onPointerDown: (_) => _set(true),
-        onPointerUp: (_) => _set(false),
-        onPointerCancel: (_) => _set(false),
-        child: AnimatedScale(
-          scale: _down ? 0.97 : 1,
-          duration: ManoMotion.quick,
-          curve: ManoMotion.entrance,
-          child: Material(
-            color: ManoColors.flame,
-            shape: const CircleBorder(),
-            elevation: 2,
-            child: InkWell(
-              customBorder: const CircleBorder(),
-              onTap: widget.onTap,
-              child: const SizedBox(
-                width: _diameter,
-                height: _diameter,
-                child: Icon(Icons.add, color: Colors.white),
-              ),
             ),
           ),
         ),

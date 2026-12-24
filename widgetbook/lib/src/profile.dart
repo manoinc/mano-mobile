@@ -8,7 +8,7 @@ Widget _padded(Widget child) =>
     Padding(padding: const EdgeInsets.all(ManoSpacing.md), child: child);
 
 WidgetbookCategory profile() => WidgetbookCategory(
-  name: 'Profile & earnings',
+  name: 'Profile & reviews',
   children: [
     component('ManoAvatarEditor', {
       'Default': (context) => Center(
@@ -16,15 +16,6 @@ WidgetbookCategory profile() => WidgetbookCategory(
           photoUrl: null,
           uploading: context.knobs.boolean(label: 'Uploading'),
           onTap: noop,
-        ),
-      ),
-    }),
-    component('ManoBarChart', {
-      'Week': (context) => _padded(
-        const ManoBarChart(
-          labels: ['L', 'M', 'X', 'J', 'V', 'S', 'D'],
-          values: [0, 180000, 90000, 240000, 0, 135000, 120000],
-          semanticLabel: 'Ganancias por día',
         ),
       ),
     }),
@@ -93,24 +84,15 @@ WidgetbookCategory profile() => WidgetbookCategory(
       'Default': (context) => _padded(
         const ManoReferralCard(
           title: 'Invita a un colega',
-          subtitle: 'Gana 10 Mano coins por cada colega verificado',
-          coinLabel: '10',
+          subtitle: 'Comparte tu código\nRP-1a2b3c4d',
           onTap: noop,
         ),
       ),
       'With invites': (context) => _padded(
         const ManoReferralCard(
           title: 'Invita a un colega',
-          subtitle: 'Gana 10 Mano coins por cada colega verificado',
-          coinLabel: '10',
-          detail: '3 colegas invitados · 2 verificados',
-          onTap: noop,
-        ),
-      ),
-      'Code only': (context) => _padded(
-        const ManoReferralCard(
-          title: 'Invita a un colega',
           subtitle: 'Comparte tu código\nRP-1a2b3c4d',
+          detail: '3 colegas invitados · 2 verificados',
           onTap: noop,
         ),
       ),

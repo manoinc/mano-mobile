@@ -13,33 +13,27 @@ for, what's booked, what's happening now, and what is over.
 ### Actividad tab
 
 "Tu actividad", then one `ManoProjectFilterTabs` row (Pendientes · En curso ·
-Historial) over one list. Each list mixes requests, jobs and
-[projects](REQ-06-projects.md), newest first. How items land in each bucket,
-and why there is no Servicios/Proyectos split:
+Historial) over one list. Each list mixes requests and jobs, newest first.
+How items land in each bucket, and why there is no split by type:
 [Activity filtering architecture](../develop/activity.md).
 
-| Filter | Requests | Jobs | Projects |
-|---|---|---|---|
-| Pendientes (default) | `pending` | none | `open` |
-| En curso | none | `scheduled`, `inProgress` | `awarded` |
-| Historial | `rejected`, `cancelled` | `finished`, `cancelled` | `closed`, `cancelled` |
+| Filter | Requests | Jobs |
+|---|---|---|
+| Pendientes (default) | `pending` | none |
+| En curso | none | `scheduled`, `inProgress` |
+| Historial | `rejected`, `cancelled` | `finished`, `cancelled` |
 
 Accepted requests aren't listed, because accepting one creates a job.
 
-`ActivityCard` draws each item with the card its kind already has:
-
-- **Requests and jobs** use `ManoProjectCard`: the service title, the
-  provider's name and photo, a date (`ManoFormat.dateTime`; for requests the
-  proposed start, or the creation date if there is none), the price
-  (`ManoFormat.cop`, plus `/hora` for hourly) and a `ManoStatusChip`. They are
-  keyed `activity-job-<id>` and `activity-request-<id>`.
-- **Projects** use `ManoProjectSummaryCard`, keyed `project-card-<id>`
-  ([REQ-06](REQ-06-projects.md)).
+`ActivityCard` draws each item as a `ManoProjectCard`: the service title, the
+provider's name and photo, a date (`ManoFormat.dateTime`; for requests the
+proposed start, or the creation date if there is none), the price
+(`ManoFormat.cop`, plus `/hora` for hourly) and a `ManoStatusChip`. Cards are
+keyed `activity-job-<id>` and `activity-request-<id>`.
 
 Taps:
 
 - Tapping a **job** pushes `/projects/job/<id>`.
-- Tapping a **project** pushes `/projects/project/<id>`.
 - Tapping a **request** opens a `ManoPromptSheet` showing the provider, the
   proposed date, the message and any rejection reason. A pending request's
   sheet offers "Cancelar solicitud". On success a snackbar says "Cancelamos tu
@@ -48,12 +42,10 @@ Taps:
 
 The list's other states:
 
-- Each filter has its own `ManoEmptyState` message, with no CTA. The outlined
-  "+ Publicar proyecto" pill floats over every filter, and the shell's centre
-  "+" stays the one flame.
+- Each filter has its own `ManoEmptyState` message, with no CTA.
 - Loading shows a spinner. Errors show "No pudimos cargar tu actividad." with
-  "Reintentar", which invalidates all three list reads. If any one of the three
-  fails, the whole list shows this error.
+  "Reintentar", which invalidates both list reads. If either fails, the whole
+  list shows this error.
 
 ### Job detail
 
@@ -90,7 +82,7 @@ It's app-agnostic so PROV-04 and PROV-05 can reuse it.
 | Provider | Type | Reads |
 |---|---|---|
 | `jobProvider(id)` | `FutureProvider.family<Job?, String>` | `JobRepository.job(id)` |
-| `activityProvider(bucket)` | `FutureProvider.family<List<ActivityItem>, ActivityBucket>` | merges `myServiceRequestsProvider`, `myJobsProvider`, `myProjectsProvider` through `activityIn` |
+| `activityProvider(bucket)` | `FutureProvider.family<List<ActivityItem>, ActivityBucket>` | merges `myServiceRequestsProvider` and `myJobsProvider` through `activityIn` |
 | `jobsByStatusProvider(status)` | `FutureProvider.family<List<Job>, JobStatus>` | filters `myJobsProvider` (provider app) |
 | `requestsByStatusProvider(status)` | `FutureProvider.family<List<ServiceRequest>, ServiceRequestStatus>` | filters `myServiceRequestsProvider` (provider app) |
 | `activityActionsProvider` | `NotifierProvider<ActivityActions, void>` | mutations, below |
@@ -104,8 +96,8 @@ invalidates:
 | `rebook(jobId)` | `JobRepository.rebook` | `myServiceRequestsProvider` |
 | `cancelRequest(id)` | `ServiceRequestRepository.cancel` | `myServiceRequestsProvider` |
 
-The selectors watch the base lists, so invalidating `myJobsProvider`,
-`myServiceRequestsProvider` or `myProjectsProvider` refreshes every filter.
+The selectors watch the base lists, so invalidating `myJobsProvider`
+or `myServiceRequestsProvider` refreshes every filter.
 Screens keep only presentation state: the selected filter and a busy flag.
 
 ## Ports and adapters
@@ -132,19 +124,10 @@ these:
 App-local helpers in `features/activity/`:
 
 - `activity_list.dart`: the list's states and pull-to-refresh
-- `activity_card.dart`: the card per kind, and the request cancel
+- `activity_card.dart`: the card, and the request cancel
 - `activity_labels.dart`: status, price and rate copy
 - `request_sheet.dart`
 - `load_error.dart`
-
-## Removed: `Project`
-
-The tab used to read `Project` / `projectsProvider`. Nothing else referenced
-them, so these are deleted along with their tests:
-
-- `Project`, `ProjectStatus`, `ProjectRepository` (domain)
-- `MockProjectRepository` (data)
-- `projectRepositoryProvider` / `projectsProvider` (session)
 
 ## Tests
 
@@ -156,9 +139,7 @@ them, so these are deleted along with their tests:
   buckets, their order, and a failing source.
 - `apps/requester/test/screens/projects_tab_screen_test.dart`: the filter row,
   each bucket's items and order, card mapping, empty states, the error state,
-  job and project navigation, and the request cancel sheet.
-- `apps/requester/test/features/projects/publish_project_pill_test.dart`: the
-  floating pill on every filter.
+  job navigation, and the request cancel sheet.
 - `apps/requester/test/features/activity/job_detail_screen_test.dart`: details,
   not found, error, cancel with reason, dismissing the sheet, and rebook.
 - `apps/requester/test/features/activity/activity_flow_test.dart`: a host twin
@@ -177,7 +158,7 @@ them, so these are deleted along with their tests:
   or once the mocks share a store.
 - `cancel(reason:)` is accepted but the mock drops the reason.
 - There's no live push. The list refetches on pull-to-refresh
-  (`ManoPullToRefresh`: requests, jobs and projects) and whenever the app
+  (`ManoPullToRefresh`: requests and jobs) and whenever the app
   comes back into view (`refreshOnResumeProvider`); otherwise a provider's
   action shows only after this app invalidates its reads.
 - The job detail's app bar has "Escribir" (`JobChatButton`, chat icon): it opens

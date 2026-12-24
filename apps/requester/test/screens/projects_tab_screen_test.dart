@@ -1,22 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mano_requester/features/activity/activity_list.dart';
 import 'package:mano_requester/screens/projects_tab_screen.dart';
-import 'package:mano_session/mano_session.dart';
 import 'package:mano_ui/mano_ui.dart';
 
 import '../features/activity/activity_fakes.dart';
-import '../features/projects/projects_fakes.dart';
 import '../support/pump_app.dart';
 
 Finder _card(String key) => find.byKey(Key(key));
-
-final _list = find
-    .descendant(
-      of: find.byType(ActivityList),
-      matching: find.byType(Scrollable),
-    )
-    .last;
 
 /// Tall enough that every list renders whole.
 Future<void> _tall(WidgetTester tester) async {
@@ -26,12 +16,7 @@ Future<void> _tall(WidgetTester tester) async {
 
 /// Every card in the list, top to bottom, by key.
 List<String> _order(WidgetTester tester) => [
-  for (final e
-      in find
-          .byWidgetPredicate(
-            (w) => w is ManoProjectCard || w is ManoProjectSummaryCard,
-          )
-          .evaluate())
+  for (final e in find.byType(ManoProjectCard).evaluate())
     (e.widget.key! as ValueKey<String>).value,
 ];
 
@@ -56,22 +41,13 @@ void main() {
     expect(find.text('Proyectos'), findsNothing);
   });
 
-  testWidgets('Pendientes mixes pending requests and open projects', (
-    tester,
-  ) async {
+  testWidgets('Pendientes lists only pending requests', (tester) async {
     await _tall(tester);
     await pumpRouterAt(tester, '/projects');
 
     expect(_card('activity-request-request-1'), findsOneWidget);
     expect(find.text('Pendiente'), findsWidgets);
     expect(_card('activity-request-request-3'), findsNothing);
-    await tester.scrollUntilVisible(
-      _card('project-card-project-2'),
-      300,
-      scrollable: _list,
-    );
-    expect(_card('project-card-project-1'), findsOneWidget);
-    expect(_card('project-card-project-3'), findsNothing);
   });
 
   testWidgets('each filter lists its own items, newest first', (tester) async {
@@ -85,8 +61,6 @@ void main() {
       'activity-request-request-6',
       'activity-request-request-2',
       'activity-request-request-1',
-      'project-card-project-1',
-      'project-card-project-2',
     ]);
 
     await tester.tap(find.text('En curso'));
@@ -96,7 +70,6 @@ void main() {
       'activity-job-job-1',
       'activity-job-job-3',
       'activity-job-job-4',
-      'project-card-project-3',
     ]);
 
     await tester.tap(find.text('Historial'));
@@ -108,7 +81,6 @@ void main() {
         'activity-request-request-5',
         'activity-job-job-6',
         'activity-job-job-5',
-        'project-card-project-4',
       ]),
     );
     expect(
@@ -135,33 +107,6 @@ void main() {
     expect(hourly.priceLabel, r'$45.000/hora');
   });
 
-  testWidgets('a project card says where it stands', (tester) async {
-    await _tall(tester);
-    await pumpRouterAt(tester, '/projects');
-
-    final quoted = tester.widget<ManoProjectSummaryCard>(
-      _card('project-card-project-1'),
-    );
-    expect(quoted.title, 'Pintar apartamento de 70 m²');
-    expect(quoted.subtitle, startsWith('Pintura · hace'));
-    expect(quoted.statusLabel, '3 cotizaciones');
-    expect(quoted.trailingLabel, r'desde $1.450.000');
-    expect(
-      tester
-          .widget<ManoProjectSummaryCard>(_card('project-card-project-2'))
-          .statusLabel,
-      'Esperando cotizaciones',
-    );
-
-    await tester.tap(find.text('En curso'));
-    await tester.pumpAndSettle();
-    final awarded = tester.widget<ManoProjectSummaryCard>(
-      _card('project-card-project-3'),
-    );
-    expect(awarded.statusLabel, 'Elegiste a Andrés Castro');
-    expect(awarded.trailingLabel, r'$580.000');
-  });
-
   testWidgets('every filter has an empty state', (tester) async {
     await pumpRouterAt(tester, '/projects', overrides: emptyActivity());
 
@@ -175,7 +120,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(ManoEmptyState), findsOneWidget, reason: filter);
       expect(find.text(message), findsOneWidget, reason: filter);
-      expect(_card('publish-project-pill'), findsOneWidget, reason: filter);
     }
   });
 
@@ -184,18 +128,6 @@ void main() {
 
     expect(find.text('No pudimos cargar tu actividad.'), findsOneWidget);
     expect(find.text('Reintentar'), findsOneWidget);
-  });
-
-  testWidgets('failing projects alone fail the list too', (tester) async {
-    await pumpRouterAt(
-      tester,
-      '/projects',
-      overrides: [
-        projectRepositoryProvider.overrideWithValue(FakeProjects(fails: true)),
-      ],
-    );
-
-    expect(find.text('No pudimos cargar tu actividad.'), findsOneWidget);
   });
 
   testWidgets('tapping a job card opens its detail', (tester) async {
@@ -207,20 +139,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(routerPath(c), '/projects/job/job-2');
-  });
-
-  testWidgets('tapping a project card opens the project', (tester) async {
-    final c = await pumpRouterAt(tester, '/projects');
-    await tester.scrollUntilVisible(
-      _card('project-card-project-1'),
-      300,
-      scrollable: _list,
-    );
-
-    await tester.tap(_card('project-card-project-1'));
-    await tester.pumpAndSettle();
-
-    expect(routerPath(c), '/projects/project/project-1');
   });
 
   testWidgets('a pending request can be cancelled from its sheet', (

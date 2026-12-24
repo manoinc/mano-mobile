@@ -16,7 +16,7 @@ final class _Fetches {
   }
 
   // The real reads, counted.
-  List<Override> get overrides => [
+  List<Override> overrides({bool failJobsOnce = false}) => [
     myServiceRequestsProvider.overrideWith(
       (ref) => count(
         'requests',
@@ -24,22 +24,26 @@ final class _Fetches {
       ),
     ),
     myJobsProvider.overrideWith(
-      (ref) => count('jobs', () => ref.watch(jobRepositoryProvider).mine()),
-    ),
-    myProjectsProvider.overrideWith(
-      (ref) =>
-          count('projects', () => ref.watch(projectRepositoryProvider).mine()),
+      (ref) => count('jobs', () {
+        if (failJobsOnce && (counts['jobs'] ?? 0) == 1) {
+          throw StateError('jobs failed once');
+        }
+        return ref.watch(jobRepositoryProvider).mine();
+      }),
     ),
   ];
 }
 
-Future<_Fetches> _pumpActividad(WidgetTester tester) async {
+Future<_Fetches> _pumpActividad(
+  WidgetTester tester, {
+  bool failJobsOnce = false,
+}) async {
   final fetches = _Fetches();
   await pumpRouterAt(
     tester,
     '/projects',
     session: FakeSessionRepository(onRestore: () async => Ok(fakeSession())),
-    overrides: fetches.overrides,
+    overrides: fetches.overrides(failJobsOnce: failJobsOnce),
   );
   return fetches;
 }
@@ -54,16 +58,28 @@ Future<void> _pull(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('pulling Actividad refetches requests, jobs and projects', (
-    tester,
-  ) async {
+  testWidgets('pulling Actividad refetches requests and jobs', (tester) async {
     final fetches = await _pumpActividad(tester);
     final before = Map.of(fetches.counts);
 
     await _pull(tester);
 
-    for (final read in ['requests', 'jobs', 'projects']) {
+    for (final read in ['requests', 'jobs']) {
       expect(fetches.counts[read], before[read]! + 1, reason: read);
     }
+  });
+
+  testWidgets('retrying a failed Actividad refetches requests and jobs', (
+    tester,
+  ) async {
+    final fetches = await _pumpActividad(tester, failJobsOnce: true);
+    expect(find.text('Reintentar'), findsOneWidget);
+    final before = Map.of(fetches.counts);
+
+    await tester.tap(find.text('Reintentar'));
+    await tester.pumpAndSettle();
+
+    expect(fetches.counts['requests'], before['requests']! + 1);
+    expect(fetches.counts['jobs'], before['jobs']! + 1);
   });
 }

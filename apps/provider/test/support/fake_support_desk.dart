@@ -51,7 +51,7 @@ SupportTicket fakeTicket({
   number: 'MANO-20261102-0001',
   kind: SupportTicketKind.reclamo,
   subject: 'Cobro doble',
-  description: 'Me cobraron dos veces el mismo lead.',
+  description: 'Me cobraron dos veces el mismo servicio.',
   status: status,
   createdAt: DateTime(2026, 11, 2, 9, 30),
 );

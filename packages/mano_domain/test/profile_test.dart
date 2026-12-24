@@ -2,35 +2,11 @@ import 'package:mano_domain/mano_domain.dart';
 import 'package:test/test.dart';
 
 void main() {
-  group('EarningsSummary', () {
-    test('total is the sum of the buckets', () {
-      final summary = EarningsSummary(
-        period: EarningsPeriod.week,
-        buckets: [
-          EarningsBucket(start: DateTime(2026, 10, 5), amountCop: 100000),
-          EarningsBucket(start: DateTime(2026, 10, 6), amountCop: 50000),
-        ],
-        recent: const [],
-      );
-      expect(summary.totalCop, 150000);
-    });
-
-    test('an empty summary totals zero', () {
-      const summary = EarningsSummary(
-        period: EarningsPeriod.month,
-        buckets: [],
-        recent: [],
-      );
-      expect(summary.totalCop, 0);
-    });
-  });
-
   group('ReferralProgram', () {
     test('a fresh program has the code and no colleagues yet', () {
       const program = ReferralProgram(code: 'RP-1a2b3c4d');
       expect(program.invited, 0);
       expect(program.verified, 0);
-      expect(program.coinsPerColleague, isNull);
     });
   });
 

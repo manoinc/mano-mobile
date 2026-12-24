@@ -10,19 +10,19 @@ less the 5% platform fee ([Billing](billing.md)).
 |---|---|
 | `payJob(jobId, method, payerEmail, termsAccepted)` | `PaymentResult { payment nextAction }`; idempotent per job |
 | `jobPayment(jobId)` | the same, or null when unpaid |
-| `checkoutTerms`, `pseBanks` | shared with coin purchases |
+| `checkoutTerms`, `pseBanks` | the terms to accept and the PSE banks |
 
 `method` is exactly one of `wallet { phone }` (Nequi), `pse { institutionCode
 personType legalIdType legalId }` or `card { token installments }`. Card waits
-on a tokenizer, as it does for coins.
+on the payment provider's client tokenizer.
 
 ## Domain
 
 `JobPaymentRepository` (`mano_domain/payments/`): `pay(JobPaymentDraft)`,
 `payment(jobId)`, `checkoutTerms()`, `pseBanks()`.
 
-`JobPaymentDraft.problems` gates "Pagar". The checks are the same as a coin
-purchase: a Nequi mobile, or a PSE bank and a valid id, plus a payer email and
+`JobPaymentDraft.problems` gates "Pagar". It needs
+a Nequi mobile, or a PSE bank and a valid id, plus a payer email and
 accepted terms.
 
 `JobPayment.status` maps `nextAction`:
@@ -40,10 +40,9 @@ payout, not on top of it.
 
 ## Adapters
 
-`GatewayJobPaymentRepository` (`mano_data/payments/`) mirrors
-`GatewayWalletRepository`: documents in `billing_documents.dart`, mappers in
-`billing_json.dart` (`payJobVariables`, `jobPaymentFromJson`; the method
-input is shared with `buyCoinPack`), and every call through `guardGateway`.
+`GatewayJobPaymentRepository` (`mano_data/payments/`) keeps its
+documents in `billing_documents.dart`, mappers in
+`billing_json.dart` (`payJobVariables`, `jobPaymentFromJson`), and every call through `guardGateway`.
 `jobPaymentRepositoryProvider` picks it, or `MockJobPaymentRepository` when
 `offlineMarketplaceProvider` is on. The mock completes a payment on the next
 read, like a webhook landing.

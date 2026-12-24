@@ -1,6 +1,6 @@
-# MEDIA-01 · Chat photos & project photos
+# MEDIA-01 · Chat photos
 
-Photos in chat (both apps) and on projects (requester publishes, both apps view).
+Photos in chat, in both apps.
 It builds on the media foundation in [Media](../develop/media.md).
 
 ## Chat
@@ -43,27 +43,11 @@ Photos sit above the text, outside the coloured bubble, rounded `ManoRadius.card
 one photo 4:3 up to 260 dp wide, several in two columns. With no caption the time
 and receipt go under the photos in `faint`.
 
-## Project photos
-
-- `PublishProjectScreen` has a photos step between the details and the budget:
-  `PhotosStep` with `ManoPhotoPickerGrid` (up to 6) and
-  `photoAttachmentsProvider(const ProjectPhotoUpload())`. Optional: "Omitir"
-  while empty; "Continuar" waits while a photo uploads.
-- The review shows the photos as a part of its own ("1 foto", editable), and
-  "Publicar proyecto" stays shut while a photo uploads. Publishing sends
-  `draft.copyWith(photoUrls: urls)`.
-- The gateway has no upload kind for project photos yet, so `ProjectPhotoUpload`
-  goes to the mock uploader and a stock photo URL is published. Expected until
-  the backend adds the kind.
-- Requester project detail and provider lead detail show `ManoPhotoGallery(expandable: true)`
-  under the description when the project has photos; tapping one opens the viewer.
-
 ## Tests
 
 - `mano_session`: `test/chat/photo_caption_test.dart`, the `photos` group in
   `test/chat/chat_thread_notifier_test.dart`, `isReady` in `test/media/photo_attachments_test.dart`.
 - `mano_ui`: composer, bubble, thread, image viewer and gallery widget tests.
 - Apps, through the real router with `FakeMediaPicker` (`test/support/`) and the
-  offline mock uploader: chat screen tests in both apps, the guest gate on attach,
-  the publish photos step, and the galleries on the detail screens.
-- Device: `chat_flow_test.dart` (both apps) and requester `projects_flow_test.dart`.
+  offline mock uploader: chat screen tests in both apps and the guest gate on attach.
+- Device: `chat_flow_test.dart` (both apps).

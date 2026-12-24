@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mano_domain/mano_domain.dart';
 
-import '../wallet/billing_config.dart';
+import 'billing_config.dart';
 import 'job_checkout_flow.dart';
 import 'job_payment_providers.dart';
 

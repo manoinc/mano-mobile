@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mano_requester/shell/create_action_sheet.dart';
 import 'package:mano_requester/shell/nav_shell.dart';
 import 'package:mano_ui/mano_ui.dart';
 
@@ -68,30 +67,11 @@ void main() {
     expect(_currentIndex(tester), 3);
   });
 
-  testWidgets('CREATE opens the action sheet without changing the tab', (
-    tester,
-  ) async {
+  testWidgets('the bar has four tabs', (tester) async {
     await _pump(tester);
-    await tester.tap(find.text('Actividad'));
-    await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(CreateActionSheet), findsOneWidget);
-    expect(find.text('Publicar proyecto'), findsOneWidget);
-    expect(_currentIndex(tester), 1);
-  });
-
-  testWidgets('the action sheet closes from its close control', (tester) async {
-    await _pump(tester);
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byTooltip('Cerrar'));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(CreateActionSheet), findsNothing);
-    expect(_currentIndex(tester), 0);
+    for (final label in ['Inicio', 'Actividad', 'Bandeja', 'Perfil']) {
+      expect(find.text(label), findsOneWidget);
+    }
   });
 }

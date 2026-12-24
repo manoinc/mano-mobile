@@ -5,9 +5,9 @@ import 'package:mano_session/mano_session.dart';
 import 'package:mano_ui/mano_ui.dart';
 
 import '../agenda/agenda_labels.dart';
-import 'home_segments.dart';
+import 'requests_section.dart';
 
-/// Inicio: who's next, then requests, open projects and the quotes sent.
+/// Inicio: who's next, then the requests.
 class ProviderHomeScreen extends ConsumerWidget {
   const ProviderHomeScreen({super.key});
 
@@ -50,7 +50,7 @@ class ProviderHomeScreen extends ConsumerWidget {
                 _NextJobCard(job: next),
                 const SizedBox(height: ManoSpacing.lg),
               ],
-              const HomeSegments(),
+              const RequestsSection(),
               const SizedBox(height: ManoSpacing.lg),
             ],
           ),
@@ -59,15 +59,10 @@ class ProviderHomeScreen extends ConsumerWidget {
     );
   }
 
-  // Every segment's read, so whichever is showing comes back fresh.
-  Future<void> _refresh(WidgetRef ref) async {
-    ref.invalidate(openProjectsProvider);
-    await Future.wait([
-      ref.refresh(myServiceRequestsProvider.future),
-      ref.refresh(myJobsProvider.future),
-      ref.refresh(myQuotesProvider.future),
-    ]);
-  }
+  Future<void> _refresh(WidgetRef ref) => Future.wait([
+    ref.refresh(myServiceRequestsProvider.future),
+    ref.refresh(myJobsProvider.future),
+  ]);
 }
 
 class _NextJobCard extends StatelessWidget {

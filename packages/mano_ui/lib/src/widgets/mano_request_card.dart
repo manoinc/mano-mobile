@@ -44,7 +44,7 @@ class ManoRequestCard extends StatelessWidget {
   final String? categoryLabel;
   final String? zoneLabel;
 
-  /// The lead's first photo as a thumbnail, with [photoCount] when more than one.
+  /// The request's first photo as a thumbnail, with [photoCount] when more than one.
   final String? photoUrl;
   final int photoCount;
 
