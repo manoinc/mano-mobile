@@ -24,9 +24,14 @@ WidgetbookCategory brand() => WidgetbookCategory(
       ),
     }),
     component('ManoOpening', {
-      // Cold-start sequence; toggle "Ready" off to see it hold on the lockup.
+      // Cold-start sequence; toggle "Ready" off to see it hold, tap to skip.
       'Default': (context) => ManoOpening(
         ready: context.knobs.boolean(label: 'Ready', initialValue: true),
+        child: const Center(child: Text('Inicio')),
+      ),
+      'Profesionales': (context) => ManoOpening(
+        ready: context.knobs.boolean(label: 'Ready', initialValue: true),
+        descriptor: context.knobs.string(label: 'Descriptor', initialValue: 'Profesionales'),
         child: const Center(child: Text('Inicio')),
       ),
     }),

@@ -1,12 +1,13 @@
 # The first frame of the opening animation, drawn by the OS rather than by us.
 #
-# It has to match what Flutter paints a moment later -- same mark, same colour,
-# same ground -- or the handover shows as a jump. ManoOpening holds this frame
-# and continues from it; see packages/mano_ui/lib/src/brand/mano_opening.dart.
+# It has to match what Flutter paints a moment later: the same m, at the same
+# size, on the same ground. packages/mano_ui/test/brand/native_splash_test.dart
+# checks it; docs/brand/logo.md says how to redraw it.
 flutter_native_splash:
-  # ManoColors.sand, and the dark scheme's surface.
-  color: "#f7f5f3"
-  color_dark: "#191716"
+  # Flame in both modes: iOS cannot know the in-app theme, so a ground that
+  # changed with the phone's dark mode would flash.
+  color: "#ff4a1c"
+  color_dark: "#ff4a1c"
   image: assets/brand/splash.png
   image_dark: assets/brand/splash.png
 
@@ -19,5 +20,5 @@ flutter_native_splash:
     # masked to the middle third. The artwork is padded for that mask.
     image: assets/brand/splash_android12.png
     image_dark: assets/brand/splash_android12.png
-    color: "#f7f5f3"
-    color_dark: "#191716"
+    color: "#ff4a1c"
+    color_dark: "#ff4a1c"

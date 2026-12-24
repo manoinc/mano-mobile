@@ -76,6 +76,16 @@ void main() {
     });
   });
 
+  test('the door is the block standing inside the m', () {
+    final door = _inkBounds(manoWordmarkDoor());
+    final (left, right) = kManoWordmarkGlyphExtents.first;
+
+    expect(door.left, greaterThan(left));
+    expect(door.right, lessThan(right));
+    expect(door.bottom, closeTo(kManoWordmarkSize.height, _reach));
+    expect(door.width, lessThan((right - left) / 3), reason: 'not the arch');
+  });
+
   group('the monogram', () {
     test('fills its declared box, and nothing spills out of it', () {
       _expectFills(manoMonogram(), Offset.zero & kManoMonogramSize);

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../brand/mano_opening.dart';
+import '../brand/mano_lockup.dart';
 import '../brand/mano_wordmark.dart';
 import '../theme/mano_motion.dart';
 import '../theme/mano_theme.dart';
@@ -211,7 +211,7 @@ class _Header extends StatelessWidget {
       height: _height,
       child: Stack(
         children: [
-          // Exactly where ManoOpening flies its own copy. Centre the indicator
+          // Where every first screen has it (ManoLockup). Centre the indicator
           // on this row instead and the two collide on a narrow phone.
           const Positioned(
             left: ManoLockup.inset,

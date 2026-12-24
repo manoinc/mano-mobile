@@ -1,275 +1,203 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../theme/mano_motion.dart';
-import '../theme/mano_theme.dart';
-import 'mano_logo_paths.g.dart';
-import 'mano_wordmark.dart';
+import 'mano_doorway.dart';
 
-/// Where the wordmark sits once a screen has opened.
+/// The app opening: the `m` the phone was already showing, the rest of the
+/// word, then through the `m`'s door into [child].
 ///
-/// Shared by [ManoOpening] and the hero it opens into, because the whole effect
-/// depends on the travelling lockup landing exactly where the hero draws its
-/// own. Two copies of these numbers would drift and the handover would jump.
-abstract final class ManoLockup {
-  /// The wordmark's height at rest, in a screen's top-left corner.
-  static const double restingHeight = 30;
-
-  /// Its height while the app is opening, before anything has to fit.
-  ///
-  /// Measured against the native splash rather than chosen: Android draws the
-  /// monogram at this height on a 450dpi device, so the `m` does not change
-  /// size at the handover.
-  static const double preferredOpeningHeight = 64;
-
-  /// The opening height that also leaves the finished word on the screen.
-  ///
-  /// At the preferred height the lockup is a shade over 320px wide, so the
-  /// narrowest phones would clip the `o`. They give up a little of the splash
-  /// match to keep the word whole, which is the right way round: the match is
-  /// a detail, and a cut-off logo is not.
-  ///
-  /// Clamped at zero because Flutter's very first frame can arrive before the
-  /// surface has a size. At `availableWidth == 0` the inset alone makes the
-  /// fitted height negative, and a negative height is an assertion rather than
-  /// a small logo.
-  static double openingHeightFor(double availableWidth) => math.max(
-    0,
-    math.min(
-      preferredOpeningHeight,
-      (availableWidth - 2 * inset) / kManoWordmarkSize.aspectRatio,
-    ),
-  );
-
-  /// Its inset from the leading and top edges of the safe area.
-  static const double inset = ManoSpacing.lg;
-}
-
-/// The app opening.
-///
-/// Draws the `m` where the native splash left it, brings the rest of the word
-/// in, then carries the lockup up to the corner as [child] fades in beneath.
-/// By the end the travelling wordmark is exactly on top of the one the hero
-/// draws for itself, so the swap is invisible.
-///
-/// Three things it deliberately does not do:
-///
-///   - It does not fade the `m` in. The native splash has been showing it; this
-///     is a continuation, not a second entrance.
-///   - It does not cut short when [ready] arrives early. A logo that flashes
-///     past is worse than one that reads.
-///   - It does not run on every launch. Pass `animate: false` on a warm resume
-///     or after signing out; the sequence is a greeting, and a greeting
-///     repeated every time someone switches back to the app is an obstacle.
+/// [child] is built underneath from the first frame and is never remounted. The
+/// design and the directions not taken: `docs/design/splash-directions.md`.
 class ManoOpening extends StatefulWidget {
   const ManoOpening({
     required this.child,
     this.animate = true,
     this.ready = true,
+    this.descriptor,
     this.onFirstFrame,
     super.key,
   });
 
-  /// Revealed once the sequence has run and [ready] is true.
+  /// The app.
   final Widget child;
 
-  /// Whether to play the full sequence.
+  /// False goes straight to [child], for anything but a cold start.
   final bool animate;
 
-  /// Whether [child] is worth showing yet -- a cold start is usually still
-  /// restoring a session. False holds on the finished lockup rather than
-  /// handing over to a half-built screen.
+  /// Whether [child] is worth showing yet; until then the finished word holds.
   final bool ready;
 
-  /// Fired after the first frame is on screen. This is where the native splash
-  /// gets taken down: doing it any earlier shows a blank window between the two.
+  /// A second line under the word, such as "Profesionales".
+  final String? descriptor;
+
+  /// Fired once the first frame is painted: the moment to drop the native splash.
   final VoidCallback? onFirstFrame;
-
-  /// The `m` alone, holding the native splash's final frame long enough that
-  /// the two reliably overlap.
-  static const double _holdUntil = 0.2;
-
-  /// The letters arriving.
-  static const double _lettersUntil = 0.62;
-
-  /// The lockup travelling to the corner. Also where the sequence waits, if the
-  /// session is still being restored.
-  static const double _travelFrom = _lettersUntil;
-
-  /// When [child] starts fading up -- a little after the lockup sets off, so it
-  /// arrives as a background rather than a competing entrance.
-  static const double _childFrom = 0.72;
 
   @override
   State<ManoOpening> createState() => _ManoOpeningState();
 }
 
 class _ManoOpeningState extends State<ManoOpening>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
+    with TickerProviderStateMixin {
+  /// How much of the opening is spent before the door moves.
+  static const double _arriveShare = 0.62;
+
+  // Beats, as fractions of the arrival.
+  static const double _holdUntil = 0.16;
+  static const double _lettersUntil = 0.8;
+  static const double _descriptorFrom = 0.55;
+  static const double _descriptorUntil = 0.95;
+
+  /// The app's size when the door starts to open.
+  static const double _childFrom = 0.94;
+
+  late final AnimationController _arrive = AnimationController(
     vsync: this,
-    duration: ManoMotion.opening,
+    duration: ManoMotion.opening * _arriveShare,
+  );
+  late final AnimationController _open = AnimationController(
+    vsync: this,
+    duration: ManoMotion.opening * (1 - _arriveShare),
   );
 
-  bool _started = false;
+  /// Decided once: the app flips [ManoOpening.animate] off mid-flight.
+  late final bool _animate = widget.animate;
 
-  static Duration _slice(double fraction) => ManoMotion.opening * fraction;
+  /// Reduced motion: a still word and a fade, no camera.
+  bool _still = false;
+
+  bool _skipped = false;
 
   @override
   void initState() {
     super.initState();
+    if (!_animate) {
+      _arrive.value = 1;
+      _openIfReady();
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       widget.onFirstFrame?.call();
-      _start();
+      if (_animate) _start();
     });
   }
 
   void _start() {
-    if (_started) return;
-    _started = true;
+    // MediaQuery carries Android's setting; iOS only reports reduceMotion.
+    _still =
+        MediaQuery.disableAnimationsOf(context) ||
+        View.of(
+          context,
+        ).platformDispatcher.accessibilityFeatures.reduceMotion;
 
-    // Someone who has asked for less motion still needs the screen, just not
-    // the performance.
-    if (!widget.animate || MediaQuery.disableAnimationsOf(context)) {
-      _controller.value = 1;
-      return;
+    if (_still) {
+      _open.duration = ManoMotion.openingReplay;
+      _arrive.value = 1;
+      _openIfReady();
+    } else {
+      _arrive.forward().whenComplete(_openIfReady);
     }
-
-    _controller
-        .animateTo(
-          ManoOpening._travelFrom,
-          duration: _slice(ManoOpening._travelFrom),
-          curve: Curves.linear,
-        )
-        .then((_) => _travel());
   }
 
-  /// The second half only starts once there is something to open into.
-  void _travel() {
-    if (!mounted || !widget.ready || _controller.value >= 1) return;
-    _controller.animateTo(
-      1,
-      duration: _slice(1 - ManoOpening._travelFrom),
-      curve: Curves.linear,
-    );
+  void _openIfReady() {
+    if (!mounted || !widget.ready || !_open.isDismissed) return;
+    if (!_arrive.isCompleted && !_skipped) return;
+    if (_animate) {
+      _open.forward();
+    } else {
+      _open.value = 1;
+    }
+  }
+
+  void _skip() {
+    _skipped = true;
+    _openIfReady();
   }
 
   @override
   void didUpdateWidget(ManoOpening old) {
     super.didUpdateWidget(old);
-    if (widget.ready && !old.ready) _travel();
+    _openIfReady();
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _arrive.dispose();
+    _open.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
 
-    return ColoredBox(
-      color: scheme.surface,
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, _) {
-          final t = _controller.value;
-          if (t >= 1 && widget.ready) return widget.child;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: _statusBar(over: theme.brightness),
+      child: ColoredBox(
+        color: theme.colorScheme.surface,
+        child: AnimatedBuilder(
+          animation: Listenable.merge([_arrive, _open]),
+          child: RepaintBoundary(child: widget.child),
+          builder: (context, child) {
+            final camera = _still ? 0.0 : _open.value;
+            final settled = _still ? 1.0 : ManoMotion.travel.transform(camera);
 
-          return Stack(
-            fit: StackFit.expand,
-            children: [
-              Opacity(
-                opacity: _span(t, ManoOpening._childFrom, 1),
-                child: widget.child,
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                Transform.scale(
+                  scale: _childFrom + (1 - _childFrom) * settled,
+                  child: child,
+                ),
+                if (!_open.isCompleted) _doorway(camera),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _doorway(double camera) {
+    final arrival = _arrive.value;
+
+    return BlockSemantics(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: _skip,
+        child: AnnotatedRegion<SystemUiOverlayStyle>(
+          // White icons, whatever the theme: the ground is flame.
+          value: _statusBar(over: Brightness.dark),
+          child: Opacity(
+            opacity: _still ? 1 - _open.value : 1,
+            child: ManoDoorway(
+              letters: _span(arrival, _holdUntil, _lettersUntil),
+              open: camera,
+              descriptor: widget.descriptor,
+              descriptorArrival: ManoMotion.entrance.transform(
+                _span(arrival, _descriptorFrom, _descriptorUntil),
               ),
-              _TravellingLockup(
-                letters: _span(t, ManoOpening._holdUntil, ManoOpening._lettersUntil),
-                travel: ManoMotion.entrance
-                    .transform(_span(t, ManoOpening._travelFrom, 1)),
-              ),
-            ],
-          );
-        },
+            ),
+          ),
+        ),
       ),
     );
   }
 }
 
+/// Status bar icons that read on a ground of [over] brightness.
+SystemUiOverlayStyle _statusBar({required Brightness over}) =>
+    SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      // iOS names the bar's ground, Android its icons.
+      statusBarBrightness: over,
+      statusBarIconBrightness: over == Brightness.dark
+          ? Brightness.light
+          : Brightness.dark,
+    );
+
 /// How far [value] has moved through the window [from]..[to], clamped.
 double _span(double value, double from, double to) =>
     ((value - from) / (to - from)).clamp(0.0, 1.0);
-
-class _TravellingLockup extends StatelessWidget {
-  const _TravellingLockup({required this.letters, required this.travel});
-
-  /// How much of the word has arrived.
-  final double letters;
-
-  /// How far along the journey to the corner.
-  final double travel;
-
-  /// Where the `m`'s middle falls across the lockup, as a fraction of its
-  /// width. The native splash centres the `m`; a finished lockup centres the
-  /// whole word. Holding the first and easing to the second is what keeps the
-  /// mark still while the letters grow out to the right of it.
-  static double get _mCentre {
-    final (left, right) = kManoWordmarkGlyphExtents.first;
-    return (left + right) / 2 / kManoWordmarkSize.width;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final safeArea = MediaQuery.paddingOf(context);
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        // Nothing to place yet, and no lockup small enough to be worth drawing.
-        if (constraints.maxWidth <= 0 || constraints.maxHeight <= 0) {
-          return const SizedBox.shrink();
-        }
-
-        final height = _lerp(
-          ManoLockup.openingHeightFor(constraints.maxWidth),
-          ManoLockup.restingHeight,
-          travel,
-        );
-        final width = height * kManoWordmarkSize.aspectRatio;
-
-        final anchor = _lerp(_mCentre, 0.5, letters);
-        final left = _lerp(
-          constraints.maxWidth / 2 - anchor * width,
-          ManoLockup.inset,
-          travel,
-        );
-        final top = _lerp(
-          (constraints.maxHeight - height) / 2,
-          safeArea.top + ManoLockup.inset,
-          travel,
-        );
-
-        return Stack(
-          children: [
-            Positioned(
-              left: left,
-              top: top,
-              child: ManoWordmark(
-                progress: letters,
-                height: height,
-                color: ManoColors.flame,
-              ),
-            ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-/// `dart:ui` has one of these, but it is nullable in and nullable out, which
-/// costs a `!` at every call site here for no benefit.
-double _lerp(double a, double b, double t) => a + (b - a) * t;

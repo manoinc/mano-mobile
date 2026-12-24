@@ -13,6 +13,7 @@
 library;
 
 export 'src/brand/mano_arch_motif.dart';
+export 'src/brand/mano_lockup.dart';
 export 'src/brand/mano_logo_paths.g.dart';
 export 'src/brand/mano_monogram.dart';
 export 'src/brand/mano_opening.dart';

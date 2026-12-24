@@ -110,7 +110,14 @@ String _emit(_Glyphs wordmark, _Glyphs monogram) {
       ..writeln();
   }
 
+  // The `m` is an arch and, standing inside it, a smaller block: the door.
+  final door = wordmark.glyphs[0].contours.reduce(
+    (a, b) => _Glyph([a]).width < _Glyph([b]).width ? a : b,
+  );
   b
+    ..writeln('/// The door standing inside the `m`, in wordmark coordinates.')
+    ..writeln('Path manoWordmarkDoor() => ${_pathExpr(_Glyph([door]))};')
+    ..writeln()
     ..writeln('/// The wordmark\'s glyphs, left to right: m, a, n, o.')
     ..writeln('///')
     ..writeln('/// The opening animation leans on this order; it is the reason the')

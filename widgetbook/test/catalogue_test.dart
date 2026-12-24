@@ -51,6 +51,7 @@ void main() {
       'mano_sheet': 'ManoActionSheet',
       'mano_dialog': 'ManoDialogCard',
       'mano_logo_paths.g': null,
+      'mano_lockup': null,
     };
     final exports = RegExp(r"export 'src/(?:widgets|brand)/(\w+(?:\.g)?)\.dart';")
         .allMatches(File('../packages/mano_ui/lib/mano_ui.dart').readAsStringSync())

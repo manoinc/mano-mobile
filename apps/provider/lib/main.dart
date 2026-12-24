@@ -103,6 +103,7 @@ class _RootState extends ConsumerState<_Root> {
     });
 
     return ManoOpening(
+      descriptor: 'Profesionales',
       animate: !_opened,
       // A cold start is usually still restoring a session; hold the lockup until it resolves.
       ready: state.hasError || state.value != null,

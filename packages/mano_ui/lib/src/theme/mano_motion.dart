@@ -15,6 +15,9 @@ abstract final class ManoMotion {
   /// motion has stopped being interesting by the time it stops.
   static const Curve entrance = Cubic(0.23, 1, 0.32, 1);
 
+  /// Already on screen and going somewhere else: slow, fast, slow.
+  static const Curve travel = Cubic(0.77, 0, 0.175, 1);
+
   /// Leaving, rather than arriving. Entrance played backwards lingers, which
   /// on the way out reads as hesitation.
   static const Curve exit = Curves.easeInCubic;
@@ -34,12 +37,11 @@ abstract final class ManoMotion {
   /// The opacity a skeleton dims to at the bottom of its pulse.
   static const double skeletonDim = 0.5;
 
-  /// The whole app-open sequence, from the first Flutter frame to the hero
+  /// The whole app-open sequence, from the first Flutter frame to the app
   /// being ready to touch.
   static const Duration opening = Duration(milliseconds: 1150);
 
-  /// What the opening costs when it is not being played in full -- a warm
-  /// resume, or coming back from signing out.
+  /// The fade that stands in for the opening under reduced motion.
   static const Duration openingReplay = Duration(milliseconds: 200);
 
   /// How much of a staggered reveal one item occupies.

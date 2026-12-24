@@ -1,16 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../brand/mano_arch_motif.dart';
-import '../brand/mano_opening.dart';
+import '../brand/mano_lockup.dart';
 import '../brand/mano_wordmark.dart';
 import '../theme/mano_theme.dart';
 
 /// The first screen: brand at the top, a claim, and the way in.
 ///
 /// The wordmark sits at [ManoLockup.inset] inside the safe area at
-/// [ManoLockup.restingHeight] -- the same numbers [ManoOpening] flies its own
-/// copy to, which is what makes the handover invisible. Change one and change
-/// both, or the logo will jump at the end of the animation.
+/// [ManoLockup.restingHeight], the same place in every first screen.
 class ManoHeroScaffold extends StatelessWidget {
   const ManoHeroScaffold({
     required this.headline,
