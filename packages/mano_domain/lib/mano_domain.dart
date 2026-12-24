@@ -15,11 +15,8 @@
 library;
 
 export 'src/account/address_book.dart';
-export 'src/account/card_validation.dart';
 export 'src/account/client_profile.dart';
 export 'src/account/client_profile_repository.dart';
-export 'src/account/payment_method.dart';
-export 'src/account/payment_methods.dart';
 export 'src/account/saved_address.dart';
 export 'src/activity/activity_item.dart';
 export 'src/catalog/catalog_repository.dart';

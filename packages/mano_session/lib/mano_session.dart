@@ -42,7 +42,6 @@ export 'src/account/address_book_providers.dart';
 export 'src/account/client_profile_providers.dart';
 export 'src/account/notification_preferences.dart';
 export 'src/account/order_history_provider.dart';
-export 'src/account/payment_method_providers.dart';
 export 'src/activity/activity_providers.dart';
 export 'src/activity/party_names.dart';
 export 'src/agenda/agenda_providers.dart';

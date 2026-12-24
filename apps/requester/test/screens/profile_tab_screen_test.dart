@@ -139,7 +139,6 @@ void main() {
     for (final label in [
       'Información personal',
       'Direcciones guardadas',
-      'Métodos de pago',
       'Historial de pedidos',
       'Atención al cliente',
       'Configuración',
@@ -149,10 +148,17 @@ void main() {
     }
   });
 
+  testWidgets('offers no saved payment methods: payments are not live', (
+    tester,
+  ) async {
+    await _signedIn(tester);
+
+    expect(find.text('Métodos de pago'), findsNothing);
+  });
+
   for (final (label, path) in [
     ('Información personal', '/profile/personal'),
     ('Direcciones guardadas', '/profile/addresses'),
-    ('Métodos de pago', '/profile/payments'),
     ('Historial de pedidos', '/profile/history'),
     ('Atención al cliente', '/profile/support'),
     ('Configuración', '/profile/settings'),

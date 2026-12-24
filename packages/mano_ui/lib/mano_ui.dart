@@ -65,7 +65,6 @@ export 'src/widgets/mano_listing_card.dart';
 export 'src/widgets/mano_listing_carousel.dart';
 export 'src/widgets/mano_message_composer.dart';
 export 'src/widgets/mano_method_option.dart';
-export 'src/widgets/mano_method_row.dart';
 export 'src/widgets/mano_month_calendar.dart';
 export 'src/widgets/mano_notice.dart';
 export 'src/widgets/mano_offer_card.dart';

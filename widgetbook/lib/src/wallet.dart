@@ -182,30 +182,6 @@ WidgetbookCategory wallet() => WidgetbookCategory(
         ),
       ),
     }),
-    component('ManoMethodRow', {
-      'Saved methods': (context) => const Padding(
-        padding: EdgeInsets.all(ManoSpacing.md),
-        child: Column(
-          children: [
-            ManoMethodRow(
-              leading: ManoPaymentLogo(logo: Image(image: AssetImage('assets/payments/mastercard.png'))),
-              title: 'Mastercard 8341',
-              detail: 'Vence: 05/2033',
-              tag: 'Predeterminado',
-              actionLabel: 'Editar',
-              onAction: noop,
-            ),
-            ManoMethodRow(
-              leading: ManoPaymentLogo(logo: Image(image: AssetImage('assets/payments/nequi.png'))),
-              title: 'Nequi',
-              detail: '•••• 4567',
-              actionLabel: 'Editar',
-              onAction: noop,
-            ),
-          ],
-        ),
-      ),
-    }),
     component('ManoInfoCard', {
       'With link': (context) => const Padding(
         padding: EdgeInsets.all(ManoSpacing.md),

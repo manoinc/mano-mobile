@@ -11,7 +11,6 @@ import '../features/explore/service_detail_screen.dart';
 import '../features/offers/offers_screen.dart';
 import '../features/profile/addresses_screen.dart';
 import '../features/profile/order_history_screen.dart';
-import '../features/profile/payment_methods_screen.dart';
 import '../features/profile/personal_info_screen.dart';
 import '../features/profile/settings_screen.dart';
 import '../features/profile/support_screen.dart';
@@ -140,10 +139,6 @@ final requesterRouterProvider = Provider<GoRouter>((ref) {
                   GoRoute(
                     path: 'addresses',
                     builder: (context, state) => const AddressesScreen(),
-                  ),
-                  GoRoute(
-                    path: 'payments',
-                    builder: (context, state) => const PaymentMethodsScreen(),
                   ),
                   GoRoute(
                     path: 'history',

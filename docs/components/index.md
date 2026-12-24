@@ -66,7 +66,6 @@ to see each one in light and dark, at phone size and at large text, with knobs.
 | `ManoPriceBreakdown` | Airbnb-style price details: labelled lines, a rule, the total. Used by the job checkout. |
 | `ManoMethodOption` | One way to pay, picked like a radio; a null `onTap` shows it disabled with a `tag` such as "Próximamente". |
 | `ManoPaymentLogo` | A payment brand's logo in one 48 × 24 box, scaled down whole and left-aligned, so method rows line up. The app passes its own `Image.asset` from `assets/payments/`; `fallback` covers a method without a logo. |
-| `ManoMethodRow` | A saved payment method: mark, name, detail, optional tag, and a small outlined action ("Editar"). |
 | `ManoInfoCard` | An outlined reassurance card: icon, title, message and an optional link ("Paga siempre a través de Mano"). |
 | `ManoProfileHeader`, `ManoGreetingHeader` | Profile top with an optional contact line, "Hola, …" header. |
 | `ManoStatTile`, `ManoReferralCard` | One standing figure; the invite-a-colleague card, with coin and progress only when a reward runs. |

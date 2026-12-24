@@ -30,12 +30,6 @@ const _menu = <_MenuEntry>[
     needsAccount: false,
   ),
   (
-    icon: Icons.payment_outlined,
-    label: 'Métodos de pago',
-    path: '/profile/payments',
-    needsAccount: true,
-  ),
-  (
     icon: Icons.history,
     label: 'Historial de pedidos',
     path: '/profile/history',

@@ -23,7 +23,6 @@ app's root. There are no redirects.
 /profile                           ProfileTabScreen      REQ-08
   /profile/personal                PersonalInfoScreen    REQ-08
   /profile/addresses               AddressesScreen       REQ-08
-  /profile/payments                PaymentMethodsScreen  REQ-08
   /profile/history                 OrderHistoryScreen    REQ-08
   /profile/history/job/:id         JobDetailScreen       REQ-08
   /profile/support                 SupportScreen         REQ-08

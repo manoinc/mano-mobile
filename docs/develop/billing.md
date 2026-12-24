@@ -20,7 +20,7 @@ mocks.
 | Payout account | `registerPayoutAccount(input)` | **live**, write only | `GatewayPayoutAccounts` |
 | Card payments | `card { token, installments }` | live on the gateway, **not offered**: needs the payment provider's client tokenizer | none (YAGNI) |
 | Buying a project lead | `purchaseProjectLead(quoteId)` | **live** | `LeadActions.purchaseLead` (see below) |
-| Saved payment methods | `myPaymentMethods` and friends | **stub** (no vault in billing) | `MockPaymentMethods` |
+| Saved payment methods | `myPaymentMethods` and friends | **stub** (no vault in billing) | none: the screen was removed until there is one |
 | Earnings | `earningsSummary` | **stub** | `MockEarningsRepository` |
 | `myPayouts`, `requestPayout` | | live on the gateway | not used yet |
 

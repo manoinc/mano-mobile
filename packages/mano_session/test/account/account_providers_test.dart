@@ -107,44 +107,6 @@ void main() {
     });
   });
 
-  group('payment methods', () {
-    test('start with the demo methods while billing is mocked', () async {
-      final container = ProviderContainer.test();
-      expect(
-        await container.read(savedPaymentMethodsProvider.future),
-        demoPaymentMethods,
-      );
-    });
-
-    test('actions refresh the list', () async {
-      final container = ProviderContainer.test(
-        overrides: [
-          paymentMethodsProvider.overrideWithValue(
-            MockPaymentMethods(now: () => DateTime(2026, 11, 2)),
-          ),
-        ],
-      );
-      final actions = container.read(paymentMethodActionsProvider.notifier);
-      expect(await container.read(savedPaymentMethodsProvider.future), isEmpty);
-
-      final card = (await actions.add(
-        const NewCard(number: '4242424242424242', expiry: '12/28'),
-      )).valueOrNull!;
-      final nequi = (await actions.add(const NewNequi(phone: '3001234567')))
-          .valueOrNull!;
-      await actions.setDefault(nequi.id);
-      expect(
-        (await container.read(savedPaymentMethodsProvider.future)).first.id,
-        nequi.id,
-      );
-      await actions.remove(card.id);
-      expect(
-        await container.read(savedPaymentMethodsProvider.future),
-        hasLength(1),
-      );
-    });
-  });
-
   group('notification preferences', () {
     test('start on and toggle locally', () {
       final container = ProviderContainer.test();
