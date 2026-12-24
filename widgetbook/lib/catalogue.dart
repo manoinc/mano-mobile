@@ -9,6 +9,7 @@ import 'src/foundations.dart';
 import 'src/home_sections.dart';
 import 'src/inputs.dart';
 import 'src/navigation.dart';
+import 'src/openings.dart';
 import 'src/overlays.dart';
 import 'src/steps.dart';
 import 'src/profile.dart';
@@ -18,6 +19,7 @@ import 'src/wallet.dart';
 List<WidgetbookNode> catalogue() => [
   foundations(),
   brand(),
+  openings(),
   actions(),
   inputs(),
   cards(),
