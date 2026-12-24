@@ -25,9 +25,9 @@ Actions → Promote → choose `all`, `android` or `ios`, and a Play rollout (`1
 `0.2` = 20%). Or from the CLI: `gh workflow run promote.yml -f platform=android -f rollout=0.2`.
 
 - **Play**: promotes the release already on the testing track to production, and uploads the
-  store listing and screenshots. Google reviews it, usually within hours.
+  store listing (and screenshots, once there are any). Google reviews it, usually within hours.
 - **App Store**: submits the latest TestFlight build of the pubspec version name for review,
-  with the listing and screenshots. It is released automatically once Apple approves it.
+  with the listing (and screenshots, once there are any). It is released automatically once Apple approves it.
 
 The binary is never rebuilt, so production gets exactly what testers had.
 
@@ -39,22 +39,8 @@ release: App Store versions cannot be reused once they are live.
 
 ## Store listings
 
-Listings live in `fastlane/metadata/<app>/`, one folder per app, and ship with Promote. Language folders follow each store (for example):
-
-    fastlane/metadata/requester/android/es-419/{title,short_description,full_description}.txt
-    fastlane/metadata/requester/android/es-419/images/phoneScreenshots/*.png
-    fastlane/metadata/requester/ios/metadata/es-MX/{name,subtitle,description,keywords}.txt
-    fastlane/metadata/requester/ios/screenshots/es-MX/*.png
-
-A store whose folder is missing or empty is skipped, so a missing listing never blanks the
-live one. To start from what is live now, download it once:
-
-```bash
-bundle exec fastlane supply init --package_name com.manoInc.mano \
-  --metadata_path fastlane/metadata/requester/android
-bundle exec fastlane deliver download_metadata --app_identifier com.manoInc.mano \
-  --metadata_path fastlane/metadata/requester/ios/metadata
-```
+Texts, screenshots and App Review notes live in `fastlane/metadata/<app>/` and ship with
+Promote. How to edit them: [Store listings](store-listings.md).
 
 ## Build numbers
 
@@ -70,6 +56,7 @@ reuses its number, which the stores reject, so push a new commit instead.
 | Play | Keyless: GitHub's OIDC token is exchanged for the `mano-play-publisher` service account (Workload Identity provider `github-mobile`, only `manoinc/mano-mobile` on `main`) | Repo variables `GCP_WIF_PROVIDER`, `GCP_PLAY_SERVICE_ACCOUNT`; Play Console → Users and permissions |
 | Android signing | The upload keystore is written to `key.properties` at build time | Secrets `ANDROID_{REQUESTER,PROVIDER}_KEYSTORE_B64`, `…_STORE_PASSWORD`, `…_KEY_PASSWORD` |
 | App Store | An App Store Connect API key (Admin) for Xcode cloud signing and Fastlane | Secrets `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` |
+| App Review sign-in | A test phone and its fixed code, put into the review notes by Promote | Secrets `REVIEW_{REQUESTER,PROVIDER}_PHONE`, `…_CODE`; see [Store listings](store-listings.md) |
 
 `KEYSTORE_B64` is `base64 -w0 mano-requester-upload.jks`. `ASC_KEY_P8` is the `.p8` file's
 text. In Play Console the service account needs *Release to testing tracks*, *Release to

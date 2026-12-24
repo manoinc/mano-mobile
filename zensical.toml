@@ -43,6 +43,7 @@ nav = [
     "develop/ios.md",
     "develop/release-android.md",
     "develop/deployment.md",
+    "develop/store-listings.md",
     "develop/error-reporting.md",
     "develop/backend-contract.md",
     "develop/deployment-status.md",

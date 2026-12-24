@@ -51,11 +51,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [requester, provider]
+        include:
+          - app: requester
+            key: REQUESTER
+          - app: provider
+            key: PROVIDER
     env:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
       ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      REVIEW_PHONE: ${{ secrets[format('REVIEW_{0}_PHONE', matrix.key)] }}
+      REVIEW_CODE: ${{ secrets[format('REVIEW_{0}_CODE', matrix.key)] }}
     steps:
       - uses: actions/checkout@v4
       - uses: ruby/setup-ruby@v1
