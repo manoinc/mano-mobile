@@ -7,6 +7,7 @@ import 'package:mano_ui/mano_ui.dart';
 import '../account/account_gate.dart';
 import 'account_rows.dart';
 import 'earnings_section.dart';
+import 'legal_rows.dart';
 import 'profile_labels.dart';
 import 'referral_sheet.dart';
 import 'reviews_section.dart';
@@ -44,6 +45,11 @@ class ProviderProfileScreen extends ConsumerWidget {
               _ReferralCard(program: referral),
             const SizedBox(height: ManoSpacing.lg),
             const AccountRows(),
+            Divider(
+              height: 1,
+              color: Theme.of(context).colorScheme.outlineVariant,
+            ),
+            const LegalRows(),
             const SizedBox(height: ManoSpacing.md),
             ManoToggleRow(
               label: 'Modo oscuro',

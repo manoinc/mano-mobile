@@ -61,6 +61,7 @@ export 'src/gateway_subscription_provider.dart';
 export 'src/home/greeting_name.dart';
 export 'src/home/home_sections.dart';
 export 'src/links/external_links.dart';
+export 'src/links/legal_links.dart';
 export 'src/links/text_sharer.dart';
 export 'src/marketplace_providers.dart';
 export 'src/media/media_providers.dart';
