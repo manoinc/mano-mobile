@@ -52,7 +52,6 @@ to see each one in light and dark, at phone size and at large text, with knobs.
 
 | Component | Use it for |
 |---|---|
-| `ManoListingCard` | A photo-led service listing (Home). |
 | `ManoOfferCard` | An offer: price, pricing model, zone; optional status, trailing action, rating badge and provider tap. |
 | `ManoProjectCard` | A job in a list: person, title, date, price, status. |
 | `ManoRequestCard` | An incoming request with message and an `actions` slot. |
@@ -66,7 +65,6 @@ to see each one in light and dark, at phone size and at large text, with knobs.
 | `ManoPriceBreakdown` | Airbnb-style price details: labelled lines, a rule, the total. Used by the job checkout. |
 | `ManoMethodOption` | One way to pay, picked like a radio; a null `onTap` shows it disabled with a `tag` such as "Próximamente". |
 | `ManoPaymentLogo` | A payment brand's logo in one 48 × 24 box, scaled down whole and left-aligned, so method rows line up. The app passes its own `Image.asset` from `assets/payments/`; `fallback` covers a method without a logo. |
-| `ManoMethodRow` | A saved payment method: mark, name, detail, optional tag, and a small outlined action ("Editar"). |
 | `ManoInfoCard` | An outlined reassurance card: icon, title, message and an optional link ("Paga siempre a través de Mano"). |
 | `ManoProfileHeader`, `ManoGreetingHeader` | Profile top with an optional contact line, "Hola, …" header. |
 | `ManoStatTile`, `ManoReferralCard` | One standing figure; the invite-a-colleague card, with coin and progress only when a reward runs. |
@@ -90,6 +88,8 @@ to see each one in light and dark, at phone size and at large text, with knobs.
 | Component | Use it for |
 |---|---|
 | `showManoSheet` + `ManoPromptSheet` | A bottom sheet with one decision; `secondaryLabel` adds a quiet way to decline ("Ahora no"). |
+| `ManoDeleteAccountSheet` | Confirms erasing the account for good; `busy` while it works, `error` to try again. |
+| `showManoSheet` + `ManoReportSheet` | Reports a person or what they wrote: one reason, an optional comment, thanks. |
 | `showManoSheet` + `ManoCountryPickerSheet` | A searchable country list (flag, name, dial code, a check on the chosen one); search ignores case and accents and matches dial codes. |
 | `showManoSheet` + `ManoActionSheet` / `ManoOptionRow` | A list of actions; rows can be destructive or carry a `tag` ("Predeterminada"). |
 | `showManoDialog` + `ManoDialogCard` | A centred confirmation. |

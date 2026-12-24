@@ -94,4 +94,19 @@ void main() {
       );
     });
   });
+
+  test('IdOnlyProviderDirectory invents nothing about a professional', () async {
+    final profile = (await const IdOnlyProviderDirectory().profile(
+      'w-1',
+    )).valueOrNull!;
+
+    expect(
+      profile.party,
+      const Party(id: 'w-1', displayName: '', photoUrl: ''),
+    );
+    expect(profile.bio, isEmpty);
+    expect(profile.verified, isFalse);
+    expect(profile.skills, isEmpty);
+    expect(profile.portfolioUrls, isEmpty);
+  });
 }

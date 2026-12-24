@@ -83,30 +83,6 @@ void main() {
     });
   });
 
-  group('ManoMethodRow', () {
-    testWidgets('shows the method and fires its action', (tester) async {
-      var edits = 0;
-      await tester.pumpWidget(
-        _host(
-          ManoMethodRow(
-            leading: const Icon(Icons.credit_card),
-            title: 'Visa •••• 4242',
-            detail: 'Vence 08/29',
-            tag: 'Predeterminado',
-            actionLabel: 'Editar',
-            onAction: () => edits++,
-          ),
-        ),
-      );
-
-      expect(find.text('Visa •••• 4242'), findsOneWidget);
-      expect(find.text('Vence 08/29'), findsOneWidget);
-      expect(find.text('Predeterminado'), findsOneWidget);
-      await tester.tap(find.text('Editar'));
-      expect(edits, 1);
-    });
-  });
-
   group('ManoInfoCard', () {
     testWidgets('states the point and links to more', (tester) async {
       var opened = 0;

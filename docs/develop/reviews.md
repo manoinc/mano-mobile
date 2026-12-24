@@ -39,12 +39,13 @@ average shows on their cards and profile (HU-C1).
   covers a provider's own Perfil and a requester looking at someone they have
   hired, but not a stranger on an offer card.
 - **`MockReviewRepository`** seeds reviews for `provider-1` and `provider-2` and
-  is write-once like the service. **`MockProviderDirectory`** is the only
-  `ProviderDirectory` until the gateway can look a provider up by id.
+  is write-once like the service. `MockProviderDirectory` serves
+  offline runs only; live, `IdOnlyProviderDirectory` knows just the id until
+  the gateway can look a provider up.
 
 ## Session (`mano_session/lib/src/reviews/`)
 
-- `reviewRepositoryProvider` (gateway, or mock offline), `providerDirectoryProvider` (mock).
+- `reviewRepositoryProvider` (gateway, or mock offline), `providerDirectoryProvider` (id only, or mock offline).
 - `providerRatingProvider(providerId)` → `RatingSummary`; a failure shows as
   `none`, because stars on a card are decoration and must not break the card.
 - `reviewActionsProvider`: `reviewProvider` / `reviewClient`. A success records

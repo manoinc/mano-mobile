@@ -4,7 +4,6 @@ import 'package:mano_session/mano_session.dart';
 import 'package:mano_ui/mano_ui.dart';
 
 import '../invite_code_sheet.dart';
-import '../onboarding_copy.dart';
 
 /// Everything entered so far, and the submission for review.
 class ReviewStep extends ConsumerWidget {
@@ -38,26 +37,6 @@ class ReviewStep extends ConsumerWidget {
         _SummaryRow(label: 'Nombre', value: draft.displayName),
         _SummaryRow(label: 'Celular', value: draft.phone),
         _SummaryRow(label: 'Zona de cobertura', value: draft.workZone),
-        _SummaryRow(
-          label: 'Servicios',
-          value: draft.categories.map(ServiceCategories.labelOf).join(', '),
-        ),
-        _SummaryRow(
-          label: 'Experiencia',
-          value: draft.yearsExperience == 1
-              ? '1 año'
-              : '${draft.yearsExperience} años',
-        ),
-        if (draft.bio.isNotEmpty)
-          _SummaryRow(label: 'Descripción', value: draft.bio),
-        if (state.attached.isNotEmpty)
-          _SummaryRow(
-            label: 'Documentos',
-            value: [
-              for (final d in ProviderDocument.values)
-                if (state.attached.containsKey(d)) documentLabel(d),
-            ].join('\n'),
-          ),
         if (invite != null)
           _SummaryRow(label: 'Te invitó un colega', value: invite.value)
         else

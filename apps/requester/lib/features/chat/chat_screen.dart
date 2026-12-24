@@ -7,6 +7,7 @@ import 'package:mano_session/mano_session.dart';
 import 'package:mano_ui/mano_ui.dart';
 
 import '../media/photo_picking.dart';
+import '../profile/report_sheet.dart';
 import '../provider_profile/provider_profile_route.dart';
 
 class ChatScreen extends ConsumerWidget {
@@ -23,7 +24,10 @@ class ChatScreen extends ConsumerWidget {
     final photosNotifier = ref.read(attachments.notifier);
 
     return Scaffold(
-      appBar: AppBar(title: _Header(conversationId: conversationId)),
+      appBar: AppBar(
+        title: _Header(conversationId: conversationId),
+        actions: [_ReportAction(conversationId: conversationId)],
+      ),
       body: SafeArea(
         top: false,
         child: switch (thread) {
@@ -132,6 +136,31 @@ class _Header extends ConsumerWidget {
               context.push(providerProfilePath(conversation.participant.id));
             }
           },
+        ),
+      ),
+    );
+  }
+}
+
+class _ReportAction extends ConsumerWidget {
+  const _ReportAction({required this.conversationId});
+
+  final String conversationId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final conversation = ref.watch(conversationProvider(conversationId));
+    if (conversation == null) return const SizedBox.shrink();
+    return IconButton(
+      icon: const Icon(Icons.flag_outlined),
+      tooltip: 'Reportar',
+      onPressed: () => showReportSheet(
+        context,
+        ref,
+        title: 'Reportar a ${conversation.participantLabel}',
+        target: ReportTarget.conversation(
+          id: conversation.id,
+          participant: conversation.participant,
         ),
       ),
     );

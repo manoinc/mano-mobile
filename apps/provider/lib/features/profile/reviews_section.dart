@@ -4,16 +4,30 @@ import 'package:go_router/go_router.dart';
 import 'package:mano_session/mano_session.dart';
 import 'package:mano_ui/mano_ui.dart';
 
+import '../support/report_sheet.dart';
 import 'profile_labels.dart';
 
-/// One review as a tile.
-ManoReviewTile reviewTile(Review review) => ManoReviewTile(
-  name: review.reviewer.displayName,
-  photoUrl: review.reviewer.photoUrl,
-  stars: review.stars,
-  dateLabel: ManoFormat.dayMonth(review.date),
-  text: review.text,
-);
+/// One review the professional received, which can be reported.
+class ReviewTile extends ConsumerWidget {
+  const ReviewTile(this.review, {super.key});
+
+  final Review review;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => ManoReviewTile(
+    name: review.reviewer.displayName,
+    photoUrl: review.reviewer.photoUrl,
+    stars: review.stars,
+    dateLabel: ManoFormat.dayMonth(review.date),
+    text: review.text,
+    onReport: () => showReportSheet(
+      context,
+      ref,
+      title: 'Reportar esta reseña',
+      target: ReportTarget.review(review),
+    ),
+  );
+}
 
 /// The latest two live reviews and a way to all of them.
 class ReviewsSection extends ConsumerWidget {
@@ -43,7 +57,7 @@ class ReviewsSection extends ConsumerWidget {
         ),
         for (final review in reviews.take(2)) ...[
           const SizedBox(height: ManoSpacing.md),
-          reviewTile(review),
+          ReviewTile(review),
         ],
       ],
     );
@@ -86,7 +100,7 @@ class _ReviewsScreenState extends ConsumerState<ReviewsScreen> {
           const SizedBox(height: ManoSpacing.lg),
           for (final (i, review) in feed.items.indexed) ...[
             if (i > 0) const Divider(height: ManoSpacing.xl),
-            reviewTile(review),
+            ReviewTile(review),
           ],
           if (feed.hasMore) ...[
             const SizedBox(height: ManoSpacing.lg),

@@ -133,5 +133,9 @@ void main() {
       make(true).read(providerDirectoryProvider),
       isA<MockProviderDirectory>(),
     );
+    expect(
+      make(false).read(providerDirectoryProvider),
+      isA<IdOnlyProviderDirectory>(),
+    );
   });
 }

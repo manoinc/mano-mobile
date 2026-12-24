@@ -8,16 +8,11 @@ import 'package:mano_session/mano_session.dart';
 final class _RecordingOnboarding implements ProviderOnboardingRepository {
   _RecordingOnboarding(this.result);
 
-  final Result<VerificationStatus, DataFailure> result;
+  final Result<void, DataFailure> result;
   final submitted = <WorkerProfileDraft>[];
 
   @override
-  Future<VerificationStatus> status() async => VerificationStatus.notSubmitted;
-
-  @override
-  Future<Result<VerificationStatus, DataFailure>> submit(
-    WorkerProfileDraft draft,
-  ) async {
+  Future<Result<void, DataFailure>> submit(WorkerProfileDraft draft) async {
     submitted.add(draft);
     return result;
   }
@@ -74,14 +69,10 @@ final class _Redeemer implements WorkerReferralRedeemer {
   return (c: c, n: c.read(providerOnboardingProvider.notifier));
 }
 
-const _toDocuments = [
+const _questions = [
   ProviderOnboardingStep.name,
   ProviderOnboardingStep.phone,
   ProviderOnboardingStep.zone,
-  ProviderOnboardingStep.services,
-  ProviderOnboardingStep.experience,
-  ProviderOnboardingStep.bio,
-  ProviderOnboardingStep.documents,
 ];
 
 /// Email and password typed; the password step is on screen.
@@ -106,13 +97,6 @@ Future<void> _answerAll(ProviderOnboardingNotifier n) async {
     ..editPhone('300 123 4567')
     ..next()
     ..editWorkZone('Chapinero')
-    ..next()
-    ..toggleCategory(ServiceCategories.plumbing)
-    ..toggleCategory(ServiceCategories.electrical)
-    ..next()
-    ..editExperience('5')
-    ..next()
-    ..editBio('Plomera con 5 años.')
     ..next();
 }
 
@@ -140,25 +124,6 @@ void main() {
       expect(validateWorkZone(' '), ProfileProblem.empty);
       expect(validateWorkZone('Chapinero'), isNull);
     });
-
-    test('at least one service is needed', () {
-      expect(validateServices(const []), ProfileProblem.empty);
-      expect(validateServices(const ['plumbing']), isNull);
-    });
-
-    test('experience is whole years from 0 to 60', () {
-      expect(validateExperience(''), ProfileProblem.empty);
-      expect(validateExperience('abc'), ProfileProblem.invalid);
-      expect(validateExperience('-1'), ProfileProblem.invalid);
-      expect(validateExperience('61'), ProfileProblem.invalid);
-      expect(validateExperience('0'), isNull);
-      expect(validateExperience('12'), isNull);
-    });
-
-    test('bio is optional but bounded', () {
-      expect(validateBio(''), isNull);
-      expect(validateBio('a' * 281), ProfileProblem.invalid);
-    });
   });
 
   test('starts on the intro step, idle and empty', () {
@@ -166,7 +131,6 @@ void main() {
     final s = c.read(providerOnboardingProvider);
     expect(s.step, ProviderOnboardingStep.intro);
     expect(s.status, isA<ProviderOnboardingIdle>());
-    expect(s.attached, isEmpty);
     expect(s.inProgress, isFalse);
   });
 
@@ -433,7 +397,7 @@ void main() {
     expect(_step(c), ProviderOnboardingStep.phone);
   });
 
-  test('the questions run in order up to documents', () async {
+  test('the questions run in order up to the review', () async {
     final (:c, :n) = _setUp();
     final seen = <ProviderOnboardingStep>[];
     await _toName(n);
@@ -450,51 +414,7 @@ void main() {
       ..editWorkZone('Chapinero')
       ..next();
     seen.add(_step(c));
-    n
-      ..toggleCategory(ServiceCategories.cleaning)
-      ..next();
-    seen.add(_step(c));
-    n
-      ..editExperience('0')
-      ..next();
-    seen.add(_step(c));
-    n.next();
-    seen.add(_step(c));
-    expect(seen, _toDocuments);
-  });
-
-  test('services toggle on and off', () {
-    final (:c, :n) = _setUp();
-    n.toggleCategory(ServiceCategories.painting);
-    expect(c.read(providerOnboardingProvider).categories, ['painting']);
-    n.toggleCategory(ServiceCategories.painting);
-    expect(c.read(providerOnboardingProvider).categories, isEmpty);
-  });
-
-  test('the bio can be skipped, clearing nothing it did not have', () async {
-    final (:c, :n) = _setUp();
-    await _toName(n);
-    n
-      ..editDisplayName('Ana')
-      ..next()
-      ..editPhone('3001234567')
-      ..next()
-      ..editWorkZone('Chapinero')
-      ..next()
-      ..toggleCategory(ServiceCategories.cleaning)
-      ..next()
-      ..editExperience('2')
-      ..next()
-      ..skip();
-    expect(_step(c), ProviderOnboardingStep.documents);
-    expect(c.read(providerOnboardingProvider).bio, isEmpty);
-  });
-
-  test('skip is ignored on required questions', () async {
-    final (:c, :n) = _setUp();
-    await _toName(n);
-    n.skip();
-    expect(_step(c), ProviderOnboardingStep.name);
+    expect(seen, [..._questions, ProviderOnboardingStep.review]);
   });
 
   test('firstName greets with the first word of the name', () {
@@ -515,44 +435,17 @@ void main() {
     expect(first, greaterThan(0));
   });
 
-  test(
-    'documents are optional; the cédula goes through the identity check',
-    () async {
-      final (:c, :n) = _setUp();
-      await _answerAll(n);
-      expect(ProviderDocument.values, [ProviderDocument.certificates]);
-      expect(c.read(providerOnboardingProvider).documentsComplete, isTrue);
-
-      n.next();
-
-      expect(_step(c), ProviderOnboardingStep.review);
-    },
-  );
-
-  test('attach records a placeholder path per document', () {
-    final (:c, :n) = _setUp();
-    n.attach(ProviderDocument.certificates);
-    expect(c.read(providerOnboardingProvider).attached, {
-      ProviderDocument.certificates: 'placeholder://certificates',
-    });
-  });
-
   test('back walks every question and keeps the answers', () async {
     final (:c, :n) = _setUp();
     await _answerAll(n);
-    n
-      ..attach(ProviderDocument.certificates)
-      ..next()
-      ..back();
-    expect(_step(c), ProviderOnboardingStep.documents);
-    for (final expected in _toDocuments.reversed.skip(1)) {
+    expect(_step(c), ProviderOnboardingStep.review);
+    for (final expected in _questions.reversed) {
       n.back();
       expect(_step(c), expected);
     }
     final s = c.read(providerOnboardingProvider);
     expect(s.displayName, 'Ana Gómez');
-    expect(s.categories, hasLength(2));
-    expect(s.attached, hasLength(1));
+    expect(s.workZone, 'Chapinero');
     n.back();
     expect(
       _step(c),
@@ -563,10 +456,9 @@ void main() {
   });
 
   test('submit sends the draft and lands on pending', () async {
-    final repo = _RecordingOnboarding(const Ok(VerificationStatus.pending));
+    final repo = _RecordingOnboarding(const Ok(null));
     final (:c, :n) = _setUp(repo);
     await _answerAll(n);
-    n.next();
 
     await n.submit();
 
@@ -576,9 +468,6 @@ void main() {
         displayName: 'Ana Gómez',
         phone: '3001234567',
         workZone: 'Chapinero',
-        categories: ['plumbing', 'electrical'],
-        yearsExperience: 5,
-        bio: 'Plomera con 5 años.',
       ),
     );
     expect(_step(c), ProviderOnboardingStep.pending);
@@ -587,7 +476,7 @@ void main() {
   test('a submitted profile redeems the colleague code kept for it', () async {
     final redeemer = _Redeemer();
     final (:c, :n) = _setUp(
-      _RecordingOnboarding(const Ok(VerificationStatus.pending)),
+      _RecordingOnboarding(const Ok(null)),
       null,
       redeemer,
     );
@@ -595,7 +484,6 @@ void main() {
     final code = ReferralCode.parse('RP-bb2cde6b')!;
     c.read(referralInviteProvider.notifier).keep(code);
     await _answerAll(n);
-    n.next();
 
     await n.submit();
     await Future<void>.delayed(Duration.zero);
@@ -616,7 +504,6 @@ void main() {
         .read(referralInviteProvider.notifier)
         .keep(ReferralCode.parse('RP-bb2cde6b')!);
     await _answerAll(n);
-    n.next();
 
     await n.submit();
 
@@ -625,11 +512,8 @@ void main() {
   });
 
   test('finishing leaves the onboarding but keeps the name to greet', () async {
-    final (:c, :n) = _setUp(
-      _RecordingOnboarding(const Ok(VerificationStatus.pending)),
-    );
+    final (:c, :n) = _setUp(_RecordingOnboarding(const Ok(null)));
     await _answerAll(n);
-    n.next();
     await n.submit();
 
     n.finish();
@@ -642,7 +526,6 @@ void main() {
     final repo = _RecordingOnboarding(const Err(DataUnavailable()));
     final (:c, :n) = _setUp(repo);
     await _answerAll(n);
-    n.next();
 
     await n.submit();
 
@@ -659,7 +542,7 @@ void main() {
   });
 
   test('submit is ignored off the review step', () async {
-    final repo = _RecordingOnboarding(const Ok(VerificationStatus.pending));
+    final repo = _RecordingOnboarding(const Ok(null));
     final (c: _, :n) = _setUp(repo);
     await n.submit();
     expect(repo.submitted, isEmpty);

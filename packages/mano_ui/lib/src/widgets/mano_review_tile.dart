@@ -11,6 +11,7 @@ class ManoReviewTile extends StatelessWidget {
     required this.stars,
     required this.dateLabel,
     required this.text,
+    this.onReport,
     super.key,
   });
 
@@ -21,6 +22,9 @@ class ManoReviewTile extends StatelessWidget {
   final int stars;
   final String dateLabel;
   final String text;
+
+  /// `null` hides the way to report it.
+  final VoidCallback? onReport;
 
   @override
   Widget build(BuildContext context) {
@@ -66,6 +70,14 @@ class ManoReviewTile extends StatelessWidget {
                 ),
               ),
             ),
+            if (onReport != null)
+              IconButton(
+                onPressed: onReport,
+                icon: const Icon(Icons.flag_outlined),
+                iconSize: 18,
+                color: context.palette.faint,
+                tooltip: 'Reportar reseña',
+              ),
           ],
         ),
         const SizedBox(height: ManoSpacing.sm),

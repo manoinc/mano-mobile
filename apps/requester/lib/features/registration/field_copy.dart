@@ -11,7 +11,7 @@ String nameProblemCopy(FieldProblem problem, {required String field}) =>
       FieldProblem.tooShort => 'Tu $field es muy corto.',
       FieldProblem.tooLong => 'Tu $field es muy largo.',
       FieldProblem.invalidCharacters => 'Usa solo letras en tu $field.',
-      FieldProblem.malformed || FieldProblem.expired => 'Revisa tu $field.',
+      FieldProblem.malformed => 'Revisa tu $field.',
     };
 
 String addressProblemCopy(FieldProblem problem) => switch (problem) {
@@ -19,6 +19,5 @@ String addressProblemCopy(FieldProblem problem) => switch (problem) {
   FieldProblem.tooShort => 'Escribe la dirección completa.',
   FieldProblem.tooLong => 'Esa dirección es muy larga.',
   FieldProblem.invalidCharacters ||
-  FieldProblem.malformed ||
-  FieldProblem.expired => 'Revisa tu dirección.',
+  FieldProblem.malformed => 'Revisa tu dirección.',
 };

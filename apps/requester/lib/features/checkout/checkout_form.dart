@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mano_session/mano_session.dart';
 import 'package:mano_ui/mano_ui.dart';
 
-import '../profile/payment_brand_mark.dart';
 import 'checkout_labels.dart';
 import 'checkout_pse_fields.dart';
+import 'payment_logo.dart';
 
 /// Airbnb's "Confirmar y pagar": the job, the price, how to pay, and the terms.
 class CheckoutForm extends ConsumerWidget {

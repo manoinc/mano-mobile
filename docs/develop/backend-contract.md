@@ -27,13 +27,14 @@ For a phone to reach it, run the gateway with `BIND_ADDR=0.0.0.0:8082` and set
 | `MediaUploader` | `requestChatMediaUpload`, `requestAvatarUpload`, `finalizeMediaUpload` + a PUT to Garage | **live** (mano-media, embedded); work-image and review-media uploads are stubs | `GatewayMediaUploader` (project and portfolio photos: `MockMediaUploader`). See [Media](media.md) |
 | `ChatRepository` media | `Message.media`, `sendMessage(mediaIds)` | **live** | `GatewayChatRepository` |
 | `ReviewRepository` | `reviewWorker`, `reviewClient`, `job { worker { averageRating ratingsCount reviews(page) } }` | **live** (D8 mano-reviews over gRPC) | `GatewayReviewRepository`. See [Reviews](reviews.md) |
-| `ProviderDirectory` | none: there is no `workerProfile(id)` | missing | `MockProviderDirectory` |
-| `ProviderOnboardingRepository` | `updateWorkerProfile`, `submitVerificationRequest` | `updateWorkerProfile` **live** (D2 mano-profiles); D10 verification still a stub | `MockProviderOnboardingRepository` |
+| `ProviderDirectory` | none: there is no `workerProfile(id)` | missing | `IdOnlyProviderDirectory`: the id and nothing made up (offline: `MockProviderDirectory`) |
+| `ProviderOnboardingRepository` | `updateWorkerProfile(displayName, phone, workZone)` | **live** (D2 mano-profiles); no field for services, experience, bio or certificates, so sign-up does not ask them | `GatewayProviderOnboardingRepository` (offline: `MockProviderOnboardingRepository`). See [PROV-01](../modules/PROV-01-onboarding.md) |
 | `ClientProfileRepository` | `viewer { clientProfile }`, `updateClientProfile(displayName, photoMediaId, phone, email)` | **live** (D2 mano-profiles over gRPC) | `GatewayClientProfileRepository` (offline: `MockClientProfileRepository`). See [Profiles](profiles.md) |
-| `AddressBook` | none | missing | `MockAddressBook` |
+| `AddressBook` | none | missing | `StoredAddressBook`: kept on the device, one book per account |
 | `WalletRepository` (provider) | `myCoinWallet`, `myCoinMovements`, `coinPacks`, `buyCoinPack`, `checkoutTerms`, `pseBanks`, `leadPrices` | **live** (D6 mano-billing over gRPC); Nequi and PSE. Accepting a service request is free | `GatewayWalletRepository` (offline: `MockWalletRepository`). See [Billing](billing.md) |
-| `PaymentMethods` | `myPaymentMethods`, `addPaymentMethod`, … | stub (no saved-method vault in billing) | `MockPaymentMethods` (display data only) |
-| `SupportDesk` (both apps) | `createSupportTicket(subject, description)` → `ticketNumber` | stub (D11) | `MockSupportDesk` |
+| none | `myPaymentMethods`, `addPaymentMethod`, … | stub (no saved-method vault in billing) | none: no screen offers saved methods |
+| `SupportDesk` (both apps) | `createSupportTicket(input: {kind, subject, description})`, my tickets and their messages | **live** (D11) | `GatewaySupportDesk` (offline: `MockSupportDesk`). Reports go through it too, see [Reporting](reporting.md) |
+| none | no way to block a person | missing | none: the apps offer no "Bloquear" |
 | `ProviderProfileRepository` | `viewer { workerProfile { … averageRating ratingsCount jobsCompleted completionRate referralCode } }` | **live** for name, contact, zone, verified, rating, jobs done, completion rate, code; no bio, skills, portfolio, response rate or referral reward | `GatewayProviderProfileRepository` composing an in-memory store for the rest (offline: `MockProviderProfileRepository`). See [Profiles](profiles.md) |
 | `ProviderProfileEditor` | `updateWorkerProfile` | **live** for name and work zone; bio, skills and portfolio kept in memory | `GatewayProviderProfileRepository` (offline: `MockProviderProfileRepository`) |
 | `ReferralLinker` | `linkWorkerByReferralCode(code)` | **live** (D2); codes match exactly | `GatewayReferralLinker` (offline: `MockReferralLinker`) |
@@ -41,9 +42,9 @@ For a phone to reach it, run the gateway with `BIND_ADDR=0.0.0.0:8082` and set
 | `JobPaymentRepository` | `payJob`, `jobPayment`, `checkoutTerms`, `pseBanks` | **live** (D6); finished jobs only. Nequi and PSE; card waits on a tokenizer | `GatewayJobPaymentRepository` (offline: `MockJobPaymentRepository`). See [Paying for a job](job-payments.md) |
 | `IdentityVerificationPort` | D10 `startIdentityVerification { status sessionToken }`, `myVerification` | **coded against the contract, not deployed**: `sessionToken` is on mano-verification and mano-gateway branches `feat/didit-session-token`; needs `VERIFICATION_URL` and Didit keys | `GatewayIdentityVerification` + Didit's native SDK when signing in for real (offline: `MockIdentityVerification`). See [Identity verification](identity-verification.md) |
 | `PasswordlessAuth`, `SocialAuth` | mano-auth Passwordless (`/auth/signinup/code`, `/code/resend`, `/code/consume`) and ThirdParty (`/auth/signinup`) recipes | **live** in mano-auth branch `feat/passwordless-thirdparty` (not merged or deployed); SMS is logged, not sent; Google/Apple need OAuth credentials | `SupertokensPasswordlessAuth`, `SupertokensSocialAuth` when configured; `InMemoryPasswordlessAuth`, `InMemorySocialAuth` in tests. See [Signing in](auth.md) |
-| `SupportDesk` | `createSupportTicket(subject, description)` → `ticketNumber`, `status` FILED | stub; no PQRS kind | `MockSupportDesk` |
 | `PayoutAccounts` | `registerPayoutAccount`, `payoutBanks` (no read or remove) | **live** (D6), write only | `GatewayPayoutAccounts` (offline: `MockPayoutAccounts`). See [Billing](billing.md) |
 | `SessionRepository` | SuperTokens FDI: `/auth/signin`, `/auth/signup` (with `role`), `/auth/session/refresh`, `/auth/signout` | **live** in `mano-auth` (`:3001`); the gateway *verifies* tokens | `SuperTokensSessionRepository` when configured |
+| `AccountDeletion` | mano-auth `POST /account/delete` (bearer, header mode) → 200 | **coded against the contract**, on mano-auth branch `feat/launch-readiness` | `SupertokensAccountDeletion` when configured. See [Signing in](auth.md#deleting-the-account) |
 
 Every live D4/D5/D7 operation needs a signed-in caller; both apps now create
 real accounts through `mano-auth` (see **Auth**).
@@ -125,8 +126,8 @@ real accounts through `mano-auth` (see **Auth**).
   `availableSlotsProvider`.
 - The app now obtains FCM/APNs tokens (see [Push notifications](push-notifications.md)).
 - D12 now lives in `mano-profiles` and the device/preferences/inbox gRPC
-  bridge is live, but event fan-out and push delivery are not, and the app
-  does not register its token yet; reads still refetch on pull-to-refresh and
+  bridge is live and the apps register their token when someone signs in, but
+  event fan-out and push delivery are not; reads still refetch on pull-to-refresh and
   when the app comes back into view (`refreshOnResumeProvider`, which
   invalidates `marketplaceReads`).
 - The catalog returns only `offerantId` for an offer, with no provider name,
@@ -341,8 +342,8 @@ idempotent: it truncates the catalog first.
   `JobServiceOffer` has only `offerantId`. So a requester cannot open a
   stranger's profile and offer cards cannot show stars. Reviews' `author` is a
   bare participant (empty name, no photo). The requester's provider profile
-  (REQ-07) is built on `MockProviderDirectory`; live, it shows "No encontramos
-  a este profesional" and cards show "Nuevo" until these land.
+  (REQ-07) therefore shows "Profesional" with only the rating and reviews, and
+  cards show "Nuevo" until these land.
 - Reviews: no "already reviewed" field on `Job` (the app keeps a session set),
   and `ReviewInput` has no `mediaIds`.
 - Media: `requestWorkImageUpload` and `requestReviewMediaUpload` are stubs, and

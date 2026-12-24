@@ -13,18 +13,13 @@ import '../../support/fake_session_repository.dart';
 import '../../support/pump_app.dart';
 
 final class _FakeOnboarding implements ProviderOnboardingRepository {
-  _FakeOnboarding([this.result = const Ok(VerificationStatus.pending)]);
+  _FakeOnboarding([this.result = const Ok(null)]);
 
-  Result<VerificationStatus, DataFailure> result;
+  Result<void, DataFailure> result;
   final submitted = <WorkerProfileDraft>[];
 
   @override
-  Future<VerificationStatus> status() async => VerificationStatus.notSubmitted;
-
-  @override
-  Future<Result<VerificationStatus, DataFailure>> submit(
-    WorkerProfileDraft draft,
-  ) async {
+  Future<Result<void, DataFailure>> submit(WorkerProfileDraft draft) async {
     submitted.add(draft);
     return result;
   }
@@ -154,44 +149,22 @@ Future<void> _toName(WidgetTester tester) async {
   await _tapText(tester, 'Ahora no');
 }
 
-/// Answers every question up to the bio, leaving the bio on screen.
-Future<void> _answerUpToBio(WidgetTester tester) async {
-  await _toName(tester);
-  await _answerFromName(tester);
-}
-
 /// Runs the identity check and leaves the pending check.
 Future<void> _sendIdentity(WidgetTester tester) async {
   await _walkBriefs(tester);
   await _tapText(tester, 'Continuar');
 }
 
-/// From the name question up to the bio.
+/// From the name question to the review.
 Future<void> _answerFromName(WidgetTester tester) async {
   await _answer(tester, 'Nombre completo', 'Ana Gómez');
   await _answer(tester, 'Celular', '300 123 4567');
   await _answer(tester, 'Zona de cobertura', 'Chapinero');
-  await _tapText(tester, 'Plomería');
-  await _tapText(tester, 'Electricidad');
-  await _tapText(tester, 'Continuar');
-  await _answer(tester, 'Años de experiencia', '5');
-}
-
-Future<void> _answerAll(WidgetTester tester) async {
-  await _answerUpToBio(tester);
-  await _answer(tester, 'Descripción', 'Plomera con 5 años.');
-}
-
-Future<void> _attach(WidgetTester tester, int index) async {
-  final button = find.text('Adjuntar').at(index);
-  await tester.ensureVisible(button);
-  await tester.tap(button);
-  await tester.pumpAndSettle();
 }
 
 Future<void> _reachReview(WidgetTester tester) async {
-  await _answerAll(tester);
-  await _tapText(tester, 'Continuar');
+  await _toName(tester);
+  await _answerFromName(tester);
 }
 
 bool _primaryEnabled(WidgetTester tester) =>
@@ -487,55 +460,31 @@ void main() {
     expect(tester.widget<EditableText>(phone).focusNode.hasFocus, isTrue);
   });
 
-  testWidgets('services need at least one chip', (tester) async {
-    await _pump(tester);
-    await _toName(tester);
-    await _answer(tester, 'Nombre completo', 'Ana Gómez');
-    await _answer(tester, 'Celular', '3001234567');
-    await _answer(tester, 'Zona de cobertura', 'Chapinero');
-
-    expect(find.text('¿Qué servicios ofreces?'), findsOneWidget);
-    expect(_primaryEnabled(tester), isFalse);
-    await _tapText(tester, 'Plomería');
-    expect(_primaryEnabled(tester), isTrue);
-    await _tapText(tester, 'Plomería');
-    expect(_primaryEnabled(tester), isFalse);
-  });
-
-  testWidgets('the bio is optional and can be skipped', (tester) async {
-    await _pump(tester);
-    await _answerUpToBio(tester);
-
-    expect(find.text('Cuéntales algo sobre ti'), findsOneWidget);
-    expect(_primaryEnabled(tester), isTrue);
-    await _tapText(tester, 'Omitir');
-    expect(find.text('Certificados o soportes (opcional)'), findsOneWidget);
-  });
-
-  testWidgets('documents are optional certificates; no cédula rows', (
+  testWidgets('asks only what Mano stores: name, phone and zone', (
     tester,
   ) async {
     await _pump(tester);
-    await _answerAll(tester);
+    await _reachReview(tester);
 
-    expect(find.text('Certificados o soportes (opcional)'), findsOneWidget);
-    expect(find.textContaining('Documento de identidad'), findsNothing);
-    expect(_primaryEnabled(tester), isTrue);
-
-    await _attach(tester, 0);
-    expect(find.text('Adjuntado'), findsOneWidget);
+    expect(find.text('Revisa y envía'), findsOneWidget);
+    for (final label in ['Nombre', 'Celular', 'Zona de cobertura']) {
+      expect(find.text(label), findsOneWidget);
+    }
+    for (final label in ['Servicios', 'Experiencia', 'Documentos']) {
+      expect(find.text(label), findsNothing);
+    }
   });
 
   testWidgets('back returns to the previous step with the data kept', (
     tester,
   ) async {
     await _pump(tester);
-    await _answerUpToBio(tester);
+    await _reachReview(tester);
 
     await tester.tap(find.byTooltip('Atrás'));
     await tester.pumpAndSettle();
-    expect(find.text('¿Cuántos años de experiencia tienes?'), findsOneWidget);
-    expect(find.text('5'), findsOneWidget);
+    expect(find.text('¿En qué zona trabajas?'), findsOneWidget);
+    expect(find.text('Chapinero'), findsOneWidget);
   });
 
   testWidgets('submit lands on pending and Explorar la app finishes', (
@@ -551,18 +500,18 @@ void main() {
     await _createAccount(tester);
     await _sendIdentity(tester);
     await _answerFromName(tester);
-    await _answer(tester, 'Descripción', 'Plomera con 5 años.');
-    await _tapText(tester, 'Continuar');
 
     expect(find.text('Chapinero'), findsOneWidget);
-    expect(find.text('Plomería, Electricidad'), findsOneWidget);
     await _tapText(tester, 'Enviar a revisión');
 
-    final draft = onboarding.submitted.single;
-    expect(draft.documentPaths, isEmpty);
-    expect(draft.categories, ['plumbing', 'electrical']);
-    expect(draft.yearsExperience, 5);
-    expect(draft.bio, 'Plomera con 5 años.');
+    expect(
+      onboarding.submitted.single,
+      const WorkerProfileDraft(
+        displayName: 'Ana Gómez',
+        phone: '3001234567',
+        workZone: 'Chapinero',
+      ),
+    );
     expect(find.text('Tu cuenta está en revisión'), findsOneWidget);
     await _tapText(tester, 'Explorar la app');
     expect(finished, isTrue);

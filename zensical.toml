@@ -50,6 +50,7 @@ nav = [
     "develop/search.md",
     "develop/media.md",
     "develop/reviews.md",
+    "develop/reporting.md",
     "develop/billing.md",
     "develop/job-payments.md",
     "develop/auth.md",

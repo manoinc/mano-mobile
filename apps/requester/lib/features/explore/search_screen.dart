@@ -56,7 +56,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final categories = ref.watch(serviceCategoriesProvider).value ?? const [];
+    const categories = ServiceCategories.all;
 
     return Scaffold(
       appBar: AppBar(

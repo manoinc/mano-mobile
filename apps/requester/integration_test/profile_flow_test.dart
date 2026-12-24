@@ -69,19 +69,6 @@ void main() {
     expect(find.text('Predeterminada'), findsOneWidget);
     await _back(tester);
 
-    // Métodos de pago.
-    await tester.tap(find.text('Métodos de pago'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Agregar método de pago').last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Nequi'));
-    await tester.pumpAndSettle();
-    await tester.enterText(_field('Celular de Nequi'), '300 123 4567');
-    await tester.tap(find.text('Guardar'));
-    await tester.pumpAndSettle();
-    expect(find.text('Nequi •••• 4567'), findsOneWidget);
-    await _back(tester);
-
     // Historial de pedidos.
     await tester.tap(find.text('Historial de pedidos'));
     await tester.pumpAndSettle();

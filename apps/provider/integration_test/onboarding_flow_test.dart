@@ -60,15 +60,9 @@ void main() {
     await _answer(tester, 'Nombre completo', 'Ana Gómez');
     await _answer(tester, 'Celular', '300 123 4567');
     await _answer(tester, 'Zona de cobertura', 'Chapinero');
-    await _tapText(tester, 'Plomería');
-    await _tapText(tester, 'Continuar');
-    await _answer(tester, 'Años de experiencia', '5');
-    await _tapText(tester, 'Omitir');
-
-    await _tapText(tester, 'Continuar');
 
     await _tapText(tester, 'Enviar a revisión');
-    expect(find.text('Tu cuenta está en revisión'), findsOneWidget);
+    expect(find.text('Falta verificar tu identidad'), findsOneWidget);
 
     await _tapText(tester, 'Explorar la app');
     expect(find.byType(ProviderNavShell), findsOneWidget);

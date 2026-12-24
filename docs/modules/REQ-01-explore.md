@@ -46,10 +46,10 @@ and falls back to the raw string. The home tab reuses them.
 ### Home entry points (`screens/home_tab_screen.dart`)
 
 - The search pill and **Ver todo** both go to `/home/search`.
-- Tapping a category, a rail header or a listing card goes to
-  `/home/search?category=<id>`. The old local
-  filter on popular listings is gone, so the home tab is now a stateless
-  `ConsumerWidget`.
+- Tapping a category or a rail header goes to `/home/search?category=<id>`.
+- The rails (`homeSectionsProvider`) are the live catalog grouped by category;
+  tapping a service goes to `/home/service/<id>`. See
+  [Search](../develop/search.md#home) for the empty and error states.
 
 ## State flow
 
@@ -78,8 +78,8 @@ final serviceSearchProvider =
   right away, and it calls `ref.invalidate(serviceSearchProvider(query))`.
 - Detail reads the shared `jobServiceProvider(id)`, which keeps the default
   retry.
-- Category names and icons come from `serviceCategoriesProvider` (mock), because
-  the gateway has no list-categories query.
+- Category names and icons come from `ServiceCategories.all`, because the
+  gateway has no list-categories query.
 - Nothing in this module mutates data, so it invalidates nothing beyond its own
   retries.
 
@@ -89,7 +89,7 @@ final serviceSearchProvider =
 |---|---|---|
 | `ServiceCatalog.search(category:, text:)` | `serviceSearchProvider` | `GatewayServiceCatalog` (live) |
 | `ServiceCatalog.service(id)` | `jobServiceProvider` | `GatewayServiceCatalog` (live) |
-| `CatalogRepository.categories()` | `serviceCategoriesProvider` | `MockCatalogRepository` |
+| `ServiceCatalog.search()` | `homeSectionsProvider` | `GatewayServiceCatalog` (live) |
 
 ## Shared widgets added
 
@@ -132,7 +132,5 @@ gateway.
   query exists, or the ids are agreed on, a category filter against live data
   may return nothing.
 - **Images and price.** `JobService` has no photo and no "from" price, so
-  results are text only. Popular listings on home still come from the mock
-  `CatalogRepository`; tapping one opens search filtered to its category
-  (see [Search](../develop/search.md)).
+  results and the Home rails show the category's bundled photo and no price.
 - **Paging.** Search asks for the first 50. There is no paging or infinite scroll.

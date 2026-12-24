@@ -16,10 +16,6 @@ String phoneProblemCopy(ProfileProblem problem) => switch (problem) {
 String workZoneProblemCopy(ProfileProblem problem) =>
     'Escribe tu zona de cobertura.';
 
-const experienceProblemCopy = 'Escribe un número de años entre 0 y 60.';
-
-const bioProblemCopy = 'Usa máximo 280 caracteres.';
-
 const inviteCodeProblemCopy = 'Revisa el código, se ve así: RP-1a2b3c4d.';
 
 /// Shown once after the profile is sent, when the colleague's code was not recorded.
@@ -34,10 +30,6 @@ String referralFailureCopy(ReferralRedemptionFailure failure) =>
       ReferralRedemptionFailure.notSaved =>
         'No pudimos registrar el código de tu colega.',
     };
-
-String documentLabel(ProviderDocument document) => switch (document) {
-  ProviderDocument.certificates => 'Certificados o soportes (opcional)',
-};
 
 // The copy is shared through mano_session; the tone is this app's choice.
 ManoNoticeTone authFailureTone(AuthFailure failure) => switch (failure) {

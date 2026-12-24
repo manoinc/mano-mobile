@@ -16,4 +16,7 @@ abstract interface class AddressBook {
   Future<Result<void, DataFailure>> remove(String id);
 
   Future<Result<void, DataFailure>> setDefault(String id);
+
+  /// Forgets every address, for when the account goes.
+  Future<Result<void, DataFailure>> clear();
 }

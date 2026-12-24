@@ -6,6 +6,15 @@ import 'package:mano_session/mano_session.dart';
 const _casa = SavedAddress(label: 'Casa', line: 'Calle 45 # 12-30');
 const _trabajo = SavedAddress(label: 'Trabajo', line: 'Carrera 7 # 71-21');
 
+final class _Deleted implements AccountDeletion {
+  @override
+  Future<Result<void, AuthFailure>> deleteAccount() async => const Ok(null);
+}
+
+ProviderContainer _offline() => ProviderContainer.test(
+  overrides: [offlineMarketplaceProvider.overrideWithValue(true)],
+);
+
 void main() {
   group('clientProfileSeed', () {
     test('takes the registration name and the account email', () {
@@ -75,7 +84,7 @@ void main() {
 
   group('address book', () {
     test('actions refresh the list and the default', () async {
-      final container = ProviderContainer.test();
+      final container = _offline();
       final actions = container.read(addressBookActionsProvider.notifier);
       expect(await container.read(defaultAddressProvider.future), isNull);
 
@@ -101,47 +110,27 @@ void main() {
     });
 
     test('the book outlives the screens that read it', () async {
-      final container = ProviderContainer.test();
+      final container = _offline();
       final first = container.read(addressBookProvider);
       expect(container.read(addressBookProvider), same(first));
     });
-  });
 
-  group('payment methods', () {
-    test('start with the demo methods while billing is mocked', () async {
-      final container = ProviderContainer.test();
-      expect(
-        await container.read(savedPaymentMethodsProvider.future),
-        demoPaymentMethods,
-      );
-    });
-
-    test('actions refresh the list', () async {
+    test('deleting the account erases its addresses', () async {
+      final store = InMemorySavedAddressStore([_casa]);
       final container = ProviderContainer.test(
         overrides: [
-          paymentMethodsProvider.overrideWithValue(
-            MockPaymentMethods(now: () => DateTime(2026, 11, 2)),
+          savedAddressStoreProvider.overrideWithValue(store),
+          sessionRepositoryProvider.overrideWithValue(
+            InMemorySessionRepository(),
           ),
+          accountDeletionProvider.overrideWithValue(_Deleted()),
         ],
       );
-      final actions = container.read(paymentMethodActionsProvider.notifier);
-      expect(await container.read(savedPaymentMethodsProvider.future), isEmpty);
+      await container.read(sessionProvider.future);
 
-      final card = (await actions.add(
-        const NewCard(number: '4242424242424242', expiry: '12/28'),
-      )).valueOrNull!;
-      final nequi = (await actions.add(const NewNequi(phone: '3001234567')))
-          .valueOrNull!;
-      await actions.setDefault(nequi.id);
-      expect(
-        (await container.read(savedPaymentMethodsProvider.future)).first.id,
-        nequi.id,
-      );
-      await actions.remove(card.id);
-      expect(
-        await container.read(savedPaymentMethodsProvider.future),
-        hasLength(1),
-      );
+      await container.read(deleteAccountProvider)();
+
+      expect(await store.read(), isEmpty);
     });
   });
 

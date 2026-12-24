@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mano_domain/mano_domain.dart';
 
@@ -52,7 +53,17 @@ final class SessionManager extends AsyncNotifier<SessionState> {
     if (state.value is Guest) state = const AsyncData(SignedOut());
   }
 
+  /// Runs while the session still counts; a slow or failed one never holds the sign-out.
+  Future<void> Function()? beforeSignOut;
+
+  static const _beforeSignOutLimit = Duration(seconds: 3);
+
   Future<void> signOut() async {
+    try {
+      await beforeSignOut?.call().timeout(_beforeSignOutLimit);
+    } on Object catch (e) {
+      debugPrint('Before sign-out failed: ${e.runtimeType}');
+    }
     await _repository.signOut();
     state = const AsyncData(SignedOut());
   }

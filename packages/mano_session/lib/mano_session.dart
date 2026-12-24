@@ -21,6 +21,7 @@ export 'package:mano_data/mano_data.dart'
         AppearanceStore,
         InMemoryAppearanceStore,
         InMemoryPasswordlessAuth,
+        InMemorySavedAddressStore,
         InMemorySessionRepository,
         InMemorySocialAuth,
         ManoConfig,
@@ -38,11 +39,11 @@ export 'package:mano_domain/mano_domain.dart';
 
 export 'src/account/account_email.dart';
 export 'src/account/dark_mode.dart';
+export 'src/account/delete_account.dart';
 export 'src/account/address_book_providers.dart';
 export 'src/account/client_profile_providers.dart';
 export 'src/account/notification_preferences.dart';
 export 'src/account/order_history_provider.dart';
-export 'src/account/payment_method_providers.dart';
 export 'src/activity/activity_providers.dart';
 export 'src/activity/party_names.dart';
 export 'src/agenda/agenda_providers.dart';
@@ -50,7 +51,6 @@ export 'src/auth_copy.dart';
 export 'src/agenda/hour_log.dart';
 export 'src/availability/availability_providers.dart';
 export 'src/booking/booking_notifier.dart';
-export 'src/catalog_providers.dart';
 export 'src/chat/chat_thread_item.dart';
 export 'src/chat/conversation_actions.dart';
 export 'src/chat/conversation_preview.dart';
@@ -62,11 +62,13 @@ export 'src/gateway_subscription_provider.dart';
 export 'src/home/greeting_name.dart';
 export 'src/home/home_sections.dart';
 export 'src/links/external_links.dart';
+export 'src/links/legal_links.dart';
 export 'src/links/text_sharer.dart';
 export 'src/marketplace_providers.dart';
 export 'src/media/media_providers.dart';
 export 'src/media/photo_attachment.dart';
 export 'src/media/photo_attachments_notifier.dart';
+export 'src/notifications/device_registration.dart';
 export 'src/notifications/push_notifications_providers.dart';
 export 'src/observability/error_reporting.dart';
 export 'src/offline_marketplace_provider.dart';
@@ -107,6 +109,7 @@ export 'src/services/offer_editor_notifier.dart';
 export 'src/session_notifier.dart';
 export 'src/session_providers.dart';
 export 'src/session_state.dart';
+export 'src/support/content_report.dart';
 export 'src/support/support_copy.dart';
 export 'src/support/support_desk_provider.dart';
 export 'src/verification/identity_flow.dart';

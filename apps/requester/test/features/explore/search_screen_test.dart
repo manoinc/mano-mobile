@@ -9,6 +9,9 @@ import 'package:mano_ui/mano_ui.dart';
 import '../../support/pump_app.dart';
 import 'fake_service_catalog.dart';
 
+// Inicio, under this screen, lists the catalog once.
+const _homeOnly = [(category: null, text: null)];
+
 Finder _chip(String label) => find.descendant(
   of: find.byType(ManoCategoryRail),
   matching: find.text(label),
@@ -67,7 +70,7 @@ void main() {
       expect(_tile(label), findsOneWidget);
     }
     expect(find.byType(GridView), findsOneWidget);
-    expect(catalog.searches, isEmpty);
+    expect(catalog.searches, _homeOnly);
   });
 
   testWidgets('the grid fits a small phone at double text size', (
@@ -123,7 +126,7 @@ void main() {
 
     await tester.enterText(find.byType(TextField), 'fuga');
     await tester.pump(const Duration(milliseconds: 100));
-    expect(catalog.searches, isEmpty);
+    expect(catalog.searches, _homeOnly);
 
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();

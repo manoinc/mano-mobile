@@ -8,7 +8,6 @@ enum FieldProblem {
   tooLong,
   invalidCharacters,
   malformed,
-  expired,
 }
 
 const int _nameMinLength = 2;

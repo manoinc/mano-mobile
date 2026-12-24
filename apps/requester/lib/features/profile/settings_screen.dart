@@ -4,6 +4,8 @@ import 'package:mano_session/mano_session.dart';
 import 'package:mano_ui/mano_ui.dart';
 
 import '../../config.dart';
+import 'delete_account.dart';
+import 'legal_rows.dart';
 
 /// Configuración: notification toggles, dark mode, language, terms and version.
 class SettingsScreen extends ConsumerWidget {
@@ -56,11 +58,8 @@ class SettingsScreen extends ConsumerWidget {
             onPressed: null,
           ),
           Divider(height: 1, color: theme.colorScheme.outlineVariant),
-          ManoOptionRow(
-            icon: Icons.description_outlined,
-            label: 'Términos y privacidad',
-            onPressed: () => _showTerms(context),
-          ),
+          const LegalRows(),
+          const DeleteAccountRow(),
           const SizedBox(height: ManoSpacing.xl),
           Text(
             'Versión $requesterAppVersion',
@@ -73,17 +72,4 @@ class SettingsScreen extends ConsumerWidget {
       ),
     );
   }
-
-  void _showTerms(BuildContext context) => showManoSheet<void>(
-    context: context,
-    builder: (sheet) => ManoPromptSheet(
-      title: 'Términos y privacidad',
-      message:
-          'Publicaremos aquí los términos de uso y la política de tratamiento '
-          'de datos antes del lanzamiento.',
-      primaryLabel: 'Entendido',
-      onPrimary: () => Navigator.pop(sheet),
-      onClose: () => Navigator.pop(sheet),
-    ),
-  );
 }

@@ -78,7 +78,11 @@ final chatRepositoryProvider = Provider<ChatRepository>((ref) {
 
 final providerOnboardingRepositoryProvider =
     Provider<ProviderOnboardingRepository>(
-      (ref) => MockProviderOnboardingRepository(),
+      (ref) => ref.watch(offlineMarketplaceProvider)
+          ? MockProviderOnboardingRepository()
+          : GatewayProviderOnboardingRepository(
+              ref.watch(gatewayTransportProvider),
+            ),
     );
 
 // Shared reads. Mutating screens invalidate these so every list stays current.

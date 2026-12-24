@@ -11,9 +11,11 @@ final reviewRepositoryProvider = Provider<ReviewRepository>(
       : GatewayReviewRepository(ref.watch(gatewayTransportProvider)),
 );
 
-// Mock until the gateway can look a provider up by id (docs/develop/reviews.md).
+// Live it only knows the id, until the gateway can look a provider up (docs/develop/reviews.md).
 final providerDirectoryProvider = Provider<ProviderDirectory>(
-  (ref) => MockProviderDirectory(),
+  (ref) => ref.watch(offlineMarketplaceProvider)
+      ? MockProviderDirectory()
+      : const IdOnlyProviderDirectory(),
 );
 
 /// A provider's stars; a rating that can't be read shows as none.
