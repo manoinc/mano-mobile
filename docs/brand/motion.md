@@ -1,6 +1,6 @@
 # Motion
 
-One curve and a handful of durations, taken from the landing site so timing feels
+A few curves and a handful of durations, taken from the landing site so timing feels
 the same everywhere. In code they are `ManoMotion.*`.
 
 ## Curves
@@ -8,6 +8,7 @@ the same everywhere. In code they are `ManoMotion.*`.
 | Token | Curve | Use |
 |---|---|---|
 | `ManoMotion.entrance` | `cubic-bezier(0.23, 1, 0.32, 1)` | Anything **arriving**: fast start, long settle |
+| `ManoMotion.travel` | `cubic-bezier(0.77, 0, 0.175, 1)` | Anything already on screen **going somewhere else**: slow, fast, slow |
 | `ManoMotion.exit` | ease-in cubic | Anything **leaving** |
 
 ## Durations
@@ -17,7 +18,8 @@ the same everywhere. In code they are `ManoMotion.*`.
 | `quick` | 160 | A border taking focus, a chevron turning, a chip selecting |
 | `normal` | 200 | A press, a fade, a notice appearing |
 | `sheet` | 320 | A sheet climbing into place |
-| `opening` | 1150 | The cold-start brand sequence |
+| `opening` | 1150 | The cold-start sequence, [*La puerta*](../design/splash-directions.md#1-la-puerta-recommended) |
+| `openingReplay` | 200 | The fade that replaces it under reduced motion |
 
 ## Rules
 

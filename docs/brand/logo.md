@@ -16,13 +16,25 @@ every size and lets it animate.
 | `ManoWordmark` | "mano" lockup, with a letter-by-letter reveal (`progress`) | Hero screens, the opening |
 | `ManoMonogram` | The **m** on its own | App icon, small brand moments |
 | `ManoArchMotif` | The arch shape as a background pattern | Behind hero content on flame |
-| `ManoOpening` | The cold-start sequence | Wraps each app's root, once per launch |
+| `ManoOpening` | The cold-start sequence: the word, then through the `m`'s door ([why](../design/splash-directions.md)) | Wraps each app's root, once per launch |
 
 ## Changing the logo
 
 1. Replace the SVG in `tools/brand/`.
 2. Run `dart tools/generate_logo_paths.dart`.
-3. Commit the regenerated `mano_logo_paths.g.dart`.
+3. Redraw the launch screens, which have to match the opening's first frame:
+
+    ```bash
+    (cd packages/mano_ui && flutter test tool/render_native_splash.dart)
+    for app in requester provider; do
+      (cd apps/$app && dart run flutter_native_splash:create)
+    done
+    ```
+
+4. Run `packages/mano_ui/test/brand`: it checks the door, the letters and the
+   launch images against each other. If the door moved, update
+   `DoorCamera.doorOpening`.
+5. Commit the regenerated `mano_logo_paths.g.dart` and images.
 
 ## Rules
 

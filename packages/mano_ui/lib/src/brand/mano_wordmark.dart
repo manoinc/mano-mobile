@@ -43,6 +43,34 @@ class ManoWordmark extends StatelessWidget {
     return ManoMotion.stagger(index - 1, progress);
   }
 
+  /// Draws letter [index], [t] of the way through arriving, in wordmark
+  /// coordinates.
+  static void paintGlyph(Canvas canvas, int index, double t, Color color) {
+    if (t <= 0) return;
+
+    final path = kManoWordmarkGlyphs[index]();
+    final paint = Paint()..color = color.withValues(alpha: color.a * t);
+
+    if (t >= 1) {
+      canvas.drawPath(path, paint);
+      return;
+    }
+
+    // Each letter grows from its own baseline rather than the lockup's
+    // centre, so they settle onto the line instead of converging on a point.
+    final (left, right) = kManoWordmarkGlyphExtents[index];
+    final anchor = Offset((left + right) / 2, kManoWordmarkSize.height);
+
+    canvas
+      ..save()
+      ..translate(anchor.dx, anchor.dy)
+      ..translate(0, (1 - t) * kManoWordmarkSize.height * _rise)
+      ..scale(1 - (1 - t) * _shrink)
+      ..translate(-anchor.dx, -anchor.dy)
+      ..drawPath(path, paint)
+      ..restore();
+  }
+
   @override
   Widget build(BuildContext context) {
     final ink = color ??
@@ -79,30 +107,12 @@ class _WordmarkPainter extends CustomPainter {
     canvas.scale(size.width / kManoWordmarkSize.width);
 
     for (var i = 0; i < kManoWordmarkGlyphs.length; i++) {
-      final t = ManoWordmark.glyphProgress(i, progress);
-      if (t <= 0) continue;
-
-      final path = kManoWordmarkGlyphs[i]();
-      final paint = Paint()..color = color.withValues(alpha: color.a * t);
-
-      if (t >= 1) {
-        canvas.drawPath(path, paint);
-        continue;
-      }
-
-      // Each letter grows from its own baseline rather than the lockup's
-      // centre, so they settle onto the line instead of converging on a point.
-      final (left, right) = kManoWordmarkGlyphExtents[i];
-      final anchor = Offset((left + right) / 2, kManoWordmarkSize.height);
-
-      canvas
-        ..save()
-        ..translate(anchor.dx, anchor.dy)
-        ..translate(0, (1 - t) * kManoWordmarkSize.height * ManoWordmark._rise)
-        ..scale(1 - (1 - t) * ManoWordmark._shrink)
-        ..translate(-anchor.dx, -anchor.dy)
-        ..drawPath(path, paint)
-        ..restore();
+      ManoWordmark.paintGlyph(
+        canvas,
+        i,
+        ManoWordmark.glyphProgress(i, progress),
+        color,
+      );
     }
 
     canvas.restore();

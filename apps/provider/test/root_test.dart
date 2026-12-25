@@ -4,6 +4,7 @@ import 'package:mano_provider/features/onboarding/professional_onboarding_screen
 import 'package:mano_provider/main.dart';
 import 'package:mano_provider/shell/provider_nav_shell.dart';
 import 'package:mano_session/mano_session.dart';
+import 'package:mano_ui/mano_ui.dart';
 
 import 'support/fake_session_repository.dart';
 import 'support/pump_app.dart';
@@ -46,6 +47,13 @@ void main() {
   testWidgets('signed out lands on professional onboarding', (tester) async {
     await _pumpApp(tester, FakeSessionRepository());
     expect(find.byType(ProfessionalOnboardingScreen), findsOneWidget);
+  });
+
+  testWidgets('the opening says which Mano this is', (tester) async {
+    await _pumpApp(tester, FakeSessionRepository());
+
+    final opening = tester.widget<ManoOpening>(find.byType(ManoOpening));
+    expect(opening.descriptor, 'Profesionales');
   });
 
   testWidgets('the root keeps invite codes from the moment the app opens', (
