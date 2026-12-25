@@ -180,7 +180,7 @@ class LightPainter extends CustomPainter {
   /// Sand at the door, falling off to flame as far as the light has got.
   Shader _light(Size size) {
     // The sand that is the same in both modes; the palette's turns dark.
-    const sand = ManoColors.sand;
+    final sand = ManoPalette.light.sand;
     final door = view.project(LightBeam._bounds.bottomCenter);
     final far = Color.lerp(flame, sand, _lerp(0.08, 1, beam.flung))!;
     return RadialGradient(

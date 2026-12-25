@@ -53,7 +53,7 @@ class Envelope extends StatelessWidget {
         child: DecoratedBox(
           position: DecorationPosition.foreground,
           decoration: BoxDecoration(
-            color: ManoColors.ink.withValues(alpha: _shade * open),
+            color: ManoPalette.light.ink.withValues(alpha: _shade * open),
           ),
           child: child,
         ),

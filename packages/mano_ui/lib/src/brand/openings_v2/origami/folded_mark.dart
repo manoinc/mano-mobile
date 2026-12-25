@@ -230,7 +230,7 @@ void _creases(Canvas canvas, double depth) {
   for (final (points, shade) in planes) {
     canvas.drawPath(
       Path()..addPolygon(points, true),
-      Paint()..color = ManoColors.ink.withValues(alpha: shade * depth),
+      Paint()..color = ManoPalette.light.ink.withValues(alpha: shade * depth),
     );
   }
   canvas.restore();
@@ -261,13 +261,13 @@ void _flap(
             Offset(0, away.abs() * lift * _raise);
       }(),
   ];
-  final side = turn > .5 ? ManoColors.stone : _paper;
+  final side = turn > .5 ? ManoPalette.light.stone : _paper;
   canvas.drawPath(
     Path()..addPolygon(turned, true),
     Paint()
       ..color = Color.lerp(
         side,
-        ManoColors.ink,
+        ManoPalette.light.ink,
         lift * _shadow + (turn > .5 ? plane : 0),
       )!,
   );

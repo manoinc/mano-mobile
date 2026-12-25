@@ -222,10 +222,10 @@ class _PeepholePainter extends CustomPainter {
         Paint()
           ..shader = RadialGradient(
             colors: [
-              ManoColors.ink.withValues(alpha: looking ? dark : 1),
-              ManoColors.ink.withValues(alpha: looking ? dark : 1),
+              ManoPalette.light.ink.withValues(alpha: looking ? dark : 1),
+              ManoPalette.light.ink.withValues(alpha: looking ? dark : 1),
               // The glass stays darker at its rim, until it is the screen.
-              ManoColors.ink.withValues(
+              ManoPalette.light.ink.withValues(
                 alpha: looking ? math.max(dark, 0.5 * (1 - grown)) : 1,
               ),
             ],
@@ -258,7 +258,7 @@ class _PeepholePainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = rim
-          ..color = ManoColors.clay,
+          ..color = ManoPalette.light.clay,
       )
       ..restore();
   }

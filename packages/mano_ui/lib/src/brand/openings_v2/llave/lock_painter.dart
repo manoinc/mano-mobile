@@ -187,7 +187,7 @@ class LockPainter extends CustomPainter {
     final below = view.visible(size).bottom - _pivot.dy;
     final reach = size.longestSide / view.scale;
     // The ink that is the same in both modes; the palette's turns pale in dark.
-    final ink = Paint()..color = ManoColors.ink;
+    final ink = Paint()..color = ManoPalette.light.ink;
     if (slid >= 1) {
       canvas.drawPath(_keyIn, ink);
       return;
