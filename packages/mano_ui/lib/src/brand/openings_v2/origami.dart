@@ -1,8 +1,13 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 
-import '../mano_opening.dart';
+import '../../theme/mano_motion.dart';
+import '../../theme/mano_theme.dart';
+import '../openings/arco/opening_stage.dart';
+import 'origami/envelope.dart';
+import 'origami/folded_mark.dart';
+import 'punto_m/door_scene.dart';
 
-/// Splash direction "Origami" (docs/design/splash-directions-v2.md); same contract as [ManoOpening].
+/// Splash direction "Origami" (docs/design/splash-directions-v2.md); same contract as `ManoOpening`.
 class ManoOpeningOrigami extends StatelessWidget {
   const ManoOpeningOrigami({
     required this.child,
@@ -19,13 +24,26 @@ class ManoOpeningOrigami extends StatelessWidget {
   final String? descriptor;
   final VoidCallback? onFirstFrame;
 
-  // shortcut: placeholder that reuses La puerta until this direction is built.
   @override
-  Widget build(BuildContext context) => ManoOpening(
+  Widget build(BuildContext context) => OpeningStage(
     animate: animate,
     ready: ready,
     descriptor: descriptor,
     onFirstFrame: onFirstFrame,
+    arrive: const Duration(milliseconds: 960),
+    open: const Duration(milliseconds: 480),
+    placeChild: (clock, child) =>
+        DoorScene.settle(clock.opening(0, 480), child),
+    scene: (clock) => Envelope(
+      open: ManoMotion.travel.transform(clock.opening(0, 480)),
+      child: DoorScene(
+        ground: context.palette.flame,
+        mark: Colors.white,
+        descriptor: descriptor,
+        descriptorArrival: clock.arriving(780, 960),
+        paintMark: (canvas) => paintFolds(canvas, clock),
+      ),
+    ),
     child: child,
   );
 }
